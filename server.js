@@ -949,7 +949,44 @@ function siguientePendiente(T, desde) {
   for (let k = 1; k <= n; k++) { const j = (desde + k) % n; if (T.letras[j].estado === 'pendiente') return j; }
   return -1;
 }
-const puedeJugar = (T) => T.tiempo > 0 && T.letras.some((l) => l.estado === 'pendiente');
+const puedeJugar = (T) => !T.cerrado && T.tiempo > 0 && T.letras.some((l) => l.estado === 'pendiente');
+const cuentaR = (T, e) => T.letras.filter((l) => l.estado === e).length;
+// Un equipo ya perdió si, aun acertando todas las letras que le quedan, no alcanza los aciertos del rival
+// (si puede empatar sigue jugando: el empate se decide por fallos y tiempo)
+function yaPerdio(team) {
+  const r = G.r, otro = team === 'A' ? 'B' : 'A';
+  if (G.solo || !r.eq[otro]) return false;
+  const T = r.eq[team];
+  return cuentaR(T, 'acierto') + cuentaR(T, 'pendiente') < cuentaR(r.eq[otro], 'acierto');
+}
+// Equipo que acaba de terminar su rosco (sin tiempo, sin letras o sin opción de ganar) y aún no tiene resumen
+function equipoTerminado() {
+  const r = G.r, otro = r.turno === 'A' ? 'B' : 'A';
+  return [r.turno, otro].find((t) => r.eq[t] && !r.eq[t].cerrado && (!puedeJugar(r.eq[t]) || yaPerdio(t)));
+}
+// Resumen de las palabras que faltaron: el presentador las lee en voz alta antes de seguir
+function mostrarResumen(team) {
+  const r = G.r, T = r.eq[team];
+  T.cerrado = true;
+  const motivo = T.tiempo <= 0 ? 'tiempo' : yaPerdio(team) ? 'perdio' : 'completo';
+  const item = (l) => ({ letra: l.letra, tipo: l.tipo, respuesta: l.respuestas[0] });
+  r.resumen = { team, motivo, fallos: T.letras.filter((l) => l.estado === 'fallo').map(item), pendientes: T.letras.filter((l) => l.estado === 'pendiente').map(item) };
+  r.stage = 'resumen';
+  emitir('resumen');
+}
+// El presentador terminó de leer el resumen: sigue el otro equipo o se acaba la partida
+function continuarResumen() {
+  const r = G.r;
+  if (G.phase !== 'rueda' || r.stage !== 'resumen') return;
+  r.resumen = null;
+  const fin = equipoTerminado();
+  if (fin) return mostrarResumen(fin);
+  const sigue = EQUIPOS().find((t) => r.eq[t] && puedeJugar(r.eq[t]));
+  if (!sigue) return terminar();
+  // el reloj del equipo que sigue está parado: el presentador da la señal con «Listo»
+  r.turno = sigue; r.stage = 'listo';
+  emitir();
+}
 function responderRueda(team, paso, ok) {
   const r = G.r;
   if (G.phase !== 'rueda' || r.stage !== 'play' || r.turno !== team) return;
@@ -970,6 +1007,8 @@ function responderRueda(team, paso, ok) {
 }
 function trasFeedback() {
   const r = G.r;
+  const fin = equipoTerminado();
+  if (fin) return mostrarResumen(fin);
   const otro = r.turno === 'A' ? 'B' : 'A';
   if (r.eq[otro] && puedeJugar(r.eq[otro])) {
     // cambio de equipo: se espera a que el presentador pulse «Listo» cuando el otro equipo esté preparado
@@ -1055,6 +1094,8 @@ function juzgar(res) {
     if (res === 'ko') return fallarP(r.buzz.team);
   } else if (G.phase === 'rueda' && r.stage === 'listo') {
     if (res === 'listo') return empezarTurnoRueda();
+  } else if (G.phase === 'rueda' && r.stage === 'resumen') {
+    if (res === 'continuar') return continuarResumen();
   } else if (G.phase === 'rueda' && r.stage === 'play') {
     if (res === 'paso') return responderRueda(r.turno, true);
     if (res === 'ok' || res === 'ko') return responderRueda(r.turno, false, res === 'ok');
@@ -1218,7 +1259,13 @@ function publico() {
     }
     const T = r.eq[r.turno];
     const L = T.idx >= 0 ? T.letras[T.idx] : null;
-    s.rueda = { eq, turno: r.turno, stage: r.stage, ultimo: r.ultimo,
+    let resumen = r.resumen || null;
+    if (resumen) {
+      const R = r.eq[resumen.team === 'A' ? 'B' : 'A'];
+      const tapar = (x) => (R && !R.cerrado && R.letras.some((l) => l.estado === 'pendiente' && l.respuestas[0] === x.respuesta) ? { ...x, respuesta: null } : x);
+      resumen = { ...resumen, fallos: resumen.fallos.map(tapar), pendientes: resumen.pendientes.map(tapar) };
+    }
+    s.rueda = { eq, turno: r.turno, stage: r.stage, ultimo: r.ultimo, resumen,
       actual: L && r.stage === 'play' ? { letra: L.letra, tipo: L.tipo, pista: oculto ? null : L.pista } : null };
   } else if (G.phase === 'fin') s.fin = G.fin;
   s.reloj = reloj();
@@ -1280,7 +1327,7 @@ function secreto() {
   }
   if (G.phase === 'rueda') {
     const T = r.eq[r.turno], L = T.idx >= 0 ? T.letras[T.idx] : null;
-    return { tipo: 'rueda', turno: r.turno, stage: r.stage, tiempo: T.tiempo, letra: L && L.letra, tipoLetra: L && L.tipo, pista: L && L.pista, respuestas: L && L.respuestas, ultimo: r.ultimo };
+    return { tipo: 'rueda', turno: r.turno, stage: r.stage, tiempo: T.tiempo, letra: L && L.letra, tipoLetra: L && L.tipo, pista: L && L.pista, respuestas: L && L.respuestas, ultimo: r.ultimo, resumen: r.resumen || null };
   }
   return null;
 }

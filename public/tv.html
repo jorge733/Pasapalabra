@@ -213,6 +213,19 @@
   @keyframes popc{from{transform:translate(-50%,-50%) scale(.6)}to{transform:translate(-50%,-50%) scale(1)}}
   .flash small{display:block;font-size:3.6vmin;font-weight:800;margin-top:1vmin}
 
+  /* resumen de la rueda: palabras que faltaron a un equipo */
+  .resumenR{width:min(94vw,160vmin);margin:0 auto;text-align:center}
+  .resumenR .big{color:var(--team)}
+  .resumenR .motivo{font-size:3.2vmin;font-weight:800;color:var(--muted);margin:1vmin 0 2.5vmin}
+  .resumenR h4{font-size:2.8vmin;margin:2vmin 0 1vmin;text-align:left;text-transform:uppercase;letter-spacing:.08em}
+  .resumenR h4.ko{color:var(--ko)}.resumenR h4.pe{color:#94a3b8}
+  .resumenR .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(36vmin,1fr));gap:1vmin}
+  .resumenR .pal{display:flex;align-items:center;gap:1.5vmin;background:var(--panel);border-radius:1.5vmin;padding:1vmin 1.5vmin;text-align:left;animation:popc2 .35s both;animation-delay:calc(var(--d) * 60ms)}
+  .resumenR .pal i{flex:none;width:5vmin;height:5vmin;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:2.8vmin;color:#fff;background:var(--c)}
+  .resumenR .pal b{font-size:3vmin;font-weight:900;letter-spacing:.03em}
+  .resumenR .pal small{display:block;font-size:1.8vmin;color:var(--muted);font-weight:700}
+  @keyframes popc2{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
   .pausa{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;font-size:8vmin;font-weight:900;z-index:9}
   #sonido{position:fixed;bottom:2vmin;right:2vmin;background:var(--panel);padding:1.5vmin 2.5vmin;font-size:2.2vmin;z-index:10}
 
@@ -1033,7 +1046,16 @@ function render() {
       else if (u.tipo === 'paso') flash = `<div class="flash" style="--c:#6366f1">⏭ ¡Pasapalabra!</div>`;
       else if (u.tipo === 'tiempo') flash = `<div class="flash" style="--c:var(--ko)">⏰ ¡Se acabó el tiempo!</div>`;
     }
-    h = `<div class="rueda-wrap">${lado('A')}<div class="rueda ${t}">${letras}<div class="centro">${centro}</div>${flash}</div>${S.solo ? '<div></div>' : lado('B')}</div>`;
+    if (r.stage === 'resumen' && r.resumen) {
+      const R = r.resumen, x = R.team;
+      const titulo = { tiempo: '⏰ Se acabó el tiempo', perdio: '🚫 Ya no puede alcanzar al rival', completo: '🎡 Rosco terminado' }[R.motivo] || '';
+      let d = 0;
+      const pal = (l, c) => `<div class="pal" style="--c:${c};--d:${d++}"><i>${l.letra}</i><div><small>${l.tipo === 'empieza' ? 'Empieza por' : 'Contiene la'} ${l.letra}</small><b>${l.respuesta ? esc(l.respuesta.toUpperCase()) : '· · ·'}</b></div></div>`;
+      const bloque = (lista, cls, tit, c) => (lista.length ? `<h4 class="${cls}">${tit} (${lista.length})</h4><div class="pals">${lista.map((l) => pal(l, c)).join('')}</div>` : '');
+      const nada = !R.fallos.length && !R.pendientes.length;
+      h = `<div class="resumenR ${x}"><div class="big">${esc(S.teams[x].name)}</div><div class="motivo">${titulo} · ${nada ? '¡No le faltó ninguna palabra!' : 'Estas eran las palabras que faltaron'}</div>
+        ${bloque(R.fallos, 'ko', '✘ Incorrectas', 'var(--ko)')}${bloque(R.pendientes, 'pe', '⏳ Sin responder', '#64748b')}</div>`;
+    } else h = `<div class="rueda-wrap">${lado('A')}<div class="rueda ${t}">${letras}<div class="centro">${centro}</div>${flash}</div>${S.solo ? '<div></div>' : lado('B')}</div>`;
   } else if (S.phase === 'fin') {
     const f = S.fin, total = f.total || 25;
     const tituloFin = f.solo ? (f.ganador ? `<span class="A" style="color:var(--team)">¡Rueda completa!</span>` : `${f.res[0].aciertos} de ${f.total} letras`) : null;
@@ -1047,7 +1069,7 @@ function render() {
   }
   // cada pantalla lleva una clave: si cambia (otra pregunta, otra prueba, otro turno) se anima su entrada
   const dato = S.quiz || S.vf || S.cifra || S.oculta || S.p || S.tuti || (S.turnos && { n: S.turnos.n + S.turnos.stage, kind: S.turnos.kind });
-  const clave = S.phase + '-' + (S.intro ? S.intro.prueba : '') + (dato ? dato.n + (dato.kind || '') : '') + (S.p && (S.p.tablero || S.p.memoria) ? 't' + (S.p.tablero || S.p.memoria).num + (S.p.memoria && S.p.memoria.memorizar ? 'm' : '') : '') + (S.rueda ? S.rueda.turno : '');
+  const clave = S.phase + '-' + (S.intro ? S.intro.prueba : '') + (dato ? dato.n + (dato.kind || '') : '') + (S.p && (S.p.tablero || S.p.memoria) ? 't' + (S.p.tablero || S.p.memoria).num + (S.p.memoria && S.p.memoria.memorizar ? 'm' : '') : '') + (S.rueda ? S.rueda.turno + (S.rueda.resumen ? 'res' + S.rueda.resumen.team : '') : '');
   h = `<div class="vista" id="v-${clave.replace(/[^\w-]/g, '')}">${h}</div>`;
   if (S.paused) h += '<div class="pausa">⏸ Pausa</div>';
   // pantalla nueva → se reemplaza entera (y se anima su entrada); misma pantalla → solo se actualiza lo que cambió

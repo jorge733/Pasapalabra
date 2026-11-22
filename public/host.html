@@ -692,7 +692,20 @@ function renderLectura() {
         <div class="juicio sec">${btn('bNadie', 'nadie', 'Terminar el turno →', 'N')}</div>`;
     } else html = `${head}<div class="estadoL">${X.stage === 'reveal' ? 'Mostrando el resultado en la tele…' : 'Fin del turno…'}</div>`;
   } else if (X.tipo === 'rueda') {
-    if (X.stage === 'listo') {
+    if (X.stage === 'resumen' && X.resumen) {
+      const R = X.resumen;
+      const motivo = { tiempo: '⏰ Se le acabó el tiempo', perdio: '🚫 Ya no puede alcanzar al rival: su rosco termina aquí', completo: '🎡 Respondió todas las letras' }[R.motivo] || '';
+      const lista = (l) => `<li><b>${l.letra}</b> <span class="meta">(${l.tipo === 'empieza' ? 'empieza por' : 'contiene la'} ${l.letra})</span> — «${esc(l.respuesta)}»</li>`;
+      const nada = !R.fallos.length && !R.pendientes.length;
+      const leer = nada ? `¡${esc(S.teams[R.team].name)} no dejó ninguna palabra sin acertar!`
+        : `Veamos las palabras que le faltaron a ${esc(S.teams[R.team].name)}…`;
+      html = `<div class="meta">Resumen de ${team(R.team)}</div><div class="estadoL">${motivo}</div>
+        <div class="leer">🎙️ «${leer}»</div>
+        ${R.fallos.length ? `<h4 style="margin:12px 0 4px;color:var(--ko,#ef4444)">✘ Incorrectas (${R.fallos.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.7">${R.fallos.map(lista).join('')}</ul>` : ''}
+        ${R.pendientes.length ? `<h4 style="margin:12px 0 4px;color:#94a3b8">⏳ No alcanzó a responder (${R.pendientes.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.7">${R.pendientes.map(lista).join('')}</ul>` : ''}
+        <p class="hint">Las palabras también se ven en la tele. Cuando termines de leerlas, pulsa «Continuar».</p>
+        <div class="juicio">${btn('bOk', 'continuar', 'Continuar →', 'Enter')}</div>`;
+    } else if (X.stage === 'listo') {
       html = `<div class="meta">Cambio de turno</div><div class="estadoL">Ahora le toca a ${team(X.turno)} · le quedan <span id="relojH"></span> s</div>
         <p class="hint">Su reloj está parado. Pulsa «Listo» cuando el equipo esté preparado.</p>
         <div class="juicio">${btn('bOk', 'listo', '▶ Listo', 'L')}</div>`;
@@ -722,6 +735,7 @@ document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
   let m = { c: 'ok', x: 'ko', p: 'paso', n: 'nadie' }[e.key.toLowerCase()];
   if (X && X.tipo === 'rueda' && X.stage === 'listo') m = { l: 'listo', enter: 'listo' }[e.key.toLowerCase()];
+  if (X && X.tipo === 'rueda' && X.stage === 'resumen') m = { enter: 'continuar' }[e.key.toLowerCase()];
   if (X && X.tipo === 'p' && ['musical', 'todos'].includes(X.kind) && X.stage === 'preparar') m = { c: 'empezar', p: 'cambiar', n: 'nadie' }[e.key.toLowerCase()];
   else if (m === 'paso' && X && X.tipo === 'p' && X.kind !== 'todos') m = 'pista';
   if (m && S) h('juzgar', m);

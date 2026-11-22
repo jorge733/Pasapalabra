@@ -349,6 +349,10 @@ function vista() {
       const cuenta = (est) => E.letras.filter((l) => l.estado === est).length;
       const miniR = `<div class="miniR">${E.letras.map((l) => `<b class="${l.estado}">${l.letra}</b>`).join('')}</div>`;
       const cab = cabM('rueda', 'La Rueda Final', 0, 0, `✔ ${cuenta('acierto')} · ✘ ${cuenta('fallo')}`);
+      if (r.stage === 'resumen' && r.resumen) {
+        const R = r.resumen, mio = R.team === mt;
+        return { key: 'rres' + R.team, html: () => `${cab}<div class="grow"></div>${estadoM('📋', mio ? 'Su rosco terminó' : `Terminó ${esc(equipoNombre(R.team))}`, 'Mira la tele: el presentador lee las palabras que faltaron.', mio ? 'mio' : 'otro ' + R.team)}${miniR}<div class="grow"></div>` };
+      }
       if (r.turno !== mt) return { key: 'rw' + r.turno, html: () => `${cab}<div class="grow"></div>${estadoM('⏳', `Turno de ${esc(equipoNombre(r.turno))}`, 'Atentos: cuando fallen o pasen, les toca.', 'otro ' + r.turno)}
         <div class="filaM" style="justify-content:center">${anilloM()}<div class="statM"><small>segundos les quedan</small></div></div>${miniR}<div class="grow"></div>`,
         tick: () => tickAnillo(E.tiempo, total) };
