@@ -278,6 +278,9 @@ function vista() {
       if (r.turno !== mt) return { key: 'rw' + r.turno, html: () => `<div class="grow"></div><h2>Turno de ${esc(equipoNombre(r.turno))}</h2>
         <p>Atentos: cuando fallen o pasen, les toca.</p><div class="reloj" id="cuenta"></div><p>segundos te quedan</p><div class="grow"></div>`,
         tick: () => { const c = $('#cuenta'); if (c) c.textContent = seg(r.eq[mt].tiempo); } };
+      if (r.stage === 'listo') return { key: 'rl' + r.turno, html: () => `<div class="grow"></div><h2>¡Les toca!</h2>
+        <p>Prepárense: el presentador dará la señal para empezar.</p><div class="reloj" id="cuenta"></div><p>segundos te quedan</p><div class="grow"></div>`,
+        tick: () => { const c = $('#cuenta'); if (c) c.textContent = seg(r.eq[mt].tiempo); } };
       if (r.stage !== 'play' || !r.actual) {
         const u = r.ultimo || {};
         const msg = { fallo: ['ko', 'Incorrecto · era ' + esc((u.correcta || '').toUpperCase())], paso: ['', '¡Paso!'], tiempo: ['ko', '¡Sin tiempo!'], acierto: ['ok', '¡Correcto!'] }[u.tipo] || ['', '…'];

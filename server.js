@@ -971,9 +971,20 @@ function responderRueda(team, paso, ok) {
 function trasFeedback() {
   const r = G.r;
   const otro = r.turno === 'A' ? 'B' : 'A';
+  if (r.eq[otro] && puedeJugar(r.eq[otro])) {
+    // cambio de equipo: se espera a que el presentador pulse «Listo» cuando el otro equipo esté preparado
+    r.turno = otro; r.stage = 'listo';
+    return emitir();
+  }
+  if (!puedeJugar(r.eq[r.turno])) return terminar();
   r.stage = 'play';
-  if (r.eq[otro] && puedeJugar(r.eq[otro])) r.turno = otro;
-  else if (!puedeJugar(r.eq[r.turno])) return terminar();
+  emitir('turno');
+}
+// El presentador da la señal: el equipo que espera ya está listo y empieza a correr su reloj
+function empezarTurnoRueda() {
+  const r = G.r;
+  if (G.phase !== 'rueda' || r.stage !== 'listo') return;
+  r.stage = 'play';
   emitir('turno');
 }
 function terminar() {
@@ -1042,6 +1053,8 @@ function juzgar(res) {
     if (!r.buzz) return;
     if (res === 'ok') return acertarP(r.buzz.team);
     if (res === 'ko') return fallarP(r.buzz.team);
+  } else if (G.phase === 'rueda' && r.stage === 'listo') {
+    if (res === 'listo') return empezarTurnoRueda();
   } else if (G.phase === 'rueda' && r.stage === 'play') {
     if (res === 'paso') return responderRueda(r.turno, true);
     if (res === 'ok' || res === 'ko') return responderRueda(r.turno, false, res === 'ok');
