@@ -488,7 +488,7 @@ function siguienteVF() {
   if (r.i >= r.list.length) return avanzar();
   const it = r.list[r.i];
   r.item = r.kind === 'antes'
-    ? { texto: '¿Qué ocurrió antes?', opciones: [it.a, it.b], correcta: it.antes === 'a' ? 0 : 1, detalle: `${it.a}: ${it.anioA} · ${it.b}: ${it.anioB}` }
+    ? { texto: '¿Qué ocurrió antes?', opciones: [it.a, it.b], correcta: it.antes === 'a' ? 0 : 1, detalle: `${it.a}: ${it.anioA} · ${it.b}: ${it.anioB}`, anios: [it.anioA, it.anioB] }
     : { texto: it.texto, opciones: ['Verdadero', 'Falso'], correcta: it.v ? 0 : 1, detalle: null };
   r.stage = 'ask'; r.rem = cfg().segVF * 1000;
   r.resp = { A: null, B: null }; r.gana = {};
@@ -1120,7 +1120,16 @@ setInterval(() => {
 setInterval(() => { if (!['lobby', 'fin'].includes(G.phase)) emitir(); }, 500);
 
 // ---------- estado público (sin respuestas) ----------
+// Anota quién ganó cada ronda ya revelada (para los puntitos de avance de la tele: color del equipo, ambos o nadie)
+function registrarRonda(r) {
+  if (!r || !r.list || r.stage !== 'reveal' || !(r.i >= 0)) return;
+  r.hist = r.hist || [];
+  if (r.hist[r.i] !== undefined) return;
+  const g = r.ganador ? [r.ganador.team] : Object.keys(r.gana || {}).filter((t) => r.gana[t]);
+  r.hist[r.i] = g.length ? g.sort().join('') : 'nadie';
+}
 function publico() {
+  registrarRonda(G.r);
   const s = {
     solo: G.solo,
     phase: G.phase, paused: G.paused, rem: G.rem, base: BASE, tema: G.tema, tiempoBase: cfg().tiempoBaseRueda,
@@ -1139,19 +1148,19 @@ function publico() {
   if (RAPIDA.includes(G.phase)) {
     const ver = !oculto || r.stage === 'reveal';
     s.quiz = { kind: r.kind, titulo: PRUEBAS[r.kind].titulo, tema: r.q.tema, n: r.i + 1, total: r.list.length, texto: ver ? r.q.texto : null, opciones: ver ? r.q.opciones : null, stage: r.stage, rem: r.rem,
-      buzz: r.buzz, bloqueado: r.bloqueado, espera: r.espera || 0 };
+      buzz: r.buzz, bloqueado: r.bloqueado, espera: r.espera || 0, hist: r.hist || [] };
     if (r.stage === 'reveal') Object.assign(s.quiz, { correcta: r.q.correcta, gana: r.gana });
   } else if (ELECCION.includes(G.phase)) {
     const rev = r.stage === 'reveal';
     s.vf = { kind: r.kind, titulo: PRUEBAS[r.kind].titulo, n: r.i + 1, total: r.list.length, stage: r.stage, rem: r.rem,
       total_ms: cfg().segVF * 1000,
       texto: r.item.texto, opciones: r.item.opciones, respondido: { A: r.resp.A !== null, B: r.resp.B !== null },
-      correcta: rev ? r.item.correcta : null, detalle: rev ? r.item.detalle : null, resp: rev ? r.resp : null, gana: rev ? r.gana : null };
+      correcta: rev ? r.item.correcta : null, detalle: rev ? r.item.detalle : null, anios: rev ? r.item.anios || null : null, resp: rev ? r.resp : null, gana: rev ? r.gana : null, hist: r.hist || [] };
   } else if (G.phase === 'cifra') {
     const rev = r.stage === 'reveal';
     s.cifra = { n: r.i + 1, total: r.list.length, stage: r.stage, texto: r.item.pregunta, unidad: r.item.unidad,
       respondido: { A: r.resp.A !== null, B: r.resp.B !== null },
-      respuesta: rev ? r.item.respuesta : null, resp: rev ? r.resp : null, gana: rev ? r.gana : null };
+      respuesta: rev ? r.item.respuesta : null, resp: rev ? r.resp : null, gana: rev ? r.gana : null, hist: r.hist || [] };
   } else if (TURNOS.includes(G.phase)) s.turnos = publicoTurnos(r);
   else if (G.phase === 'tutifruti') {
     const ver = r.stage !== 'ask';
@@ -1163,12 +1172,12 @@ function publico() {
   } else if (G.phase === 'oculta') {
     s.oculta = { n: r.i + 1, total: r.list.length, pista: !oculto || r.stage === 'reveal' ? r.pista : null, stage: r.stage,
       letras: [...r.palabra].map((ch, k) => (ch === ' ' ? ' ' : r.visibles[k] ? ch : '')),
-      buzz: r.buzz, bloqueado: r.bloqueado, ganador: r.ganador, espera: r.espera || 0 };
+      buzz: r.buzz, bloqueado: r.bloqueado, ganador: r.ganador, espera: r.espera || 0, hist: r.hist || [] };
   } else if (PULSADOR.includes(G.phase)) {
     const rev = r.stage === 'reveal', ver = !oculto || rev, it = r.item;
     s.p = { kind: r.kind, titulo: PRUEBAS[r.kind].titulo, n: r.i + 1, total: r.list.length, stage: r.stage,
       buzz: r.buzz, bloqueado: r.bloqueado, ganador: r.ganador, numPistas: r.pistas, espera: r.espera || 0,
-      respuesta: rev ? textoRespuesta(r) : null };
+      respuesta: rev ? textoRespuesta(r) : null, hist: r.hist || [] };
     if (r.kind === 'anagrama') Object.assign(s.p, { revuelta: r.revuelta, pista: ver ? it.pista : null });
     if (CON_PISTAS.includes(r.kind)) Object.assign(s.p, { maxPistas: maxPistas(r), pistas: ver ? it.pistas.slice(0, rev ? maxPistas(r) : r.pistas) : null });
     if (r.kind === 'todos') s.p.obra = !!it.obra; // esta canción es de una película o serie

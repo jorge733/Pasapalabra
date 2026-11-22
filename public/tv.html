@@ -46,7 +46,7 @@
   .score .t{background:var(--panel);border-left:1vmin solid var(--team);border-radius:1.5vmin;padding:1vmin 2.2vmin;min-width:22vmin}
   .score .n{font-size:2vmin;color:var(--muted);font-weight:800}
   .score .v{font-size:4vmin;font-weight:900}
-  main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 4vmin 4vmin;position:relative}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 4vmin 4vmin;position:relative;min-height:0}
   .big{font-size:6vmin;font-weight:900;text-align:center;line-height:1.15}
   .sub{font-size:3vmin;color:var(--muted);text-align:center;max-width:70vw;margin:2vmin auto 0;line-height:1.4}
 
@@ -280,6 +280,170 @@
   .trofeo{font-size:16vmin;animation:girarEntrar 1s both,flotarQR 3s 1s ease-in-out infinite}
   #confeti{position:fixed;inset:0;z-index:30;pointer-events:none}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  /* ================= SISTEMA COMÚN DE LAS PRUEBAS ================= */
+  .prueba .opts{width:100%}
+  .prueba{width:min(94vw,166vmin);display:flex;flex-direction:column;align-items:center;gap:2.2vmin}
+  .cabP{display:flex;align-items:center;justify-content:center;gap:1.4vmin 2.4vmin;flex-wrap:wrap}
+  .badgeP{display:inline-flex;align-items:center;gap:1.2vmin;background:var(--panel);border:.3vmin solid rgba(255,255,255,.12);border-radius:999px;padding:.6vmin 2.6vmin .6vmin .7vmin;font-weight:900;font-size:2.6vmin;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+  .badgeP i{font-style:normal;width:4.8vmin;height:4.8vmin;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:2.8vmin;letter-spacing:0}
+  .dotsP{display:inline-flex;gap:.8vmin;align-items:center}
+  .dotsP i{width:1.6vmin;height:1.6vmin;border-radius:1vmin;background:var(--pend);transition:width .3s,background .3s}
+  .dotsP i.on{background:var(--muted)}.dotsP i.cur{background:#fff;width:4.4vmin}
+  .dotsP i.h.A{background:var(--A)}.dotsP i.h.B{background:var(--B)}.dotsP i.h.nadie{background:#5b5694}
+  .dotsP i.h.AB{background:linear-gradient(90deg,var(--A) 50%,var(--B) 50%)}
+  .nP{font-size:2.3vmin;color:var(--muted);font-weight:900;margin-left:.6vmin;white-space:nowrap}
+  .valP{background:linear-gradient(135deg,#15803d,#22c55e);color:#04210d;border-radius:999px;padding:.5vmin 2.2vmin;font-weight:800;font-size:2.4vmin;white-space:nowrap}
+  .valP b{font-weight:900;font-size:2.9vmin}
+  .escP{display:inline-flex;gap:.6vmin;background:rgba(0,0,0,.25);border-radius:999px;padding:.5vmin}
+  .escP span{padding:.4vmin 1.6vmin;border-radius:999px;font-weight:900;font-size:2.4vmin;color:var(--muted)}
+  .escP span.pas{text-decoration:line-through;opacity:.45}
+  .escP span.cur{background:linear-gradient(135deg,#15803d,#22c55e);color:#04210d;font-size:2.9vmin;animation:pop .35s}
+  .subP{font-size:2.6vmin;color:var(--muted);font-weight:800;text-align:center}
+  .tarjeta{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:.3vmin solid rgba(255,255,255,.1);border-radius:3vmin;padding:3vmin 4vmin;box-shadow:0 2vmin 6vmin rgba(0,0,0,.35);width:100%}
+  .enun{font-size:5.4vmin;font-weight:900;text-align:center;line-height:1.18;text-wrap:balance}
+  .enun.m{font-size:4.4vmin}.enun.s{font-size:3.6vmin}
+  .tarjeta.cita{position:relative;padding:4vmin 8vmin}
+  .tarjeta.cita::before,.tarjeta.cita::after{position:absolute;font-size:16vmin;line-height:1;color:var(--A);opacity:.55;font-family:Georgia,serif}
+  .tarjeta.cita::before{content:'“';left:2vmin;top:0}.tarjeta.cita::after{content:'”';right:2vmin;bottom:-6vmin}
+  .pistaP{display:inline-flex;align-items:baseline;gap:1.4vmin;background:var(--panel);border-radius:999px;padding:1vmin 3.2vmin;font-size:3.4vmin;font-weight:900;max-width:100%;text-align:center}
+  .pistaP small{font-size:2.1vmin;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+  .pistaP.modo{background:color-mix(in srgb,var(--B) 25%,var(--panel));color:#fde68a}
+  .revP{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:.6vmin 2vmin;background:color-mix(in srgb,var(--ok) 16%,var(--panel));border:.5vmin solid var(--ok);border-radius:2.4vmin;padding:1.4vmin 4vmin;font-weight:900;box-shadow:0 0 5vmin rgba(34,197,94,.3);animation:revelar .55s cubic-bezier(.2,.9,.3,1.4) both;max-width:100%}
+  .revP small{font-size:2.3vmin;color:#86efac;text-transform:uppercase;letter-spacing:.14em}
+  .revP b{font-size:5.2vmin;text-align:center}.revP .uni{font-size:3.4vmin;color:#86efac}
+  @keyframes revelar{from{opacity:0;transform:scale(.7) translateY(2vmin)}to{opacity:1;transform:none}}
+  .avisoP{min-height:7vmin;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1vmin}
+  .pill{display:inline-flex;align-items:center;gap:1.2vmin;padding:1vmin 3.4vmin;border-radius:999px;font-size:3.6vmin;font-weight:900;background:var(--team,var(--panel));color:#140f2e;animation:pop .35s;text-align:center}
+  .pill.buzz{animation:pop .35s,latido 1s .35s infinite}
+  .pill.gris{background:var(--panel);color:var(--muted);font-size:3vmin}
+  .pill.ok{background:var(--ok);color:#04210d}.pill.ko{background:var(--ko);color:#fff}
+  .pensarP{display:flex;flex-direction:column;align-items:center;gap:1.2vmin;color:var(--muted);font-weight:900;font-size:3vmin}
+  .barrita{width:44vmin;height:1.2vmin;border-radius:1vmin;background:var(--pend);overflow:hidden}
+  .barrita i{display:block;height:100%;background:var(--B);transition:width .5s linear}
+  /* tarjetas de equipo */
+  .eqsP{display:grid;grid-template-columns:repeat(2,minmax(0,50vmin));gap:3vmin;justify-content:center;width:100%}
+  .eqsP.uno{grid-template-columns:minmax(0,56vmin)}
+  .eqP{display:flex;align-items:center;gap:1.6vmin;background:var(--panel);border-radius:2vmin;padding:1.1vmin 1.8vmin;border-left:1vmin solid var(--team);min-height:8vmin;min-width:0;transition:opacity .3s,box-shadow .3s,transform .3s}
+  .eqP .ic{width:5vmin;height:5vmin;border-radius:50%;display:grid;place-items:center;font-size:2.7vmin;background:color-mix(in srgb,var(--team) 28%,transparent);flex:none;font-weight:900}
+  .eqP .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+  .eqP .tx b{font-size:2.9vmin;color:var(--team);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eqP .tx span{font-size:2.3vmin;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eqP .pt{flex:none;font-size:3vmin;font-weight:900;padding:.3vmin 1.6vmin;border-radius:999px;background:var(--ok);color:#04210d;animation:pop .4s}
+  .eqP .seg{flex:none;font-size:6vmin;font-weight:900}
+  .eqP.grande{min-height:12vmin;padding:2vmin 3vmin}.eqP.grande .tx b{font-size:3.6vmin}
+  .eqP.listo .ic{background:var(--team);color:#140f2e}
+  .eqP.resp .ic{background:var(--team);color:#140f2e}.eqP.resp{box-shadow:inset 0 0 0 .3vmin var(--team)}
+  .eqP.apag{opacity:.55}
+  .eqP.bloq{opacity:.45;filter:saturate(.4)}.eqP.bloq .ic{background:var(--ko);color:#fff}
+  .eqP.buzz{box-shadow:0 0 0 .5vmin var(--team),0 0 5vmin var(--team);transform:scale(1.05)}.eqP.buzz .ic{background:var(--team);animation:latido .8s infinite}
+  .eqP.gana{box-shadow:0 0 0 .5vmin var(--ok),0 0 4vmin rgba(34,197,94,.45)}.eqP.gana .ic{background:var(--ok);color:#04210d}
+  /* fichas */
+  .tiles .tile{width:var(--tw,9vmin);height:calc(var(--tw,9vmin) * 1.2);font-size:calc(var(--tw,9vmin) * .72);border-radius:calc(var(--tw,9vmin) * .16)}
+  .tiles .tile.sp{width:calc(var(--tw,9vmin) * .4)}
+  .tiles{margin:1vmin 0;gap:calc(var(--tw,9vmin) * .13)}
+  .tile.okT{background:var(--ok);color:#fff;border-color:var(--ok)}
+  .tile.on.okT{animation:voltear .5s ease both}
+  .tile.sobra{background:var(--ko);color:#fff;border-color:var(--ko);position:relative;animation:caer .7s .4s cubic-bezier(.3,1.5,.5,1) both}
+  .tile.sobra small{position:absolute;top:100%;margin-top:.8vmin;font-size:2vmin;color:#fca5a5;letter-spacing:.1em;text-transform:uppercase}
+  @keyframes caer{from{opacity:0;transform:translateY(-8vmin) rotate(-25deg)}to{opacity:1;transform:rotate(-8deg)}}
+  .medidor{display:flex;align-items:center;gap:1.4vmin;font-weight:900;color:var(--muted);font-size:2.2vmin}
+  .barraV{width:44vmin;height:1.4vmin;border-radius:1vmin;background:var(--pend);overflow:hidden}
+  .barraV i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width .6s}
+  /* Siglas: la palabra de cada letra */
+  .siglaP{display:flex;gap:2vmin;justify-content:center;margin:1vmin 0}
+  .siglaP .sc{display:flex;flex-direction:column;align-items:center;gap:1.2vmin}
+  .siglaP .tile{width:var(--tw);height:calc(var(--tw) * 1.15);font-size:calc(var(--tw) * .7);border-radius:2vmin}
+  .siglaP .pal{font-size:2.6vmin;font-weight:900;color:#86efac;max-width:calc(var(--tw) + 6vmin);text-align:center;line-height:1.1;animation:subir .5s both}
+  /* Verdadero o falso / ¿Qué fue antes? */
+  .vfP{display:grid;grid-template-columns:1fr 1fr;gap:3vmin;width:100%}
+  .vfP.antes{grid-template-columns:1fr auto 1fr;align-items:stretch}
+  .vfC{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vmin;border-radius:2.6vmin;padding:2.6vmin 3vmin;min-height:20vmin;text-align:center;transition:opacity .4s,transform .4s,filter .4s}
+  .vfC.v{background:linear-gradient(160deg,#16a34a,#15803d)}.vfC.f{background:linear-gradient(160deg,#dc2626,#b91c1c)}
+  .vfC.o1{background:linear-gradient(160deg,#2563eb,#1d4ed8)}.vfC.o2{background:linear-gradient(160deg,#16a34a,#15803d)}
+  .vfC b{font-size:5.6vmin;font-weight:900;line-height:1.1}.vfP.antes .vfC b{font-size:4.2vmin}
+  .vfC .ic{width:7vmin;height:7vmin;border-radius:50%;background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:4vmin;font-weight:900}
+  .vfC .anio{font-size:4.4vmin;font-weight:900;background:rgba(0,0,0,.3);border-radius:1.4vmin;padding:.2vmin 2vmin;animation:pop .45s}
+  .vfC .quien{display:flex;gap:1vmin;flex-wrap:wrap;justify-content:center;min-height:0}.vfC .quien .chip{font-size:2.4vmin;animation:pop .4s}
+  .vfC.win{transform:scale(1.04);box-shadow:0 0 0 .7vmin #fff,0 0 6vmin rgba(255,255,255,.45)}
+  .vfC.dim{opacity:.3;filter:saturate(.4)}
+  .vs{align-self:center;font-size:5vmin;font-weight:900;color:var(--muted);background:var(--panel);border-radius:50%;width:11vmin;height:11vmin;display:grid;place-items:center;box-shadow:0 0 0 .5vmin var(--pend)}
+  /* Adivina la cifra: recta numérica */
+  .recta{position:relative;width:90%;height:17vmin;margin:0 auto}
+  .recta .linea{position:absolute;left:0;right:0;top:50%;height:.8vmin;border-radius:1vmin;background:linear-gradient(90deg,var(--pend),#5b5694,var(--pend))}
+  .recta .mk{position:absolute;top:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;animation:pop .5s both}
+  .recta .mk i{width:3.6vmin;height:3.6vmin;border-radius:50%;background:var(--team);margin-top:-1.8vmin;box-shadow:0 0 0 .5vmin var(--bg)}
+  .recta .mk span{font-size:2.6vmin;font-weight:900;white-space:nowrap;background:var(--panel);border-radius:1vmin;padding:.2vmin 1.2vmin;margin-top:.8vmin;color:var(--team)}
+  .recta .mk.ok i{background:var(--ok);width:4.6vmin;height:4.6vmin;margin-top:-2.3vmin}.recta .mk.ok span{color:#04210d;background:var(--ok)}
+  .recta .mk.ok{z-index:2}
+  .recta .mk.arriba{flex-direction:column-reverse;top:auto;bottom:50%}.recta .mk.arriba i{margin:0 0 -1.8vmin}.recta .mk.arriba span{margin:0 0 .8vmin}
+  .recta .mk.abajo span{margin-top:6vmin}
+  /* ¿Quién soy? y las pruebas con pistas: tarjetas que se destapan */
+  .pistasP{display:flex;flex-direction:column;gap:1.2vmin;width:100%;max-width:140vmin}
+  .pc{display:flex;align-items:center;gap:2vmin;background:var(--panel);border-radius:2vmin;padding:1.4vmin 2.4vmin;font-size:3.6vmin;font-weight:900;line-height:1.2;animation:voltearX .55s ease both;transition:opacity .3s}
+  .pc .n{flex:none;width:5.4vmin;height:5.4vmin;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:3vmin}
+  .pc .t{flex:1;min-width:0}
+  .pc.cur{background:linear-gradient(90deg,color-mix(in srgb,var(--B) 30%,var(--panel)),var(--panel));box-shadow:0 0 0 .4vmin var(--B);font-size:4.2vmin}
+  .pc.cur .n{background:var(--B);color:#140f2e}
+  .pc:not(.cur):not(.tapada){opacity:.8}
+  .pc.tapada{background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2vmin,transparent 2vmin 4vmin);border:.3vmin dashed var(--pend);color:var(--muted);animation:none}
+  .pistasP.compacta .pc{font-size:3vmin;padding:1vmin 2vmin}.pistasP.compacta .pc.cur{font-size:3.8vmin}
+  @keyframes voltearX{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+  /* ecualizador de las pruebas musicales */
+  .eqz{display:flex;gap:1vmin;align-items:flex-end;height:11vmin}
+  .eqz i{width:2.4vmin;height:30%;border-radius:1vmin;background:linear-gradient(0deg,var(--A),var(--B));opacity:.35}
+  .eqz.on i{opacity:1;animation:eqz .9s ease-in-out calc(var(--k) * -.17s) infinite alternate}
+  @keyframes eqz{0%{height:20%}50%{height:100%}100%{height:45%}}
+  /* Completa el refrán */
+  .refranP .rayas{color:var(--muted);letter-spacing:.2em}
+  .refranP .fin{color:var(--ok);animation:revelar .55s both}
+  /* La palabra vertical */
+  .vfila .vn{width:4vmin;text-align:center;font-weight:900;color:var(--muted);font-size:2.4vmin}
+  .vfila .tile.ini{background:var(--B);color:#140f2e;border-color:var(--B)}
+  /* pruebas por turnos */
+  .progT{display:flex;gap:.8vmin;align-items:center;justify-content:center;flex-wrap:wrap}
+  .progT i{width:2.6vmin;height:2.6vmin;border-radius:.7vmin;background:var(--pend);transition:background .3s}
+  .progT i.ok{background:var(--ok)}.progT i.ko{background:var(--ko)}.progT i.paso{background:#6366f1}
+  .progT i.cur{box-shadow:0 0 0 .4vmin #fff}
+  .progT .grp{display:inline-flex;gap:.6vmin;align-items:center;background:rgba(255,255,255,.05);border-radius:1.4vmin;padding:.6vmin 1.2vmin;margin:0 .6vmin}
+  .progT .grp b{font-size:2.6vmin;margin-right:.4vmin}
+  .statsT{display:flex;gap:1.4vmin;justify-content:center;font-weight:900;font-size:2.8vmin}
+  .statsT span{background:rgba(0,0,0,.25);border-radius:999px;padding:.2vmin 1.6vmin}
+  .statsT .ok{color:var(--ok)}.statsT .ko{color:#fca5a5}.statsT .pt{background:var(--ok);color:#04210d}
+  .finT{display:flex;align-items:baseline;gap:2vmin;font-weight:900;font-size:4.4vmin}
+  .numG{font-size:14vmin;font-weight:900;line-height:1;color:var(--team,var(--ink))}
+  .finT .pt{background:var(--ok);color:#04210d;border-radius:999px;padding:.4vmin 2.4vmin;font-size:4.4vmin;align-self:center}
+  .cols div{padding:.2vmin 2vmin;font-size:2.8vmin}
+  .cols .ch{font-size:2vmin;color:var(--muted);text-transform:uppercase;letter-spacing:.18em;text-align:center;font-weight:900}
+  .barrasP{display:flex;flex-direction:column;gap:2.4vmin;width:min(100%,120vmin);margin:2vmin 0}
+  .bfila{display:grid;grid-template-columns:30vmin 1fr auto;grid-template-rows:auto auto;align-items:center;gap:.6vmin 2vmin;background:var(--panel);border-radius:2vmin;padding:2vmin 3vmin;border-left:1vmin solid var(--team)}
+  .bfila .bn{font-size:3.6vmin;font-weight:900;color:var(--team);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bfila .bv{font-size:5vmin;font-weight:900}
+  .bfila small{grid-column:2/4;font-size:2.4vmin;color:var(--muted);font-weight:800}
+  .bbar{height:3vmin;border-radius:2vmin;background:var(--pend);overflow:hidden}
+  .bbar i{display:block;height:100%;background:var(--team);border-radius:2vmin;animation:crecer 1s cubic-bezier(.2,.9,.3,1) both}
+  @keyframes crecer{from{width:0}}
+  .bfila.top{box-shadow:0 0 0 .5vmin var(--team),0 0 5vmin color-mix(in srgb,var(--team) 50%,transparent)}
+  /* presentación de cada prueba y final */
+  .introP{display:flex;flex-direction:column;align-items:center;gap:2.2vmin;text-align:center;width:min(92vw,140vmin)}
+  .introP .reglas{font-size:3.4vmin;font-weight:800;line-height:1.4;color:var(--ink)}
+  .premioP{display:inline-block;margin-top:2vmin;background:linear-gradient(135deg,#15803d,#22c55e);color:#04210d;border-radius:999px;padding:.8vmin 3vmin;font-weight:900;font-size:3vmin}
+  .introCuenta{display:flex;align-items:center;gap:1.4vmin;color:var(--muted);font-weight:900;font-size:2.6vmin}
+  .circulo.mini{width:6vmin;height:6vmin;font-size:2.6vmin;--team:var(--B)}
+  .intro-num{animation:bajar .5s both}
+  .podioP{display:grid;grid-template-columns:1fr 1fr;gap:4vmin;width:min(100%,110vmin);margin-top:2vmin}
+  .podioP.uno{grid-template-columns:minmax(0,60vmin);justify-content:center}
+  .pod{position:relative;background:var(--panel);border-radius:2.6vmin;padding:3vmin;border-top:1.2vmin solid var(--team);display:flex;flex-direction:column;gap:1.2vmin;align-items:center;animation:subir .6s .3s both}
+  .pod h3{margin:0;font-size:3.6vmin;color:var(--team)}
+  .pod .bbar{width:100%}
+  .pod.gana{box-shadow:0 0 0 .5vmin var(--team),0 0 6vmin color-mix(in srgb,var(--team) 55%,transparent);transform:scale(1.04)}
+  .corona{position:absolute;top:-6vmin;font-size:8vmin;animation:girarEntrar .8s .8s both}
+  /* Rueda: quién juega */
+  .lado .juega{display:inline-block;background:var(--team);color:#140f2e;border-radius:999px;padding:.2vmin 1.6vmin;font-weight:900;font-size:2.2vmin;margin-top:.6vmin}
+  .lado .circulo{width:22vmin;height:22vmin;font-size:9vmin}
+  .lado .statsT{margin-top:.4vmin}
+  .vista .tarjeta{animation:subir .55s .1s both}
+  .vista .eqP{animation:subir .5s .35s backwards}
+  .vista .vfC{animation:subir .5s .2s backwards}.vista .vfC:nth-child(2){animation-delay:.3s}.vista .vfC:nth-child(3){animation-delay:.4s}
 </style>
 </head><body>
 <div class="fondo"></div>
@@ -492,9 +656,106 @@ function columnaMemoria(u) {
 }
 // Palabras ya acertadas en el turno (Letra a letra, Deletrea)
 const apiladas = (u) => (u.resueltas && u.resueltas.length ? `<div class="apiladas">${u.resueltas.map((w) => `<span>${esc(w)}</span>`).join('')}</div>` : '');
-// Cabecera de las pruebas con cuatro alternativas (Respuesta rápida y Una de cuatro)
-function cabeceraQuiz(q) {
-  return q.kind === 'unade4' ? `Una de cuatro · ${q.n} de ${q.total} · Tema: <span style="color:var(--B)">${esc(q.tema)}</span>` : `Pregunta ${q.n} de ${q.total}`;
+// ---------- piezas comunes de las pruebas ----------
+const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
+// premio de cada prueba (en la presentación y en la cabecera)
+const PREMIO_TXT = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 s · 8 s · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 s · 3 s · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por palabra destapada', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '3 s · 2 s · 1 s por categoría', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
+const PREMIO_SOLO = { cifra: 'Exacto 12 s · cerca 8 s o 5 s', tutifruti: '3 s por respuesta válida', rueda: 'Completa la rueda sin fallos' };
+const PREMIO_CORTO = { anagrama: '8 s', siglas: '8 s', adivinanza: '8 s', refran: '8 s', quitaletras: '8 s', todos: '2 s', vertical: '5 s', letraaletra: '1 s c/u', cruzadas: '2 s c/u', memoria: '1 s c/u', deletrea: '1-2 s c/u', unade4: '1 s c/u' };
+const PREMIO_PISTAS = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2] };
+const MUSICA = ['musical', 'todos'];
+// tamaño del enunciado según su largo, para que no se salga de la tele
+const tam = (t) => { const n = String(t || '').length; return n > 150 ? 's' : n > 80 ? 'm' : ''; };
+// pantalla de una prueba: cabecera, cuerpo, aviso y tarjetas de los equipos
+const marco = (cab, cuerpo, aviso, eqs) => `<div class="prueba">${cab}${cuerpo}<div class="avisoP">${aviso || ''}</div>${eqs}</div>`;
+// puntitos de avance: los jugados llevan el color de quien ganó (gris si nadie, mitad y mitad si ambos)
+function puntos(n, total, hist) {
+  if (!n || !total) return '';
+  const dots = total <= 20 ? Array.from({ length: total }, (_, k) => {
+    const x = hist && hist[k], cls = k + 1 === n ? 'cur' : x ? 'h ' + (x === 'nadie' ? 'nadie' : x) : k + 1 < n ? 'on' : '';
+    return `<i class="${cls}"></i>`;
+  }).join('') : '';
+  return `<span class="dotsP">${dots}<span class="nP">${n} de ${total}</span></span>`;
+}
+function cabP(kind, titulo, n, total, { hist, extra, valor } = {}) {
+  return `<div class="cabP"><span class="badgeP"><i>${ICONOS[kind] || '🎲'}</i>${esc(titulo)}</span>${puntos(n, total, hist)}${extra || ''}${valor ? `<span class="valP">vale <b>${valor}</b></span>` : ''}</div>`;
+}
+// tarjeta de un equipo con su estado (ícono + texto) y los segundos que ganó
+function eqCard(t, ic, txt, cls = '', pt = 0) {
+  return `<div class="eqP ${t} ${cls}"><span class="ic">${ic}</span><span class="tx"><b>${esc(S.teams[t].name)}</b><span>${txt}</span></span>${pt ? `<span class="pt">+${pt} s</span>` : ''}</div>`;
+}
+const eqsP = (f) => `<div class="eqsP${S.solo ? ' uno' : ''}">${EQ().map(f).join('')}</div>`;
+// estado de un equipo en las pruebas de pulsador
+function eqPulsador(d, t, gana = 0, ep = null) {
+  const extra = ep ? ` · lleva +${ep} s` : '';
+  if (gana) return eqCard(t, '✔', '¡Acertó!', 'gana', gana);
+  if (d.buzz && d.buzz.team === t) return eqCard(t, '🔔', 'Responde…', 'buzz');
+  if (d.bloqueado && d.bloqueado[t]) return eqCard(t, '✘', 'Falló' + extra, 'bloq');
+  if (d.stage === 'reveal') return eqCard(t, '—', 'Sin segundos' + extra, 'apag');
+  if (d.buzz) return eqCard(t, '⏸', 'Espera' + extra, 'apag');
+  if (d.espera > 0) return eqCard(t, '🤔', 'Pensando…' + extra, 'apag');
+  if (d.stage === 'preparar') return eqCard(t, '🎧', 'Atentos…' + extra, 'apag');
+  return eqCard(t, '✋', 'Puede presionar' + extra, 'listo');
+}
+// franja de aviso de las pruebas de pulsador
+function avisoPulsador(d, nadie = 'Nadie lo acertó') {
+  if (d.ganador) return `<span class="pill ${d.ganador.team}">🎉 ¡${esc(S.teams[d.ganador.team].name)} acierta! +${d.ganador.seg} s</span>`;
+  if (d.stage === 'reveal') return nadie ? `<span class="pill gris">${nadie}</span>` : '';
+  if (d.buzz) return `<span class="pill ${d.buzz.team} buzz">🔔 ¡${esc(S.teams[d.buzz.team].name)} responde!</span>`;
+  if (d.espera > 0) {
+    const rj = S.reloj, tot = rj && rj.pensar ? rj.total : 3000;
+    return `<div class="pensarP"><span>🤔 Piensen… el botón se activa en ${seg(d.espera)}</span><div class="barrita"><i style="width:${Math.round((100 * d.espera) / tot)}%"></i></div></div>`;
+  }
+  if (d.stage === 'preparar') return '';
+  const bl = d.bloqueado && !S.solo ? ['A', 'B'].filter((t) => d.bloqueado[t]) : [];
+  if (bl.length === 1) { const o = bl[0] === 'A' ? 'B' : 'A'; return `<span class="pill ${o}">↩ ¡Rebote! ${esc(S.teams[o].name)} puede responder</span>`; }
+  return '<span class="pill gris">✋ ¡Ya pueden presionar «¡Lo sé!»!</span>';
+}
+// fila de fichas que se achican según el largo de la palabra
+function fichas(arr, f) {
+  const w = Math.min(11, 150 / Math.max(1, arr.length));
+  return `<div class="tiles" style="--tw:${w.toFixed(2)}vmin">${arr.map(f).join('')}</div>`;
+}
+// barras que se mueven mientras suena la canción
+const ecualizador = (on) => `<div class="eqz ${on ? 'on' : ''}">${Array.from({ length: 11 }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</div>`;
+// Siglas: la palabra que corresponde a cada letra (SII → Servicio, Impuestos, Internos); null si no calza
+function palabrasSigla(sigla, texto) {
+  const ini = (w) => w.normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase();
+  const pals = String(texto).split(/\s+/).filter(Boolean), CORTAS = ['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en', 'para', 'por', 'a', 'o', 'al', 'con'];
+  const letras = [...sigla].filter((ch) => /\p{L}/u.test(ch));
+  const prueba = (saltar) => {
+    const out = []; let j = 0;
+    for (const ch of letras) {
+      while (j < pals.length && (ini(pals[j]) !== ch.toUpperCase() || (saltar && CORTAS.includes(pals[j].toLowerCase())))) j++;
+      if (j >= pals.length) return null;
+      out.push(pals[j++]);
+    }
+    return out;
+  };
+  const r = prueba(true) || prueba(false);
+  return r && letras.length === sigla.length ? r : null;
+}
+// Adivina la cifra: recta con la respuesta y el número de cada equipo
+function rectaCifra(c, num) {
+  const vals = EQ().filter((t) => c.resp[t] !== null).map((t) => ({ t, x: c.resp[t] }));
+  if (!vals.length) return '';
+  const xs = [c.respuesta, ...vals.map((v) => v.x)];
+  let lo = Math.min(...xs), hi = Math.max(...xs);
+  if (hi === lo) { lo -= 1; hi += 1; }
+  const pos = (x) => (6 + (88 * (x - lo)) / (hi - lo)).toFixed(2);
+  return `<div class="recta"><div class="linea"></div>
+    <div class="mk ok" style="left:${pos(c.respuesta)}%"><i></i><span>${num(c.respuesta)}</span></div>
+    ${vals.map((v) => `<div class="mk ${v.t} ${v.t === 'B' ? 'abajo' : 'arriba'}" style="left:${pos(v.x)}%"><i></i><span>${esc(S.teams[v.t].name)}: ${num(v.x)}</span></div>`).join('')}</div>`;
+}
+// pruebas por turnos: una casilla por palabra (verde si se acertó); en Deletrea, agrupadas por modo
+function progresoT(u) {
+  if (!u.estado) return '';
+  const casilla = (e, k) => `<i class="${e === 'ok' ? 'ok' : e === 'fallo' ? 'ko' : e === 'paso' ? 'paso' : ''} ${k === u.actual ? 'cur' : ''}"></i>`;
+  if (u.kind === 'deletrea') {
+    const n = u.estado.length, g = Math.ceil(n / 3), ICON = ['🔤', '🎲', '🔁'];
+    return `<div class="progT">${[0, 1, 2].map((m) => `<span class="grp"><b>${ICON[m]}</b>${u.estado.slice(m * g, (m + 1) * g).map((e, j) => casilla(e, m * g + j)).join('')}</span>`).join('')}</div>`;
+  }
+  return `<div class="progT">${u.estado.map(casilla).join('')}<span class="nP">${u.estado.filter((e) => e === 'ok').length} de ${u.estado.length}</span></div>`;
 }
 function render() {
   pintarReloj();
@@ -513,115 +774,118 @@ function render() {
       </div></div>`;
   } else if (S.intro) {
     const acu = S.acumulado || [], conTabla = S.intro.prueba === 'rueda' && acu.length > 0;
-    let extra = S.intro.prueba === 'rueda'
-      ? `<div class="equipos" style="max-width:90vmin;margin:5vmin auto 0${S.solo ? ';grid-template-columns:1fr' : ''}">${EQ().map((t) => `<div class="equipo ${t}" style="min-height:0;text-align:center"><h3>${esc(S.teams[t].name)}</h3><div class="big">${S.tiempoBase + S.teams[t].bonus} s</div></div>`).join('')}</div>` : '';
-    // antes de la Rueda Final: lo que ganó cada equipo en cada prueba
+    const partes = S.intro.titulo.split(' · '), titulo = partes.length > 1 ? partes.slice(1).join(' · ') : S.intro.titulo, num = partes.length > 1 ? partes[0] : '';
     const colB = (x) => (S.solo ? '' : x); // en el modo solitario, sin la columna del segundo equipo
-    if (conTabla) extra = `<table class="acu"><tr><th class="A">${esc(S.teams.A.name)}</th><th class="nom">Tiempo acumulado</th>${colB(`<th class="B">${esc(S.teams.B.name)}</th>`)}</tr>
-      ${acu.map((x) => `<tr><td class="A">${x.A}</td><td class="nom">${esc(x.titulo)}</td>${colB(`<td class="B">${x.B}</td>`)}</tr>`).join('')}
+    let extra = '';
+    if (conTabla) {
+      // antes de la Rueda Final: lo que ganó cada equipo en cada prueba
+      extra = `<table class="acu"><tr><th class="A">${esc(S.teams.A.name)}</th><th class="nom">Tiempo acumulado</th>${colB(`<th class="B">${esc(S.teams.B.name)}</th>`)}</tr>
+      ${acu.map((x) => `<tr><td class="A">${x.A}</td><td class="nom">${ICONOS[x.id] || ''} ${esc(x.titulo)}</td>${colB(`<td class="B">${x.B}</td>`)}</tr>`).join('')}
       <tr class="tot"><td class="A">${S.tiempoBase + S.teams.A.bonus} s</td><td class="nom">Para la Rueda: ${S.tiempoBase} s + lo ganado</td>${colB(`<td class="B">${S.tiempoBase + S.teams.B.bonus} s</td>`)}</tr></table>`;
-    const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
-    h = `<div style="text-align:center">${conTabla ? '' : `<div class="intro-icono">${ICONOS[S.intro.prueba] || '🎲'}</div>`}<div class="big intro-titulo"${conTabla ? ' style="font-size:5vmin"' : ''}>${esc(S.intro.titulo)}</div>${conTabla ? '' : `<div class="sub intro-texto">${esc(S.intro.texto)}</div>`}${extra}
-      <div class="sub intro-cuenta" style="font-size:2.4vmin">Empieza en ${seg(S.rem)}…</div></div>`;
-  } else if (S.quiz && S.quiz.stage === 'ask') {
-    const q = S.quiz;
-    const aviso = q.buzz ? `<span class="${q.buzz.team}" style="color:var(--team)">🔔 ¡${esc(S.teams[q.buzz.team].name)} responde!</span>` : q.espera > 0 ? `<span style="color:var(--muted)">🤔 Piensen… el botón se activa en ${seg(q.espera)}</span>` : '¡Ya pueden presionar «¡Lo sé!»!';
-    h = `<div class="q"><div class="pista">${cabeceraQuiz(q)}</div>
-      <div class="qtxt">${esc(q.texto)}</div>
-      <div class="opts">${q.opciones.map((o, k) => `<div class="opt o${k}"><span class="k">${LETRAS_OPC[k]}</span><span style="flex:1">${esc(o)}</span></div>`).join('')}</div>
-      <div class="aviso" style="margin-top:3vmin">${aviso}</div>
-      <div class="estado">${EQ().map((t) => `<span class="chip ${t} ${q.bloqueado[t] ? '' : 'on'}">${esc(S.teams[t].name)}${q.bloqueado[t] ? ' · falló' : ''}</span>`).join('')}</div></div>`;
-  } else if (S.quiz) {
-    const q = S.quiz; // respuesta revelada
-    h = `<div class="q"><div class="pista">${cabeceraQuiz(q)}</div>
-      <div class="qtxt">${esc(q.texto)}</div>
-      <div class="opts">${q.opciones.map((o, k) => `<div class="opt o${k} ${k === q.correcta ? 'win' : 'dim'}"><span class="k">${LETRAS_OPC[k]}</span><span style="flex:1">${esc(o)}</span></div>`).join('')}</div>
-      <div class="estado">${EQ().map((t) => `<span class="chip ${t} on">${esc(S.teams[t].name)}: ${q.gana[t] ? '+' + q.gana[t] + ' s' : '—'}</span>`).join('')}</div>
-    </div>`;
-  } else if (S.phase === 'oculta') {
-    const o = S.oculta;
-    let aviso = '';
-    if (o.ganador) aviso = `<span class="${o.ganador.team}" style="color:var(--team)">¡${esc(S.teams[o.ganador.team].name)} acierta! +${o.ganador.seg} s</span>`;
-    else if (o.stage === 'reveal') aviso = 'Nadie la acertó';
-    else if (o.buzz) aviso = `<span class="${o.buzz.team}" style="color:var(--team)">🔔 ¡${esc(S.teams[o.buzz.team].name)} responde!</span>`;
-    else if (o.espera > 0) aviso = `<span style="color:var(--muted)">🤔 Piensen… el botón se activa en ${seg(o.espera)}</span>`;
-    else if (!o.pista) aviso = '<span style="color:var(--muted)">🎙️ Escuchen la pista</span>';
-    h = `<div style="width:100%"><div class="pista">Palabra ${o.n} de ${o.total}${o.pista ? ' · ' + esc(o.pista) : ''}</div>
-      <div class="tiles">${o.letras.map((ch) => ch === ' ' ? '<div class="tile sp"></div>' : `<div class="tile ${ch ? 'on' : ''}">${esc(ch)}</div>`).join('')}</div>
-      <div class="aviso">${aviso}</div>
-      <div class="estado">${EQ().map((t) => `<span class="chip ${t} ${o.bloqueado[t] ? '' : 'on'}">${esc(S.teams[t].name)}${o.bloqueado[t] ? ' · bloqueado' : ''}</span>`).join('')}</div></div>`;
-  } else if (S.vf) {
-    const v = S.vf, rev = v.stage === 'reveal';
-    const chips = rev
-      ? EQ().map((t) => `<span class="chip ${t} on">${esc(S.teams[t].name)}: ${v.gana[t] ? '+' + v.gana[t] + ' s' : v.resp[t] === null ? 'sin respuesta' : 'falló'}</span>`).join('')
-      : EQ().map((t) => `<span class="chip ${t} ${v.respondido[t] ? 'on' : ''}">${esc(S.teams[t].name)} ${v.respondido[t] ? '✓' : '…'}</span>`).join('');
-    let cuerpo;
-    if (v.kind === 'antes') {
-      cuerpo = `<div class="qtxt">${esc(v.texto)}</div>
-        <div class="opts">${v.opciones.map((o, k) => `<div class="opt o${k + 1} ${rev ? (k === v.correcta ? 'win' : 'dim') : ''}"><span class="k">${'AB'[k]}</span><span style="flex:1">${esc(o)}</span></div>`).join('')}</div>
-        ${rev && v.detalle ? `<div class="sub" style="margin-top:2.5vmin">${esc(v.detalle)}</div>` : ''}`;
-    } else {
-      cuerpo = `<div class="qtxt">${esc(v.texto)}</div>` + (rev ? `<div class="big" style="font-size:9vmin;color:${v.correcta === 0 ? 'var(--ok)' : 'var(--ko)'}">${v.correcta === 0 ? 'VERDADERO' : 'FALSO'}</div>` : '');
+    } else if (S.intro.prueba === 'rueda') {
+      extra = eqsP((t) => `<div class="eqP ${t} grande"><span class="tx"><b>${esc(S.teams[t].name)}</b><span>para la Rueda</span></span><span class="seg">${S.tiempoBase + S.teams[t].bonus} s</span></div>`);
     }
-    h = `<div class="q"><div class="pista">${esc(v.titulo)} · ${v.n} de ${v.total}</div>${cuerpo}
-      ${rev ? '' : `<div class="bar"><i style="width:${(100 * v.rem / v.total_ms).toFixed(1)}%"></i></div>`}
-      <div class="estado">${chips}</div></div>`;
+    const premio = (S.solo && PREMIO_SOLO[S.intro.prueba]) || PREMIO_TXT[S.intro.prueba];
+    const cuenta = `<div class="introCuenta"><span class="circulo mini" style="--p:${Math.round((100 * S.rem) / 16000)}">${seg(S.rem)}</span> Empieza en ${seg(S.rem)} s</div>`;
+    h = conTabla
+      ? `<div class="introP"><div class="big intro-titulo" style="font-size:5vmin">${esc(titulo)}</div>${extra}${cuenta}</div>`
+      : `<div class="introP">${num ? `<span class="badgeP intro-num">${esc(num)}</span>` : ''}<div class="intro-icono">${ICONOS[S.intro.prueba] || '🎲'}</div>
+        <div class="big intro-titulo">${esc(titulo)}</div>
+        <div class="tarjeta intro-texto"><div class="reglas">${esc(S.intro.texto)}</div>${premio ? `<div class="premioP">🏆 ${esc(premio)}</div>` : ''}</div>${extra}${cuenta}</div>`;
+  } else if (S.quiz) {
+    const q = S.quiz, rev = q.stage === 'reveal';
+    const opts = q.opciones.map((o, k) => `<div class="opt o${k} ${rev ? (k === q.correcta ? 'win' : 'dim') : ''}"><span class="k">${rev && k === q.correcta ? '✔' : LETRAS_OPC[k]}</span><span style="flex:1">${esc(o)}</span></div>`).join('');
+    const eq = (t) => rev ? (q.gana[t] ? eqCard(t, '✔', '¡Acertó!', 'gana', q.gana[t]) : eqCard(t, q.bloqueado[t] ? '✘' : '—', q.bloqueado[t] ? 'Falló' : 'Sin segundos', 'apag')) : eqPulsador(q, t);
+    h = marco(cabP('quiz', q.titulo || 'Respuesta rápida', q.n, q.total, { hist: q.hist, valor: rev ? '' : '8 s' }),
+      `<div class="tarjeta"><div class="enun ${tam(q.texto)}">${esc(q.texto)}</div></div><div class="opts">${opts}</div>`,
+      rev ? '' : avisoPulsador(q), eqsP(eq));
+  } else if (S.phase === 'oculta') {
+    const o = S.oculta, rev = o.stage === 'reveal';
+    const vistas = o.letras.filter((ch) => ch && ch !== ' ').length, valor = Math.max(5, 15 - vistas);
+    const gana = (t) => (o.ganador && o.ganador.team === t ? o.ganador.seg : 0);
+    const cuerpo = `${o.pista ? `<div class="pistaP"><small>Pista</small>${esc(o.pista)}</div>` : '<div class="pistaP">🎙️ Escuchen la pista</div>'}
+      ${fichas(o.letras, (ch) => ch === ' ' ? '<div class="tile sp"></div>' : `<div class="tile ${ch ? 'on' : ''} ${rev && o.ganador ? 'okT' : ''}">${esc(ch)}</div>`)}
+      ${rev ? '' : `<div class="medidor"><span>15 s</span><div class="barraV"><i style="width:${((valor - 5) / 10) * 100}%"></i></div><span>5 s</span></div>`}`;
+    h = marco(cabP('oculta', 'Palabra oculta', o.n, o.total, { hist: o.hist, valor: rev ? '' : `${valor} s` }), cuerpo,
+      avisoPulsador(o, o.ganador ? null : 'Nadie la acertó'), eqsP((t) => eqPulsador(o, t, gana(t))));
+  } else if (S.vf) {
+    const v = S.vf, rev = v.stage === 'reveal', antes = v.kind === 'antes';
+    const quienes = (k) => (rev ? EQ().filter((t) => v.resp[t] === k).map((t) => `<span class="chip ${t}">${esc(S.teams[t].name)}</span>`).join('') : '');
+    const carta = (k) => antes
+      ? `<div class="vfC o${k + 1} ${rev ? (k === v.correcta ? 'win' : 'dim') : ''}"><span class="ic">${rev && k === v.correcta ? '✔' : 'AB'[k]}</span><b>${esc(v.opciones[k])}</b>${rev && v.anios ? `<span class="anio">${esc(v.anios[k])}</span>` : ''}<div class="quien">${quienes(k)}</div></div>`
+      : `<div class="vfC ${k ? 'f' : 'v'} ${rev ? (k === v.correcta ? 'win' : 'dim') : ''}"><span class="ic">${k ? '✘' : '✔'}</span><b>${k ? 'FALSO' : 'VERDADERO'}</b><div class="quien">${quienes(k)}</div></div>`;
+    const cuerpo = `${antes ? '' : `<div class="tarjeta"><div class="enun ${tam(v.texto)}">${esc(v.texto)}</div></div>`}
+      ${antes ? `<div class="enun m" style="margin-bottom:-1vmin">${esc(v.texto)}</div>` : ''}
+      <div class="vfP ${antes ? 'antes' : ''}">${carta(0)}${antes ? '<div class="vs">VS</div>' : ''}${carta(1)}</div>
+      ${rev ? '' : `<div class="bar" style="width:100%;margin-top:0"><i style="width:${(100 * v.rem / v.total_ms).toFixed(1)}%"></i></div>`}`;
+    const eq = (t) => rev
+      ? (v.gana[t] ? eqCard(t, '✔', '¡Acertó!', 'gana', v.gana[t]) : v.resp[t] === null ? eqCard(t, '—', 'Sin respuesta', 'apag') : eqCard(t, '✘', 'Falló', 'apag'))
+      : v.respondido[t] ? eqCard(t, '✓', 'Ya respondió', 'resp') : eqCard(t, '📱', 'Eligiendo…', 'listo');
+    h = marco(cabP(v.kind, v.titulo, v.n, v.total, { hist: v.hist, valor: rev ? '' : '3 s' }), cuerpo,
+      rev ? '' : '<span class="pill gris">📱 Respondan en el celular</span>', eqsP(eq));
   } else if (S.turnos) {
     const u = S.turnos, nom = (t) => esc(S.teams[t].name), R = u.resumen[u.turno];
-    const marcador = `<div class="estado">${u.orden.map((t) => { const x = u.resumen[t];
-      return `<span class="chip ${t} ${t === u.turno || u.stage === 'reveal' ? 'on' : ''}">${nom(t)}: ${x && x.jugado ? `${x.aciertos} ✔ · +${x.gana} s` : 'espera su turno'}</span>`; }).join('')}</div>`;
     let cuerpo = '', aviso = '';
     const ul = u.ultimo && Date.now() - u.ultimo.t < 1600 ? u.ultimo : null;
-    if (ul) aviso = { acierto: '<span class="flashT" style="background:var(--ok)">¡Correcto!</span>', paso: '<span class="flashT" style="background:#6366f1">¡Pasapalabra!</span>',
-      fallo: `<span class="flashT" style="background:var(--ko)">Incorrecto${ul.correcta ? ' · era ' + esc(ul.correcta) : ''}</span>` }[ul.tipo] || '';
+    if (ul) aviso = { acierto: '<span class="pill ok">✔ ¡Correcto!</span>', paso: '<span class="pill" style="background:#6366f1;color:#fff">⏭ ¡Pasapalabra!</span>',
+      fallo: `<span class="pill ko">✘ Incorrecto${ul.correcta ? ' · era ' + esc(ul.correcta) : ''}</span>` }[ul.tipo] || '';
     if (u.stage === 'elegir') {
-      cuerpo = `<div class="big">Turno de <span class="${u.turno}" style="color:var(--team)">${nom(u.turno)}</span></div><div class="sub">Elijan un tema en el celular</div>
-        <div class="opts" style="max-width:110vmin;margin:4vmin auto">${u.temas.map((t, k) => `<div class="opt o${k + 1}"><span class="k">${k + 1}</span><span style="flex:1">${esc(t)}</span></div>`).join('')}</div>`;
+      cuerpo = `<div class="big">Turno de <span class="${u.turno}" style="color:var(--team)">${nom(u.turno)}</span></div><div class="pistaP">📱 Elijan un tema en el celular</div>
+        <div class="opts" style="width:100%;max-width:120vmin">${u.temas.map((t, k) => `<div class="opt o${k + 1}"><span class="k">${k + 1}</span><span style="flex:1">${esc(t)}</span></div>`).join('')}</div>`;
     } else if (u.stage === 'reveal') {
-      cuerpo = `<div class="equipos" style="max-width:100vmin;margin:3vmin auto${u.orden.length === 1 ? ';grid-template-columns:1fr' : ''}">${u.orden.map((t) => { const x = u.resumen[t] || { aciertos: 0, gana: 0 };
-        return `<div class="equipo ${t}" style="min-height:0;text-align:center"><h3>${nom(t)}</h3><div class="big">${x.aciertos} ${x.aciertos === 1 ? 'acierto' : 'aciertos'}</div><div class="sub">+${x.gana} s</div></div>`; }).join('')}</div>`;
+      const max = Math.max(1, ...u.orden.map((t) => (u.resumen[t] || {}).gana || 0));
+      const top = u.orden.length > 1 && u.resumen.A && u.resumen.B && u.resumen.A.gana !== u.resumen.B.gana ? (u.resumen.A.gana > u.resumen.B.gana ? 'A' : 'B') : null;
+      cuerpo = `<div class="barrasP">${u.orden.map((t) => { const x = u.resumen[t] || { aciertos: 0, gana: 0, total: 0 };
+        return `<div class="bfila ${t} ${top === t ? 'top' : ''}"><span class="bn">${nom(t)}</span><div class="bbar"><i style="width:${Math.max(3, (100 * x.gana) / max)}%"></i></div>
+          <span class="bv">+${x.gana} s</span><small>${x.aciertos} ${x.aciertos === 1 ? 'acierto' : 'aciertos'}${x.total ? ' de ' + x.total : ''}</small></div>`; }).join('')}</div>
+        ${top ? `<div class="pill ${top}" style="margin-top:1vmin">🏆 ¡${nom(top)} gana la prueba!</div>` : ''}`;
     } else if (u.stage === 'finTurno') {
-      cuerpo = `<div class="big ${u.turno}" style="color:var(--team);margin-top:3vmin">${nom(u.turno)}</div><div class="big" style="margin:2vmin 0">${R.aciertos} ${R.aciertos === 1 ? 'acierto' : 'aciertos'} · +${R.gana} s</div>`
+      cuerpo = `<div class="finT"><span class="numG">${R.aciertos}</span><span>${R.aciertos === 1 ? 'acierto' : 'aciertos'}</span><span class="pt">+${R.gana} s</span></div>`
         + (u.kind === 'memoria' && u.celdas ? columnaMemoria(u) : '');
     } else if (u.kind === 'letraaletra') {
       cuerpo = `<div class="letrasG">Todas contienen ${[...u.letras].map((l) => `<div class="tile on">${l}</div>`).join('')}</div>
-        ${u.pista ? `<div class="qtxt" style="margin-bottom:1vmin">${esc(u.pista)}</div><div class="tiles" style="margin:1.5vmin 0">${u.molde.map((ch) => ch === ' ' ? '<div class="tile sp"></div>' : `<div class="tile ${ch ? 'on' : ''}">${esc(ch)}</div>`).join('')}</div>` : ''}
-        <div class="sub" style="margin:0 auto;font-size:2.4vmin">${R.aciertos} de ${R.total} palabras</div>${apiladas(u)}`;
+        ${u.pista ? `<div class="tarjeta" style="padding:2vmin 3vmin"><div class="enun m">${esc(u.pista)}</div></div>${fichas(u.molde, (ch) => ch === ' ' ? '<div class="tile sp"></div>' : `<div class="tile ${ch ? 'on' : ''}">${esc(ch)}</div>`)}` : ''}
+        ${progresoT(u)}${apiladas(u)}`;
     } else if (u.kind === 'cruzadas') {
       const col = (xs) => xs.map((x) => `<div class="${x.ok ? 'ok' : ''} ${x.cur ? 'cur' : ''}">${esc(x.t)}</div>`);
       const iz = col(u.izq), de = col(u.der);
-      cuerpo = `<div class="big" style="font-size:3.8vmin">Tema: <span style="color:var(--B)">${esc(u.tema)}</span></div>
-        ${u.pista ? `<div class="qtxt" style="font-size:4.2vmin;margin:1vmin auto 0">${esc(u.pista)}</div>` : ''}
-        <div class="cols">${iz.map((x, k) => x + de[k]).join('')}</div>`;
+      cuerpo = `<div class="pistaP"><small>Tema</small>${esc(u.tema)}</div>
+        ${u.pista ? `<div class="tarjeta" style="padding:1.6vmin 3vmin"><div class="enun m">${esc(u.pista)}</div></div>` : ''}
+        <div class="cols"><span class="ch">Inicio</span><span class="ch">Final</span>${iz.map((x, k) => x + de[k]).join('')}</div>${apiladas(u)}`;
     } else if (u.kind === 'memoria') {
-      cuerpo = `<div class="big" style="font-size:4.2vmin;margin-top:.5vmin">${u.memorizar ? `🧠 ¡Memoricen! Tema: <span style="color:var(--B)">${esc(u.tema)}</span>`
-        : `Tema: <span style="color:var(--B)">${esc(u.tema)}</span> · palabra <span style="color:var(--o1);filter:brightness(1.6)">${u.actual + 1}</span> de 9`}</div>
-        ${columnaMemoria(u)}${u.reinicios ? `<div class="sub" style="margin:0 auto;font-size:2.4vmin">Reiniciado ${u.reinicios} ${u.reinicios === 1 ? 'vez' : 'veces'}</div>` : ''}`;
+      cuerpo = `<div class="pistaP">${u.memorizar ? `🧠 ¡Memoricen! <small style="margin-left:1vmin">Tema</small>${esc(u.tema)}`
+        : `<small>Tema</small>${esc(u.tema)} · palabra <b style="color:var(--B)">${u.actual + 1}</b> de 9`}</div>
+        ${columnaMemoria(u)}${u.reinicios ? `<div class="subP">↺ Reiniciado ${u.reinicios} ${u.reinicios === 1 ? 'vez' : 'veces'}</div>` : ''}`;
     } else if (u.kind === 'deletrea') {
-      const MODO = { normal: '🔤 Deletreo normal', azar: '🎲 Deletreo al azar: sigan los números', reves: '🔁 Deletreo al revés: desde la última letra' };
-      cuerpo = u.pista ? `<div class="big" style="font-size:4.2vmin;color:var(--B)">${MODO[u.modo]}</div>
-        <div class="qtxt" style="margin:1.5vmin auto">${esc(u.pista)}</div>
-        <div class="tiles" style="margin:1.5vmin 0">${u.molde.map((ch, k) => ch === ' ' ? '<div class="tile sp"></div>'
-          : `<div class="tile" style="position:relative">${u.numeros && u.numeros[k] ? `<small class="ord">${u.numeros[k]}</small>` : ''}</div>`).join('')}</div>
-        <div class="sub" style="margin:0 auto;font-size:2.4vmin">Palabra ${u.nPalabra} de ${R.total} · un error y se deletrea desde el inicio</div>${apiladas(u)}` : '';
+      const MODO = { normal: '🔤 Deletreo normal', azar: '🎲 Al azar: sigan los números', reves: '🔁 Al revés: desde la última letra' };
+      cuerpo = u.pista ? `<div class="pistaP modo">${MODO[u.modo]}</div>
+        <div class="tarjeta" style="padding:2vmin 3vmin"><div class="enun m">${esc(u.pista)}</div></div>
+        ${fichas(u.molde, (ch, k) => ch === ' ' ? '<div class="tile sp"></div>'
+          : `<div class="tile" style="position:relative">${u.numeros && u.numeros[k] ? `<small class="ord">${u.numeros[k]}</small>` : ''}</div>`)}
+        ${progresoT(u)}<div class="subP">Un error y se deletrea desde el inicio</div>` : '';
     } else if (u.kind === 'unade4' && u.opciones) {
-      cuerpo = `<div class="qtxt">${esc(u.pista)}</div>
-        <div class="opts">${u.opciones.map((o, k) => `<div class="opt o${k}"><span class="k">${LETRAS_OPC[k]}</span><span style="flex:1">${esc(o)}</span></div>`).join('')}</div>
-        <div class="sub" style="margin:2vmin auto 0">${R.aciertos} aciertos · ${R.fallos} fallos</div>`;
+      cuerpo = `<div class="tarjeta" style="padding:2vmin 3vmin"><div class="enun ${tam(u.pista)}">${esc(u.pista)}</div></div>
+        <div class="opts" style="width:100%">${u.opciones.map((o, k) => `<div class="opt o${k}"><span class="k">${LETRAS_OPC[k]}</span><span style="flex:1">${esc(o)}</span></div>`).join('')}</div>
+        <div class="statsT"><span class="ok">✔ ${R.aciertos}</span><span class="ko">✘ ${R.fallos}</span></div>`;
     }
     const enPanel = ['play', 'memorizar', 'finTurno'].includes(u.stage); // el nombre del equipo ya va en su panel lateral
-    const cab = `${esc(u.titulo)}${u.orden.length > 1 ? ` · turno ${u.n} de ${u.orden.length}` : ""}${u.stage === 'reveal' ? ' · resultado' : enPanel ? '' : ' · ' + nom(u.turno)}${u.kind === 'unade4' && u.tema && u.stage === 'play' ? ' · ' + esc(u.tema) : ''}`;
-    if (['play', 'memorizar', 'finTurno'].includes(u.stage)) {
+    const extra = `${u.orden.length > 1 && u.stage !== 'reveal' ? `<span class="subP">turno ${u.n} de ${u.orden.length}</span>` : ''}${u.stage === 'reveal' ? '<span class="subP">· resultado</span>' : ''}${u.kind === 'unade4' && u.tema && u.stage === 'play' ? `<span class="subP">· ${esc(u.tema)}</span>` : ''}`;
+    const cab = cabP(u.kind, u.titulo, 0, 0, { extra, valor: PREMIO_CORTO[u.kind] });
+    if (enPanel) {
       // como en la tele: el panel del equipo que juega va a su lado, con sus jugadores y un reloj circular
       const t = u.turno, rj = S.reloj, n = rj ? seg(rj.rem) : 0, pct = rj ? Math.round((100 * rj.rem) / rj.total) : 0;
       const jug = S.players.filter((p) => p.team === t).map((p) => `<li>${esc(p.name)}</li>`).join('');
       const otro = t === 'A' ? 'B' : 'A', xo = u.resumen[otro];
       const lado = `<aside class="tlado ${t}"><div class="tnom">${nom(t)}</div>${jug ? `<ul class="tjug">${jug}</ul>` : ''}
         ${rj ? `<div class="circulo ${t} ${n <= 5 && u.stage === 'play' ? 'bajo' : ''}" style="--p:${pct}">${n}</div>` : `<div class="tgana" style="font-size:5vmin">+${R.gana} s</div>`}
-        <div class="tgana">✔ ${R.aciertos}${u.stage === 'play' && R.gana ? ` · +${R.gana} s` : ''}</div>
-        ${S.solo ? '' : `<div class="tgana ${otro}" style="color:var(--team);opacity:.8">${nom(otro)}: ${xo && xo.jugado ? '+' + xo.gana + ' s' : 'después'}</div>`}</aside>`;
-      h = `<div class="tlayout ${t === 'B' ? 'der' : ''}">${lado}<section class="tcont q"><div class="pista">${cab}</div>${cuerpo}<div class="aviso">${aviso}</div></section></div>`;
-    } else h = `<div class="q" style="width:100%"><div class="pista">${cab}</div>${cuerpo}<div class="aviso">${aviso}</div>${marcador}</div>`;
+        <div class="statsT"><span class="ok">✔ ${R.aciertos}</span>${u.stage === 'play' && R.gana ? `<span class="pt">+${R.gana} s</span>` : ''}</div>
+        ${S.solo ? '' : `<div class="tgana ${otro}" style="color:var(--team);opacity:.85">${nom(otro)}: ${xo && xo.jugado ? '+' + xo.gana + ' s' : 'después'}</div>`}</aside>`;
+      h = `<div class="tlayout ${t === 'B' ? 'der' : ''}">${lado}<section class="tcont prueba">${cab}${cuerpo}<div class="avisoP">${aviso}</div></section></div>`;
+    } else {
+      const eq = (t) => { const x = u.resumen[t];
+        return x && x.jugado ? eqCard(t, '✔', `${x.aciertos} ${x.aciertos === 1 ? 'acierto' : 'aciertos'}`, u.stage === 'reveal' ? 'gana' : 'resp', x.gana) : t === u.turno ? eqCard(t, '▶', 'Juega ahora', 'buzz') : eqCard(t, '⏳', 'Espera su turno', 'apag'); };
+      h = marco(cab, cuerpo, aviso, eqsP(eq));
+    }
   } else if (S.tuti) {
     // Bachillerato: la letra a la izquierda y el tablero (categorías × equipos) a la derecha
     const u = S.tuti, nc = u.categorias.length, ask = u.stage === 'ask', rev = u.stage === 'reveal';
@@ -655,7 +919,7 @@ function render() {
       : ask
       ? `<span>Solo un equipo: <b style="color:var(--ink)">3 s</b></span><span>Distintas: <b style="color:var(--ink)">2 s</b></span><span>Iguales: <b style="color:var(--ink)">1 s</b></span>`
       : `<span><i class="ic" style="background:var(--ok)">✔</i> válida</span><span><i class="ic" style="background:#0ea5e9">?</i> fuera de la lista: vale salvo que el presentador la rechace</span><span><i class="ic" style="background:var(--ko)">✘</i> no vale</span><span>Solo uno 3 s · distintas 2 s · iguales 1 s</span>`;
-    h = `<div class="q" style="width:auto"><div class="pista" style="margin-bottom:1.4vmin">Bachillerato · letra ${u.n} de ${u.total}${etapa}</div>
+    h = `<div class="q" style="width:auto"><div style="margin-bottom:1.6vmin">${cabP('tutifruti', 'Bachillerato', u.n, u.total, { extra: etapa ? `<span class="subP">${etapa.replace(' · ', '')}</span>` : '' })}</div>
       <div class="bbanner">${banner}</div>
       <div class="bach"><div class="bletra"><div class="tile on">${esc(u.letra)}</div><small>Letra</small>
         <div class="rondas">${Array.from({ length: u.total }, (_, k) => `<i class="${k < u.n ? 'on' : ''}"></i>`).join('')}</div></div>
@@ -664,97 +928,83 @@ function render() {
   } else if (S.phase === 'cifra') {
     const c = S.cifra, rev = c.stage === 'reveal';
     const num = (x) => (c.unidad ? Number(x).toLocaleString('es-CL') : String(x)); // años sin punto de miles
-    const chips = EQ().map((t) => rev
-      ? `<span class="chip ${t} on">${esc(S.teams[t].name)}: ${c.resp[t] === null ? 'sin respuesta' : num(c.resp[t])}${c.gana[t] ? ' · +' + c.gana[t] + ' s' : ''}</span>`
-      : `<span class="chip ${t} ${c.respondido[t] ? 'on' : ''}">${esc(S.teams[t].name)} ${c.respondido[t] ? '✓' : '…'}</span>`).join('');
-    h = `<div class="q"><div class="pista">Adivina la cifra · ${c.n} de ${c.total}</div>
-      <div class="qtxt">${esc(c.texto)}</div>
-      ${rev ? `<div class="big" style="font-size:12vmin;color:var(--ok)">${num(c.respuesta)} <span style="font-size:4vmin">${esc(c.unidad)}</span></div>`
-            : '<div class="sub">Escriban su número en el celular</div>'}
-      <div class="estado" style="margin-top:3vmin">${chips}</div></div>`;
+    let cuerpo = `<div class="tarjeta"><div class="enun ${tam(c.texto)}">${esc(c.texto)}</div></div>`;
+    if (rev) cuerpo += `<div class="revP"><small>Respuesta</small><b>${num(c.respuesta)}</b>${c.unidad ? `<span class="uni">${esc(c.unidad)}</span>` : ''}</div>` + rectaCifra(c, num);
+    const eq = (t) => {
+      if (!rev) return c.respondido[t] ? eqCard(t, '✓', 'Número enviado', 'resp') : eqCard(t, '📱', 'Escribiendo…', 'listo');
+      if (c.resp[t] === null) return eqCard(t, '—', 'Sin respuesta', 'apag');
+      const d = Math.abs(c.resp[t] - c.respuesta);
+      return eqCard(t, c.gana[t] ? '✔' : '✘', `${num(c.resp[t])} · ${d === 0 ? '¡exacto!' : 'a ' + num(Math.round(d * 100) / 100)}`, c.gana[t] ? 'gana' : 'apag', c.gana[t]);
+    };
+    h = marco(cabP('cifra', 'Adivina la cifra', c.n, c.total, { hist: c.hist, valor: rev ? '' : S.solo ? '12 · 8 · 5 s' : '8 s' }), cuerpo,
+      rev ? '' : '<span class="pill gris">📱 Escriban su número en el celular</span>', eqsP(eq));
   } else if (S.p) {
-    const p = S.p, rev = p.stage === 'reveal';
-    let aviso = '';
-    if (p.ganador) aviso = `<span class="${p.ganador.team}" style="color:var(--team)">¡${esc(S.teams[p.ganador.team].name)} acierta! +${p.ganador.seg} s</span>`;
-    else if (rev) aviso = p.kind === 'todos' && (p.bloqueado.A || p.bloqueado.B) ? '<span style="color:var(--ko)">Incorrecto: la canción se pierde</span>' : 'Nadie lo acertó';
-    else if (p.buzz) aviso = `<span class="${p.buzz.team}" style="color:var(--team)">🔔 ¡${esc(S.teams[p.buzz.team].name)} responde!</span>`;
-    else if (p.espera > 0) aviso = `<span style="color:var(--muted)">🤔 Escuchen… el botón se activa en ${seg(p.espera)}</span>`;
-    if (['musical', 'todos'].includes(p.kind) && p.stage === 'preparar') aviso = '<span style="color:var(--muted)">🎧 El presentador está preparando la canción…</span>';
-    if (['musical', 'todos'].includes(p.kind) && p.buzz) aviso += '<div class="sub" style="margin:1vmin auto 0">⏸ ¡Pausa la música!</div>';
-    let cuerpo = '';
+    const p = S.p, rev = p.stage === 'reveal', ep = S.enPrueba || { A: 0, B: 0 };
+    const gana = (t) => (p.ganador && p.ganador.team === t ? p.ganador.seg : 0);
+    let cuerpo = '', valor = rev ? '' : PREMIO_CORTO[p.kind] || '8 s', escalera = '';
+    const verde = (ch, k) => `<div class="tile on ${rev ? 'okT' : ''}" style="${rev ? `animation-delay:${k * 70}ms` : ''}">${esc(ch)}</div>`;
     if (p.kind === 'anagrama') {
       const letras = rev ? [...p.respuesta.replace(/\s/g, '')] : [...p.revuelta];
-      cuerpo = `${p.pista ? `<div class="sub" style="margin:0 auto">Pista: <b style="color:var(--ink)">${esc(p.pista)}</b></div>` : (rev ? '' : '<div class="sub" style="margin:0 auto">🎙️ Escuchen la pista</div>')}
-        <div class="tiles">${letras.map((ch) => `<div class="tile on" style="${rev ? 'background:var(--ok);color:#fff;border-color:var(--ok)' : ''}">${esc(ch)}</div>`).join('')}</div>`;
-    } else if (p.kind === 'pistas') {
-      // la pista va en una barra con lo que lleva cada equipo en esta prueba; el círculo dice cuánto vale acertar ahora
-      const ps = p.pistas || [], actual = ps[ps.length - 1], valor = Math.max(1, (p.maxPistas || 5) + 1 - p.numPistas), ep = S.enPrueba || { A: 0, B: 0 };
-      cuerpo = `<div class="circulo valor" style="--p:${valor * 20}">${valor}</div>
-        ${ps.length > 1 ? `<div class="pprev">${ps.slice(0, -1).map((x, k) => `${k + 1}. ${esc(x)}`).join('<br>')}</div>` : ''}
-        ${rev ? `<div class="big" style="color:var(--ok);margin-top:1.5vmin">${esc(p.respuesta.toUpperCase())}</div>` : ''}
-        <div class="barraPista"><div class="mk A">${ep.A}</div><div class="txt">${actual ? `${ps.length}. ${esc(actual)}` : `🎙️ Escuchen la pista ${p.numPistas}`}</div><div class="mk B">${S.solo ? '' : ep.B}</div></div>`;
-    } else if (p.kind === 'musical') {
-      // mientras suena la canción: notas animadas; las pistas van en la barra con lo que lleva cada equipo
-      const ps = p.pistas || [], actual = ps[ps.length - 1], ep = S.enPrueba || { A: 0, B: 0 }, suena = p.stage === 'play' && !p.buzz;
-      cuerpo = `${rev ? '' : `<div class="circulo valor" style="--p:${(p.valor || 0) * 20}">${p.valor || ''}</div>`}
-        <div class="notas ${suena ? 'on' : ''}">🎵<span>🎶</span>🎵</div>
-        ${ps.length > 1 && !rev ? `<div class="pprev">${ps.slice(0, -1).map((x, k) => `${k + 1}. ${esc(x)}`).join('<br>')}</div>` : ''}
-        ${rev ? `<div class="big" style="color:var(--ok);margin-top:1.5vmin">${esc(p.respuesta)}</div>` : ''}
-        <div class="barraPista"><div class="mk A">${ep.A}</div><div class="txt">${p.stage === 'preparar' ? '🎧 Atentos a la música…' : rev ? ps.map((x, k) => `${k + 1}. ${esc(x)}`).join(' · ') : actual ? `${ps.length}. ${esc(actual)}` : '🎵 Escuchen…'}</div><div class="mk B">${S.solo ? '' : ep.B}</div></div>`;
-    } else if (p.kind === 'todos') {
-      // Todos contra todos: hay que decir quién la canta (o, en una, de qué película o serie es)
-      const ep = S.enPrueba || { A: 0, B: 0 }, suena = p.stage === 'play' && !p.buzz;
-      const pregunta = p.obra ? '🎬 ¿De qué película o serie es?' : '🎤 ¿Quién la canta?';
-      cuerpo = `<div class="notas ${suena ? 'on' : ''}">🎵<span>🎶</span>🎵</div>
-        ${rev ? `<div class="big" style="color:var(--ok);margin-top:1.5vmin">${esc(p.respuesta)}</div>` : ''}
-        <div class="barraPista"><div class="mk A">${ep.A}</div><div class="txt">${p.stage === 'preparar' ? '🎧 Atentos a la música…' : pregunta}</div><div class="mk B">${S.solo ? '' : ep.B}</div></div>`;
-    } else if (p.kind === 'quiensoy') {
-      const dots = Array.from({ length: p.maxPistas || 3 }, (_, k) => k + 1).map((k) => `<span style="display:inline-block;width:3vmin;height:3vmin;border-radius:50%;margin:0 .6vmin;background:${k <= p.numPistas ? 'var(--B)' : 'var(--pend)'}"></span>`).join('');
-      cuerpo = `<div style="text-align:center;margin:2vmin 0">${dots}</div>` + (p.pistas
-        ? `<div style="max-width:120vmin;margin:0 auto">${p.pistas.map((t, k) => `<div class="qtxt" style="font-size:4.4vmin;margin:1.5vmin 0;animation:pop .35s">${k + 1}. ${esc(t)}</div>`).join('')}</div>`
-        : `<div class="big" style="margin:3vmin 0">🎙️ Escuchen la pista ${p.numPistas} de ${p.maxPistas || 3}</div>`)
-        + (rev ? `<div class="big" style="color:var(--ok);margin-top:2vmin">${esc(p.respuesta.toUpperCase())}</div>` : '');
-    } else if (p.kind === 'adivinanza') {
-      cuerpo = `<div class="qtxt" style="font-size:5.6vmin;max-width:140vmin;margin:3vmin auto;font-style:italic">«${esc(p.texto)}»</div>`
-        + (rev ? `<div class="big" style="color:var(--ok)">${esc(p.respuesta.toUpperCase())}</div>` : '');
-    } else if (p.kind === 'siglas') {
-      cuerpo = `<div class="tiles">${[...p.sigla].map((ch) => `<div class="tile on" style="width:13vmin;height:15vmin;font-size:10vmin">${esc(ch)}</div>`).join('')}</div>`
-        + (rev ? `<div class="qtxt" style="color:var(--ok)">${esc((t => t.charAt(0).toUpperCase() + t.slice(1))(p.respuesta.split(': ').slice(1).join(': ')))}</div>` : '');
-    } else if (p.kind === 'deletrea') {
-      // como en el programa: un cuadro con rayitas; en «al azar» y «al revés» cada casilla muestra en qué turno se deletrea
-      const MODO = { normal: '🔤 Deletreo normal', azar: '🎲 Deletreo al azar: sigan los números', reves: '🔁 Deletreo al revés: desde la última letra' };
-      const letras = rev ? [...p.palabra] : p.molde;
-      cuerpo = `<div class="big" style="font-size:4.2vmin;color:var(--B)">${MODO[p.modo]}</div>
-        <div class="qtxt" style="max-width:140vmin;margin:2vmin auto 0">${esc(p.definicion)}</div>
-        <div class="tiles">${letras.map((ch, k) => ch === ' ' ? '<div class="tile sp"></div>'
-          : `<div class="tile ${ch ? 'on' : ''}" style="position:relative;${rev ? 'background:var(--ok);color:#fff;border-color:var(--ok)' : ''}">${esc(ch)}${p.numeros && p.numeros[k] ? `<small class="ord">${p.numeros[k]}</small>` : ''}</div>`).join('')}</div>
-        ${rev ? (p.modo !== 'normal' ? `<div class="sub" style="margin:0 auto">Deletreo: <b style="color:var(--ink)">${esc(p.respuesta.split('→')[1] || '')}</b></div>` : '')
-              : `<div class="sub" style="margin:0 auto">${p.molde.filter((ch) => ch !== ' ').length} letras · ¡a deletrear!</div>`}`;
+      cuerpo = `${p.pista ? `<div class="pistaP"><small>Pista</small>${esc(p.pista)}</div>` : rev ? '' : '<div class="pistaP">🎙️ Escuchen la pista</div>'}${fichas(letras, verde)}`;
     } else if (p.kind === 'quitaletras') {
       const letras = rev ? [...p.palabra] : [...p.revuelta];
-      cuerpo = `${p.pista ? `<div class="sub" style="margin:0 auto">Pista: <b style="color:var(--ink)">${esc(p.pista)}</b> · sobra una letra</div>` : (rev ? '' : '<div class="sub" style="margin:0 auto">🎙️ Escuchen la pista · sobra una letra</div>')}
-        <div class="tiles">${letras.map((ch) => `<div class="tile on" style="${rev ? 'background:var(--ok);color:#fff;border-color:var(--ok)' : ''}">${esc(ch)}</div>`).join('')}</div>
-        ${rev ? `<div class="sub" style="margin:0 auto">Sobraba la <b class="tile on" style="display:inline-grid;width:7vmin;height:8vmin;font-size:5vmin;vertical-align:middle;background:var(--ko);color:#fff;border-color:var(--ko)">${esc(p.sobra)}</b></div>` : ''}`;
+      cuerpo = `${p.pista ? `<div class="pistaP"><small>Pista</small>${esc(p.pista)}</div>` : rev ? '' : '<div class="pistaP">🎙️ Escuchen la pista</div>'}
+        ${fichas(rev ? [...letras, '·', p.sobra] : letras, (ch, k) => rev && k === letras.length ? '<div class="tile sp"></div>' : rev && k === letras.length + 1 ? `<div class="tile on sobra">${esc(ch)}<small>sobraba</small></div>` : verde(ch, k))}
+        ${rev ? '' : '<div class="subP">✂️ Sobra una letra</div>'}`;
+    } else if (p.kind === 'siglas') {
+      const sig = rev ? p.respuesta.split(': ').slice(1).join(': ') : '';
+      const pals = rev ? palabrasSigla(p.sigla, sig) : null;
+      const letras = [...p.sigla];
+      const w = Math.min(15, 140 / letras.length);
+      cuerpo = `<div class="siglaP" style="--tw:${w.toFixed(2)}vmin">${letras.map((ch, k) => `<div class="sc"><div class="tile on ${rev ? 'okT' : ''}" style="${rev ? `animation-delay:${k * 80}ms` : ''}">${esc(ch)}</div>${pals && pals[k] ? `<span class="pal" style="animation-delay:${200 + k * 120}ms">${esc(pals[k])}</span>` : ''}</div>`).join('')}</div>`
+        + (rev ? `<div class="revP"><b>${esc(sig.charAt(0).toUpperCase() + sig.slice(1))}</b></div>` : '');
+    } else if (['quiensoy', 'pistas', 'musical'].includes(p.kind)) {
+      const vals = PREMIO_PISTAS[p.kind], cur = Math.min(vals.length - 1, (p.numPistas || 1) - 1);
+      escalera = rev ? '' : `<span class="escP">${vals.map((v, k) => `<span class="${k === cur ? 'cur' : k < cur ? 'pas' : ''}">${v} s</span>`).join('')}</span>`;
+      valor = '';
+      const ps = p.pistas || [], max = p.maxPistas || ps.length;
+      const lista = `<div class="pistasP ${max > 3 ? 'compacta' : ''}">${Array.from({ length: max }, (_, k) => k < ps.length
+        ? `<div class="pc ${k === ps.length - 1 && !rev ? 'cur' : ''}"><span class="n">${k + 1}</span><span class="t">${esc(ps[k])}</span></div>`
+        : `<div class="pc tapada"><span class="n">${k + 1}</span><span class="t">${p.kind === 'musical' && p.stage !== 'preparar' && k === 0 && !rev ? '🎵 Solo la música por ahora…' : '?'}</span></div>`).join('')}</div>`;
+      if (p.kind === 'musical') {
+        const suena = p.stage === 'play' && !p.buzz;
+        cuerpo = `${rev ? '' : ecualizador(suena)}${p.stage === 'preparar' ? '<div class="pistaP">🎧 Atentos a la música…</div>' : lista}`
+          + (rev ? `<div class="revP"><small>La canción</small><b>${esc(p.respuesta)}</b></div>` : '');
+      } else cuerpo = lista + (rev ? `<div class="revP"><small>${p.kind === 'quiensoy' ? 'Era' : 'Respuesta'}</small><b>${esc(p.respuesta.toUpperCase())}</b></div>` : '');
+    } else if (p.kind === 'todos') {
+      // Todos contra todos: hay que decir quién la canta (o, en una, de qué película o serie es)
+      const suena = p.stage === 'play' && !p.buzz;
+      cuerpo = `${rev ? '' : ecualizador(suena)}
+        <div class="tarjeta"><div class="enun">${p.stage === 'preparar' ? '🎧 Atentos a la música…' : p.obra ? '🎬 ¿De qué película o serie es?' : '🎤 ¿Quién la canta?'}</div></div>
+        ${rev ? `<div class="revP"><small>${p.obra ? 'Es de' : 'La canta'}</small><b>${esc(p.respuesta)}</b></div>` : ''}`;
+    } else if (p.kind === 'adivinanza') {
+      cuerpo = `<div class="tarjeta cita"><div class="enun ${tam(p.texto)}" style="font-style:italic">${esc(p.texto)}</div></div>`
+        + (rev ? `<div class="revP"><small>Es</small><b>${esc(p.respuesta.toUpperCase())}</b></div>` : '');
     } else if (p.kind === 'vertical') {
       const tb = p.tablero;
       const filas = tb.filas.map((f, k) => {
         const letras = f.palabra ? [...f.palabra] : f.molde;
         const cls = f.quien === 'A' || f.quien === 'B' ? f.quien : f.quien === 'nadie' ? 'nadie' : '';
-        return `<div class="vfila ${cls} ${k === tb.actual && !rev ? 'cur' : ''}">${letras.map((ch, j) => ch === ' ' ? '<div class="tile sp"></div>'
-          : `<div class="tile ${j === 0 && !f.palabra ? 'on ini' : ch ? 'on' : ''}">${esc(ch)}</div>`).join('')}</div>`;
+        return `<div class="vfila ${cls} ${k === tb.actual && !rev ? 'cur' : ''}"><span class="vn">${k + 1}</span>${letras.map((ch, j) => ch === ' ' ? '<div class="tile sp"></div>'
+          : `<div class="tile ${j === 0 ? 'on ini' : ch ? 'on' : ''}">${esc(ch)}</div>`).join('')}</div>`;
       }).join('');
-      cuerpo = `<div class="big" style="font-size:4.2vmin">Concepto: <span style="color:var(--B)">${esc(tb.concepto)}</span></div>
+      cuerpo = `<div class="pistaP"><small>Concepto</small>${esc(tb.concepto)}</div>
         <div class="vgrid">${filas}</div>
-        ${tb.pista ? `<div class="qtxt" style="font-size:4.4vmin;margin:0 auto 1vmin;max-width:140vmin">Fila ${tb.actual + 1}: ${esc(tb.pista)}</div>` : (rev ? '' : '<div class="sub" style="margin:0 auto">🎙️ Escuchen la pista</div>')}`;
+        ${tb.pista ? `<div class="tarjeta" style="padding:1.6vmin 3vmin"><div class="enun m"><span class="subP">Fila ${tb.actual + 1} ·</span> ${esc(tb.pista)}</div></div>` : rev ? '' : '<div class="pistaP">🎙️ Escuchen la pista</div>'}`;
     } else {
-      cuerpo = rev ? `<div class="qtxt" style="max-width:140vmin;margin:3vmin auto">${esc(p.respuesta)}</div>`
-        : p.inicio ? `<div class="qtxt" style="font-size:7vmin;margin:3vmin 0">${esc(p.inicio)}</div>` : '<div class="big" style="margin:3vmin 0">🎙️ Escuchen el refrán</div>';
+      // Completa el refrán: el comienzo y unas rayas donde va el final
+      const fin = rev && p.respuesta ? p.respuesta.slice(p.inicio ? p.inicio.replace(/…$/, '').length : 0).trim() : '';
+      cuerpo = p.inicio ? `<div class="tarjeta"><div class="enun refranP">${esc(p.inicio.replace(/…$/, ''))} ${rev ? `<span class="fin">${esc(fin)}</span>` : '<span class="rayas">_____</span>'}</div></div>`
+        : rev ? `<div class="revP"><b>${esc(p.respuesta)}</b></div>` : '<div class="pistaP">🎙️ Escuchen el refrán</div>';
     }
-    const tb = p.tablero || p.memoria;
-    const cab = tb ? `${esc(p.titulo)} · tablero ${tb.num} de ${tb.de}${p.memoria ? ' · ' + esc(p.memoria.tema) : ''}` : `${esc(p.titulo)} · ${p.n} de ${p.total}`;
-    h = `<div style="width:100%"><div class="pista">${cab}</div>${cuerpo}
-      <div class="aviso">${aviso}</div>
-      <div class="estado">${EQ().map((t) => `<span class="chip ${t} ${p.bloqueado[t] ? '' : 'on'}">${esc(S.teams[t].name)}${p.bloqueado[t] ? ' · bloqueado' : ''}</span>`).join('')}</div></div>`;
+    const tb = p.tablero;
+    const cab = tb ? cabP(p.kind, p.titulo, p.n, p.total, { extra: `<span class="subP">tablero ${tb.num} de ${tb.de}</span>`, valor })
+      : cabP(p.kind, p.titulo, p.n, p.total, { hist: p.hist, valor, extra: escalera });
+    let aviso = avisoPulsador(p, p.kind === 'todos' && (p.bloqueado.A || p.bloqueado.B) ? 'Incorrecto: la canción se pierde' : 'Nadie lo acertó');
+    if (MUSICA.includes(p.kind) && p.stage === 'preparar') aviso = '<span class="pill gris">🎧 El presentador está preparando la canción…</span>';
+    if (MUSICA.includes(p.kind) && p.buzz) aviso += '<span class="pill gris" style="margin-left:1.5vmin">⏸ ¡Pausa la música!</span>';
+    const conPrueba = ['pistas', 'musical', 'todos', 'vertical'].includes(p.kind);
+    h = marco(cab, cuerpo, aviso, eqsP((t) => eqPulsador(p, t, gana(t), conPrueba ? ep[t] : null)));
   } else if (S.phase === 'rueda') {
     const r = S.rueda, t = r.turno, T = r.eq[t];
     const n = T.letras.length, R = 44;
@@ -763,28 +1013,36 @@ function render() {
       return `<div id="l-${t}-${k}" class="l ${l.estado} ${k === T.idx && r.stage === 'play' ? 'cur' : ''}" style="--d:${k * 35};left:${50 + R * Math.cos(a)}%;top:${50 + R * Math.sin(a)}%">${l.letra}</div>`;
     }).join('');
     const c = r.actual;
-    const centro = c ? `<div class="tipo">${c.tipo === 'empieza' ? 'Empieza por' : 'Contiene la'}</div><div class="letra" id="letra-${t}-${c.letra}" style="font-size:20vmin">${c.letra}</div>`
+    const pend = T.letras.filter((l) => l.estado === 'pendiente').length;
+    const centro = c ? `<div class="tipo">${c.tipo === 'empieza' ? 'Empieza por' : 'Contiene la'}</div><div class="letra" id="letra-${t}-${c.letra}" style="font-size:20vmin">${c.letra}</div><div class="tipo" style="margin-top:1vmin">quedan ${pend}</div>`
                      : `<div class="tipo">Turno de</div><div class="def" style="font-size:4vmin;color:var(--team)">${esc(S.teams[t].name)}</div>`;
     const lado = (x) => {
       const E = r.eq[x], ac = E.letras.filter((l) => l.estado === 'acierto').length, fa = E.letras.filter((l) => l.estado === 'fallo').length;
-      return `<div class="lado ${x} ${x === t ? 'on' : ''}"><div class="nom">${esc(S.teams[x].name)}</div><div class="reloj">${seg(E.tiempo)}</div>
-        <div class="cnt">✅ ${ac} &nbsp; ❌ ${fa}</div><div class="mini">${E.letras.map((l) => `<b class="${l.estado}">${l.letra}</b>`).join('')}</div></div>`;
+      const total = (S.tiempoBase + S.teams[x].bonus) * 1000, sg = seg(E.tiempo), on = x === t;
+      return `<div class="lado ${x} ${on ? 'on' : ''}"><div class="nom">${esc(S.teams[x].name)}</div>${on && r.stage === 'play' ? '<div class="juega">▶ Juega</div>' : ''}
+        <div class="circulo ${x} ${on && sg <= 10 && r.stage === 'play' ? 'bajo' : ''}" style="--p:${Math.round((100 * E.tiempo) / total)};margin:1.5vmin auto">${sg}</div>
+        <div class="statsT"><span class="ok">✔ ${ac}</span><span class="ko">✘ ${fa}</span></div>
+        <div class="mini">${E.letras.map((l) => `<b class="${l.estado}">${l.letra}</b>`).join('')}</div></div>`;
     };
     let flash = '';
     const u = r.ultimo;
     if (u && Date.now() < flashHasta) {
-      if (u.tipo === 'acierto') flash = `<div class="flash" style="--c:var(--ok)">¡Correcto!</div>`;
-      else if (u.tipo === 'fallo') flash = `<div class="flash" style="--c:var(--ko)">Incorrecto<small>Era: ${esc(u.correcta.toUpperCase())}</small></div>`;
-      else if (u.tipo === 'paso') flash = `<div class="flash" style="--c:#6366f1">¡Paso!</div>`;
-      else if (u.tipo === 'tiempo') flash = `<div class="flash" style="--c:var(--ko)">¡Se acabó el tiempo!</div>`;
+      if (u.tipo === 'acierto') flash = `<div class="flash" style="--c:var(--ok)">✔ ¡Correcto!</div>`;
+      else if (u.tipo === 'fallo') flash = `<div class="flash" style="--c:var(--ko)">✘ Incorrecto<small>Era: ${esc(u.correcta.toUpperCase())}</small></div>`;
+      else if (u.tipo === 'paso') flash = `<div class="flash" style="--c:#6366f1">⏭ ¡Pasapalabra!</div>`;
+      else if (u.tipo === 'tiempo') flash = `<div class="flash" style="--c:var(--ko)">⏰ ¡Se acabó el tiempo!</div>`;
     }
     h = `<div class="rueda-wrap">${lado('A')}<div class="rueda ${t}">${letras}<div class="centro">${centro}</div>${flash}</div>${S.solo ? '<div></div>' : lado('B')}</div>`;
   } else if (S.phase === 'fin') {
-    const f = S.fin;
+    const f = S.fin, total = f.total || 25;
     const tituloFin = f.solo ? (f.ganador ? `<span class="A" style="color:var(--team)">¡Rueda completa!</span>` : `${f.res[0].aciertos} de ${f.total} letras`) : null;
-    h = `<div style="text-align:center"><div class="trofeo">${f.solo && !f.ganador ? '🎡' : '🏆'}</div><div class="big fin-titulo">${tituloFin ? tituloFin : f.ganador ? `<span class="${f.ganador}" style="color:var(--team)">¡Gana ${esc(S.teams[f.ganador].name)}!</span>` : '¡Empate!'}</div>
-      <div class="equipos" style="max-width:100vmin;margin:5vmin auto 0${f.solo ? ';grid-template-columns:1fr' : ''}">${f.res.map((x) => `<div class="equipo ${x.team}" style="min-height:0;text-align:center">
-        <h3>${esc(S.teams[x.team].name)}</h3><div class="big">${x.aciertos} ${x.aciertos === 1 ? 'acierto' : 'aciertos'}</div><div class="sub">${x.fallos} ${x.fallos === 1 ? 'fallo' : 'fallos'} · ${seg(x.tiempo)} s restantes</div></div>`).join('')}</div></div>`;
+    const orden = f.solo ? f.res : ['A', 'B'].map((t) => f.res.find((x) => x.team === t));
+    h = `<div class="introP"><div class="trofeo">${f.solo && !f.ganador ? '🎡' : '🏆'}</div><div class="big fin-titulo">${tituloFin ? tituloFin : f.ganador ? `<span class="${f.ganador}" style="color:var(--team)">¡Gana ${esc(S.teams[f.ganador].name)}!</span>` : '¡Empate!'}</div>
+      <div class="podioP${f.solo ? ' uno' : ''}">${orden.map((x) => `<div class="pod ${x.team} ${f.ganador === x.team ? 'gana' : ''}">
+        ${f.ganador === x.team ? '<span class="corona">👑</span>' : ''}<h3>${esc(S.teams[x.team].name)}</h3>
+        <div class="numG">${x.aciertos}</div><div class="subP">${x.aciertos === 1 ? 'acierto' : 'aciertos'} de ${total}</div>
+        <div class="bbar"><i style="width:${(100 * x.aciertos) / total}%"></i></div>
+        <div class="statsT"><span class="ko">✘ ${x.fallos}</span><span>⏱ ${seg(x.tiempo)} s</span></div></div>`).join('')}</div></div>`;
   }
   // cada pantalla lleva una clave: si cambia (otra pregunta, otra prueba, otro turno) se anima su entrada
   const dato = S.quiz || S.vf || S.cifra || S.oculta || S.p || S.tuti || (S.turnos && { n: S.turnos.n + S.turnos.stage, kind: S.turnos.kind });
@@ -794,7 +1052,17 @@ function render() {
   // pantalla nueva → se reemplaza entera (y se anima su entrada); misma pantalla → solo se actualiza lo que cambió
   if (clave !== claveAnterior) { m.innerHTML = h; claveAnterior = clave; }
   else Idiomorph.morph(m, h, { morphStyle: 'innerHTML' });
+  ajustar();
 }
+// Si una pantalla no cabe (pistas largas, muchas filas), se achica entera para que se vea completa
+function ajustar() {
+  const c = document.querySelector('#main .vista > *');
+  if (!c) return;
+  c.style.zoom = '';
+  const m = $('#main'), disp = m.clientHeight - parseFloat(getComputedStyle(m).paddingBottom) - 12, alto = c.offsetHeight;
+  if (alto > disp) c.style.zoom = Math.max(0.6, disp / alto).toFixed(3);
+}
+addEventListener('resize', () => S && ajustar());
 setInterval(() => { if (S && S.phase === 'rueda' && flashHasta && Date.now() > flashHasta) { flashHasta = 0; render(); } }, 200);
 </script>
 </body></html>
