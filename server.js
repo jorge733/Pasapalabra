@@ -824,7 +824,7 @@ function publicoTurnos(r) {
     s.resueltas = T.items.filter((_, j) => T.estado[j] === 'ok').map((x) => x.respuestas[0].toUpperCase()); // se apilan como en el programa
   } else if (r.kind === 'cruzadas') {
     s.tema = T.tema;
-    s.izq = T.izq.map((j) => ({ t: T.items[j].partes[0], ok: T.estado[j] === 'ok', cur: j === i && jugando }));
+    s.izq = T.izq.map((j) => ({ t: T.items[j].partes[0], ok: T.estado[j] === 'ok' })); // sin marcar la palabra en juego: el equipo junta las dos mitades solo con la pista
     s.der = T.der.map((j) => ({ t: T.items[j].partes[1], ok: T.estado[j] === 'ok' }));
     s.resueltas = T.items.filter((_, j) => T.estado[j] === 'ok').map((x) => x.respuestas[0].toUpperCase());
     if (it && jugando) s.pista = it.pista;

@@ -140,7 +140,6 @@
   .cols{display:grid;grid-template-columns:repeat(2,minmax(22vmin,30vmin));gap:.7vmin 5vmin;justify-content:center;margin:1.2vmin auto}
   .cols div{background:var(--panel);border:.4vmin solid var(--pend);border-radius:1.2vmin;padding:.4vmin 2vmin;font-size:3vmin;font-weight:900;text-align:center}
   .cols div.ok{background:var(--ok);border-color:var(--ok);color:#fff;opacity:.55}
-  .cols div.cur{border-color:#fff;box-shadow:0 0 0 .4vmin #fff}
   /* La Memoria (como en el programa): columna de 9 barras que se llena de abajo hacia arriba */
   .mcol{display:flex;flex-direction:column;gap:.7vmin;width:56vmin;margin:1.2vmin auto}
   .mbar{height:4.8vmin;border-radius:1.2vmin;background:#6d4fd8;color:#fff;font-weight:900;font-size:3.2vmin;display:grid;place-items:center;letter-spacing:.04em;position:relative}
@@ -860,7 +859,7 @@ function render() {
         ${u.pista ? `<div class="tarjeta" style="padding:2vmin 3vmin"><div class="enun m">${esc(u.pista)}</div></div>${fichas(u.molde, (ch) => ch === ' ' ? '<div class="tile sp"></div>' : `<div class="tile ${ch ? 'on' : ''}">${esc(ch)}</div>`)}` : ''}
         ${progresoT(u)}${apiladas(u)}`;
     } else if (u.kind === 'cruzadas') {
-      const col = (xs) => xs.map((x) => `<div class="${x.ok ? 'ok' : ''} ${x.cur ? 'cur' : ''}">${esc(x.t)}</div>`);
+      const col = (xs) => xs.map((x) => `<div class="${x.ok ? 'ok' : ''}">${esc(x.t)}</div>`);
       const iz = col(u.izq), de = col(u.der);
       cuerpo = `<div class="pistaP"><small>Tema</small>${esc(u.tema)}</div>
         ${u.pista ? `<div class="tarjeta" style="padding:1.6vmin 3vmin"><div class="enun m">${esc(u.pista)}</div></div>` : ''}
