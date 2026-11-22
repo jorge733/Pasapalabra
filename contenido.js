@@ -626,3 +626,6 @@ for (const [k, v] of Object.entries(RUEDAS)) exports[k] = [...(exports[k] || [])
 // Pruebas del Pasapalabra chileno (Una de cuatro, Deletrea, Tuti Fruti, El Quitaletras, La palabra vertical)
 const PASAPALABRA = require('./contenido-pasapalabra');
 for (const [k, v] of Object.entries(PASAPALABRA)) exports[k] = [...(exports[k] || []), ...v];
+// Más contenido para Letra a letra, Palabras cruzadas, La Memoria, La palabra vertical, Una de cuatro y Tuti Fruti
+const MAS = require('./contenido-mas');
+for (const [k, v] of Object.entries(MAS)) exports[k] = [...(exports[k] || []), ...v];
