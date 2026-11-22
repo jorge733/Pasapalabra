@@ -248,8 +248,8 @@ const PRUEBAS = {
   deletrea: {
     titulo: 'Deletrea la palabra',
     pasapalabra: true,
-    presentador: 'Juega un equipo a la vez contra el reloj: deletreen 9 palabras letra por letra, 3 normal, 3 en el orden al azar que marca la tele y 3 al revés. Con un error, se deletrea desde el inicio. Normal o al azar: 1 s; al revés: 2 s.',
-    presentadorSolo: 'Juegas contra el reloj: deletrea 9 palabras letra por letra, 3 normal, 3 en el orden al azar que marca la tele y 3 al revés. Con un error, se deletrea desde el inicio. Normal o al azar: 1 s; al revés: 2 s.',
+    presentador: 'Juega un equipo a la vez contra el reloj: el presentador dice cada palabra en voz alta y hay que deletrearla letra por letra. Son 9 palabras: 3 normal, 3 en el orden al azar que marca la tele y 3 al revés. Con un error, se deletrea desde el inicio. Normal o al azar: 1 s; al revés: 2 s.',
+    presentadorSolo: 'Juegas contra el reloj: el presentador dice cada palabra en voz alta y tú la deletreas letra por letra. Son 9 palabras: 3 normal, 3 en el orden al azar que marca la tele y 3 al revés. Con un error, se deletrea desde el inicio. Normal o al azar: 1 s; al revés: 2 s.',
   },
   tutifruti: {
     titulo: 'Bachillerato',
@@ -694,7 +694,7 @@ function deletreos(lista) {
     const pos = [...x.palabra].map((ch, j) => j).filter((j) => x.palabra[j] !== ' ');
     const orden = modo === 'azar' ? shuffle(pos) : modo === 'reves' ? [...pos].reverse() : pos;
     const secuencia = orden.map((j) => x.palabra[j].toUpperCase()).join('');
-    return { pista: x.definicion, palabra: x.palabra, modo, orden, secuencia, respuestas: [secuencia] };
+    return { aclara: x.definicion, palabra: x.palabra, modo, orden, secuencia, respuestas: [secuencia] }; // la palabra la dice el presentador; la definición es solo para aclararla si no se entiende
   });
 }
 const sinTilde = (ch) => ch.normalize('NFD').charAt(0);
@@ -838,7 +838,7 @@ function publicoTurnos(r) {
     if (it && jugando) {
       const num = [...it.palabra].map(() => null);
       it.orden.forEach((j, k2) => { num[j] = k2 + 1; });
-      Object.assign(s, { pista: it.pista, modo: it.modo, molde: [...it.palabra].map((ch) => (ch === ' ' ? ' ' : '')), numeros: it.modo === 'normal' ? null : num,
+      Object.assign(s, { modo: it.modo, molde: [...it.palabra].map((ch) => (ch === ' ' ? ' ' : '')), numeros: it.modo === 'normal' ? null : num,
         nPalabra: T.aciertos + 1 });
     }
   } else if (r.kind === 'unade4' && it && jugando) {
@@ -852,7 +852,7 @@ function secretoTurnos(r) {
   return { tipo: 'turnos', kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno,
     temas: r.stage === 'elegir' ? r.opciones[r.turno].map((p) => p.tema) : null,
     tema: T && T.tema, letras: T && T.letras, tiempo: T ? T.tiempo : null, pendientes: T ? T.cola.length : 0,
-    pos: i, item: it ? { pista: it.pista, respuestas: it.respuestas, opciones: it.opciones, correcta: it.correcta, partes: it.partes, modo: it.modo, palabra: it.palabra, secuencia: it.secuencia } : null,
+    pos: i, item: it ? { pista: it.pista, respuestas: it.respuestas, opciones: it.opciones, correcta: it.correcta, partes: it.partes, modo: it.modo, palabra: it.palabra, secuencia: it.secuencia, aclara: it.aclara } : null,
     elementos: r.kind === 'memoria' && T ? T.items.map((x) => x.nombre.toUpperCase()) : null };
 }
 
@@ -971,9 +971,20 @@ function responderRueda(team, paso, ok) {
 function trasFeedback() {
   const r = G.r;
   const otro = r.turno === 'A' ? 'B' : 'A';
+  if (r.eq[otro] && puedeJugar(r.eq[otro])) {
+    // cambio de equipo: se espera a que el presentador pulse «Listo» cuando el otro equipo esté preparado
+    r.turno = otro; r.stage = 'listo';
+    return emitir();
+  }
+  if (!puedeJugar(r.eq[r.turno])) return terminar();
   r.stage = 'play';
-  if (r.eq[otro] && puedeJugar(r.eq[otro])) r.turno = otro;
-  else if (!puedeJugar(r.eq[r.turno])) return terminar();
+  emitir('turno');
+}
+// El presentador da la señal: el equipo que espera ya está listo y empieza a correr su reloj
+function empezarTurnoRueda() {
+  const r = G.r;
+  if (G.phase !== 'rueda' || r.stage !== 'listo') return;
+  r.stage = 'play';
   emitir('turno');
 }
 function terminar() {
@@ -1042,6 +1053,8 @@ function juzgar(res) {
     if (!r.buzz) return;
     if (res === 'ok') return acertarP(r.buzz.team);
     if (res === 'ko') return fallarP(r.buzz.team);
+  } else if (G.phase === 'rueda' && r.stage === 'listo') {
+    if (res === 'listo') return empezarTurnoRueda();
   } else if (G.phase === 'rueda' && r.stage === 'play') {
     if (res === 'paso') return responderRueda(r.turno, true);
     if (res === 'ok' || res === 'ko') return responderRueda(r.turno, false, res === 'ok');

@@ -305,7 +305,7 @@ function vista() {
         paso: `<div class="fbM paso">⏭ Pasapalabra${u.kind === 'memoria' ? ' · el tablero se reinició' : ''}</div>` }[u.ultimo.tipo] : '';
       const MODO_D = { normal: '🔤 Deletreo normal', azar: '🎲 Al azar: sigan los números de la tele', reves: '🔁 Al revés: desde la última letra' };
       const pregunta = u.kind === 'memoria' ? (u.actual !== null && u.actual !== undefined ? `¿Cuál era la palabra ${u.actual + 1}?<br><small>Se cuentan desde abajo</small>` : '')
-        : u.kind === 'deletrea' ? (u.pista ? `<small class="modoM">${MODO_D[u.modo]}</small><br>${esc(u.pista)}` : '')
+        : u.kind === 'deletrea' ? (u.modo ? `<small class="modoM">${MODO_D[u.modo]}</small><br>🎙️ Escucha la palabra que dice el presentador y deletréala` : '')
         : !u.pista ? '' : u.kind === 'letraaletra' ? `<small>Contiene ${esc([...u.letras].join(' y '))}</small><br>${esc(u.pista)}` : esc(u.pista);
       const clave = 'tp' + u.n + '-' + u.actual + '-' + (u.ultimo ? u.ultimo.t : '');
       const paso = u.kind === 'deletrea' ? '' : `<button type="button" class="btn sec pasoM" onclick="sock.emit('turno',{paso:true});vibra(30)">⏭ Pasapalabra</button>`; // en Deletrea no se pasa
@@ -350,6 +350,9 @@ function vista() {
       const miniR = `<div class="miniR">${E.letras.map((l) => `<b class="${l.estado}">${l.letra}</b>`).join('')}</div>`;
       const cab = cabM('rueda', 'La Rueda Final', 0, 0, `✔ ${cuenta('acierto')} · ✘ ${cuenta('fallo')}`);
       if (r.turno !== mt) return { key: 'rw' + r.turno, html: () => `${cab}<div class="grow"></div>${estadoM('⏳', `Turno de ${esc(equipoNombre(r.turno))}`, 'Atentos: cuando fallen o pasen, les toca.', 'otro ' + r.turno)}
+        <div class="filaM" style="justify-content:center">${anilloM()}<div class="statM"><small>segundos les quedan</small></div></div>${miniR}<div class="grow"></div>`,
+        tick: () => tickAnillo(E.tiempo, total) };
+      if (r.stage === 'listo') return { key: 'rl' + r.turno, html: () => `${cab}<div class="grow"></div>${estadoM('⏸', '¡Les toca!', 'Prepárense: el presentador dará la señal para empezar.', 'mio pulso')}
         <div class="filaM" style="justify-content:center">${anilloM()}<div class="statM"><small>segundos les quedan</small></div></div>${miniR}<div class="grow"></div>`,
         tick: () => tickAnillo(E.tiempo, total) };
       if (r.stage !== 'play' || !r.actual) {
