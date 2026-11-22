@@ -235,7 +235,7 @@ function vista() {
         paso: `<p style="color:#a5b4fc">Pasapalabra${u.kind === 'memoria' ? ' · el tablero se reinició' : ''}</p>` }[u.ultimo.tipo] : '';
       const MODO_D = { normal: 'Deletreo normal', azar: 'Al azar: deletreen en el orden de los números de la tele', reves: 'Al revés: desde la última letra' };
       const pregunta = u.kind === 'memoria' ? (u.actual !== null && u.actual !== undefined ? `¿Cuál era la palabra ${u.actual + 1}? (se cuentan desde abajo)` : '')
-        : u.kind === 'deletrea' ? (u.pista ? `${MODO_D[u.modo]}. ${esc(u.pista)}` : '')
+        : u.kind === 'deletrea' ? (u.modo ? `${MODO_D[u.modo]}. 🎙️ Escucha la palabra que dice el presentador y deletréala.` : '')
         : !u.pista ? '' : u.kind === 'letraaletra' ? `Contiene ${esc([...u.letras].join(' y '))}: ${esc(u.pista)}` : esc(u.pista);
       const clave = 'tp' + u.n + '-' + u.actual + '-' + (u.ultimo ? u.ultimo.t : '');
       const paso = u.kind === 'deletrea' ? '' : `<button type="button" class="btn sec" onclick="sock.emit('turno',{paso:true});vibra(30)">Pasapalabra</button>`; // en Deletrea no se pasa

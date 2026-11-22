@@ -53,7 +53,8 @@ exports.unaDeCuatroChileDificil = [
   { tema: 'Ciencia en Chile', pista: 'Observatorio de radioastronomía en el llano de Chajnantor', opciones: ['ALMA', 'Paranal', 'La Silla', 'Tololo'] },
 ];
 
-// Deletrea — una definición; en la tele solo se ve la primera letra y las casillas. Hay que decirla letra por letra.
+// Deletrea — el presentador dice la palabra en voz alta y el jugador la deletrea (la tele solo muestra las casillas).
+// La definición no se lee: solo le sirve al presentador para aclarar la palabra si no se entiende.
 exports.deletrea = [
   { definicion: 'Ave nocturna de grandes ojos que gira la cabeza', palabra: 'búho' },
   { definicion: 'Lugar donde se guardan y se prestan libros', palabra: 'biblioteca' },

@@ -599,8 +599,8 @@ function render() {
         ${columnaMemoria(u)}${u.reinicios ? `<div class="sub" style="margin:0 auto;font-size:2.4vmin">Reiniciado ${u.reinicios} ${u.reinicios === 1 ? 'vez' : 'veces'}</div>` : ''}`;
     } else if (u.kind === 'deletrea') {
       const MODO = { normal: '🔤 Deletreo normal', azar: '🎲 Deletreo al azar: sigan los números', reves: '🔁 Deletreo al revés: desde la última letra' };
-      cuerpo = u.pista ? `<div class="big" style="font-size:4.2vmin;color:var(--B)">${MODO[u.modo]}</div>
-        <div class="qtxt" style="margin:1.5vmin auto">${esc(u.pista)}</div>
+      cuerpo = u.modo ? `<div class="big" style="font-size:4.2vmin;color:var(--B)">${MODO[u.modo]}</div>
+        <div class="qtxt" style="margin:1.5vmin auto">🎙️ Escuchen la palabra</div>
         <div class="tiles" style="margin:1.5vmin 0">${u.molde.map((ch, k) => ch === ' ' ? '<div class="tile sp"></div>'
           : `<div class="tile" style="position:relative">${u.numeros && u.numeros[k] ? `<small class="ord">${u.numeros[k]}</small>` : ''}</div>`).join('')}</div>
         <div class="sub" style="margin:0 auto;font-size:2.4vmin">Palabra ${u.nPalabra} de ${R.total} · un error y se deletrea desde el inicio</div>${apiladas(u)}` : '';
@@ -725,7 +725,7 @@ function render() {
       const MODO = { normal: '🔤 Deletreo normal', azar: '🎲 Deletreo al azar: sigan los números', reves: '🔁 Deletreo al revés: desde la última letra' };
       const letras = rev ? [...p.palabra] : p.molde;
       cuerpo = `<div class="big" style="font-size:4.2vmin;color:var(--B)">${MODO[p.modo]}</div>
-        <div class="qtxt" style="max-width:140vmin;margin:2vmin auto 0">${esc(p.definicion)}</div>
+        ${rev ? '' : '<div class="qtxt" style="max-width:140vmin;margin:2vmin auto 0">🎙️ Escuchen la palabra</div>'}
         <div class="tiles">${letras.map((ch, k) => ch === ' ' ? '<div class="tile sp"></div>'
           : `<div class="tile ${ch ? 'on' : ''}" style="position:relative;${rev ? 'background:var(--ok);color:#fff;border-color:var(--ok)' : ''}">${esc(ch)}${p.numeros && p.numeros[k] ? `<small class="ord">${p.numeros[k]}</small>` : ''}</div>`).join('')}</div>
         ${rev ? (p.modo !== 'normal' ? `<div class="sub" style="margin:0 auto">Deletreo: <b style="color:var(--ink)">${esc(p.respuesta.split('→')[1] || '')}</b></div>` : '')
