@@ -145,6 +145,26 @@
   .ops div.ok{background:#14532d;outline:2px solid var(--ok)}
   .estadoL{font-size:20px;font-weight:900;padding:10px 14px;border-radius:10px;background:var(--bg)}
   #lecturaBody{display:flex;flex-direction:column;gap:10px}
+  /* cabecera de la prueba y estado de los equipos */
+  #cabH{display:flex;flex-direction:column;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--pend)}
+  .cabH{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:-2px}
+  .cabH .ico{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:18px}
+  .cabH b{font-size:17px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+  .dotsH{display:inline-flex;gap:5px;align-items:center}
+  .dotsH i{width:10px;height:10px;border-radius:6px;background:var(--pend)}.dotsH i.on{background:var(--muted)}.dotsH i.cur{background:#fff;width:24px}
+  .dotsH i.h.A{background:var(--A)}.dotsH i.h.B{background:var(--B)}.dotsH i.h.nadie{background:#5b5694}.dotsH i.h.AB{background:linear-gradient(90deg,var(--A) 50%,var(--B) 50%)}
+  .dotsH em{font-style:normal;color:var(--muted);font-weight:900;font-size:14px;margin-left:4px}
+  .valH{margin-left:auto;background:linear-gradient(135deg,#15803d,#22c55e);color:#04210d;border-radius:999px;padding:3px 12px;font-weight:900;font-size:14px}
+  .eqsH{display:grid;grid-template-columns:1fr 1fr;gap:8px}.eqsH.uno{grid-template-columns:1fr}
+  .eqsH:empty{display:none}
+  .eqH{display:flex;align-items:center;gap:8px;min-width:0;background:var(--bg);border-radius:10px;padding:6px 10px;border-left:5px solid var(--team);font-weight:800;font-size:15px}
+  .eqH .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:color-mix(in srgb,var(--team) 30%,transparent)}
+  .eqH b{color:var(--team);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eqH span:last-child{margin-left:auto;color:var(--muted);white-space:nowrap}
+  .eqH.buzz{box-shadow:0 0 0 2px var(--team)}.eqH.buzz .ic{background:var(--team);color:#111}
+  .eqH.gana .ic{background:var(--ok);color:#04210d}.eqH.gana span:last-child{color:var(--ok)}
+  .eqH.apag{opacity:.6}
+  @media (max-width:640px){ .eqH{font-size:13px;padding:5px 8px}.eqH .ic{width:22px;height:22px} .valH{margin-left:0} }
   /* Bachillerato */
   .tfCab{display:flex;align-items:center;gap:14px}
   .tfCab .lt{flex:none;width:68px;height:76px;border-radius:14px;background:#fff;color:var(--bg);display:grid;place-items:center;font-size:52px;font-weight:900}
@@ -222,7 +242,7 @@
 <main class="layout">
   <div class="col main">
     <!-- en partida -->
-    <div class="card hidden" id="lectura"><h3>🎙️ Para leer en voz alta</h3><div id="pensarH" class="estadoL hidden" style="background:#78350f"></div><div id="lecturaBody"></div></div>
+    <div class="card hidden" id="lectura"><div id="cabH"></div><h3>🎙️ Para leer en voz alta</h3><div id="pensarH" class="estadoL hidden" style="background:#78350f"></div><div id="lecturaBody"></div></div>
     <div class="card hidden" id="ahora"></div>
 
     <!-- sala de espera -->
@@ -487,11 +507,62 @@ const EQ = () => (S && S.solo ? ['A'] : ['A', 'B']); // equipos que juegan (en e
 const team = (t) => `<span class="chip ${t}">${esc(S.teams[t].name)}</span>`;
 const btn = (cls, res, txt, key) => `<button class="${cls}" onclick="h('juzgar','${res}')">${txt}<kbd>${key}</kbd></button>`;
 
+// ---------- cabecera de la prueba y estado de los equipos (lo mismo que se ve en la tele) ----------
+const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
+const PREMIO_H = { quiz: '8 s', vf: '3 s', antes: '3 s', anagrama: '8 s', siglas: '8 s', adivinanza: '8 s', refran: '8 s', quitaletras: '8 s', todos: '2 s', vertical: '5 s', cifra: '8 s · exacto 12 s', letraaletra: '1 s c/u', cruzadas: '2 s c/u', memoria: '1 s c/u', deletrea: '1-2 s c/u', unade4: '1 s c/u', tutifruti: '3 · 2 · 1 s' };
+const PISTAS_H = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2] };
+function cabH() {
+  const s = S, k = s.phase, d = s.quiz || s.vf || s.cifra || s.oculta || s.p || s.tuti;
+  let valor = PREMIO_H[k] || '', n = d ? d.n : 0, total = d ? d.total : 0;
+  if (s.solo && k === 'cifra') valor = '12 · 8 · 5 s';
+  if (s.p && PISTAS_H[k]) valor = PISTAS_H[k][Math.min(PISTAS_H[k].length - 1, (s.p.numPistas || 1) - 1)] + ' s';
+  if (s.oculta) valor = Math.max(5, 15 - s.oculta.letras.filter((ch) => ch && ch !== ' ').length) + ' s';
+  if (d && d.stage === 'reveal') valor = '';
+  if (s.turnos || k === 'rueda') n = 0;
+  const hist = (d && d.hist) || [];
+  const dots = n && total <= 20 ? Array.from({ length: total }, (_, j) => { const x = hist[j]; return `<i class="${j + 1 === n ? 'cur' : x ? 'h ' + x : j + 1 < n ? 'on' : ''}"></i>`; }).join('') : '';
+  const titulo = k === 'rueda' ? 'Rueda final' : (s.turnos && s.turnos.titulo) || (d && d.titulo) || FASES[k] || k;
+  return `<div class="cabH"><span class="ico">${ICONOS[k] || '🎲'}</span><b>${esc(titulo)}</b>${n ? `<span class="dotsH">${dots}<em>${n} de ${total}</em></span>` : ''}${valor ? `<span class="valH">vale ${esc(valor)}</span>` : ''}</div>`;
+}
+function eqH() {
+  const s = S, d = s.quiz || s.oculta || s.p;
+  const fila = (t, ic, txt, cls = '') => `<div class="eqH ${t} ${cls}"><span class="ic">${ic}</span><b>${esc(s.teams[t].name)}</b><span>${txt}</span></div>`;
+  const uno = (t) => {
+    if (d) {
+      const g = d.ganador ? (d.ganador.team === t ? d.ganador.seg : 0) : d.gana ? d.gana[t] : 0;
+      if (g) return fila(t, '✔', `+${g} s`, 'gana');
+      if (d.buzz && d.buzz.team === t) return fila(t, '🔔', 'presionó', 'buzz');
+      if (d.bloqueado && d.bloqueado[t]) return fila(t, '✘', 'falló', 'apag');
+      if (d.stage === 'reveal') return fila(t, '—', 'sin segundos', 'apag');
+      if (d.stage === 'preparar') return fila(t, '🎧', 'esperando la canción', 'apag');
+      if (d.espera > 0) return fila(t, '🤔', 'pensando', 'apag');
+      return fila(t, '✋', 'puede presionar');
+    }
+    const e = s.vf || s.cifra;
+    if (e) {
+      if (e.stage === 'reveal') return e.gana && e.gana[t] ? fila(t, '✔', `+${e.gana[t]} s`, 'gana') : fila(t, '—', e.resp && e.resp[t] === null ? 'sin respuesta' : 'falló', 'apag');
+      return e.respondido[t] ? fila(t, '✓', 'respondió', 'gana') : fila(t, '…', 'eligiendo', 'apag');
+    }
+    if (s.tuti) return s.tuti.gana ? fila(t, '✔', `+${s.tuti.gana[t]} s`, s.tuti.gana[t] ? 'gana' : 'apag') : fila(t, s.tuti.basta === t ? '✋' : '✎', `${s.tuti.llenas[t]}/${s.tuti.categorias.length} llenas`);
+    if (s.turnos) {
+      const u = s.turnos, x = u.resumen[t];
+      if (u.turno === t && u.stage !== 'reveal') return fila(t, '▶', `juega · ✔ ${x ? x.aciertos : 0}`, 'buzz');
+      return x && x.jugado ? fila(t, '✔', `${x.aciertos} ✔ · +${x.gana} s`, 'gana') : fila(t, '⏳', 'espera su turno', 'apag');
+    }
+    if (s.rueda) {
+      const E = s.rueda.eq[t], ac = E.letras.filter((l) => l.estado === 'acierto').length, fa = E.letras.filter((l) => l.estado === 'fallo').length;
+      return fila(t, s.rueda.turno === t ? '▶' : '⏳', `✔ ${ac} · ✘ ${fa} · quedan ${E.letras.length - ac - fa}`, s.rueda.turno === t ? 'buzz' : 'apag');
+    }
+    return '';
+  };
+  return `<div class="eqsH${s.solo ? ' uno' : ''}">${EQ().map(uno).join('')}</div>`;
+}
 function renderLectura() {
   const card = $('#lectura');
   const visible = S && X && ['quiz', 'vf', 'antes', 'cifra', 'oculta', 'anagrama', 'quiensoy', 'refran', 'adivinanza', 'siglas', 'unade4', 'deletrea', 'tutifruti', 'quitaletras', 'vertical', 'memoria', 'letraaletra', 'pistas', 'musical', 'todos', 'cruzadas', 'rueda'].includes(S.phase);
   card.classList.toggle('hidden', !visible);
   if (!visible) return;
+  pon('#cabH', cabH() + eqH());
   let html = '';
   if (X.tipo === 'quiz') {
     let estado, botones = '';
