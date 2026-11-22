@@ -764,6 +764,7 @@ function render() {
     }).join('');
     const c = r.actual;
     const centro = c ? `<div class="tipo">${c.tipo === 'empieza' ? 'Empieza por' : 'Contiene la'}</div><div class="letra" id="letra-${t}-${c.letra}" style="font-size:20vmin">${c.letra}</div>`
+                     : r.stage === 'listo' ? `<div class="tipo">Prepárense</div><div class="def" style="font-size:4vmin;color:var(--team)">${esc(S.teams[t].name)}</div>`
                      : `<div class="tipo">Turno de</div><div class="def" style="font-size:4vmin;color:var(--team)">${esc(S.teams[t].name)}</div>`;
     const lado = (x) => {
       const E = r.eq[x], ac = E.letras.filter((l) => l.estado === 'acierto').length, fa = E.letras.filter((l) => l.estado === 'fallo').length;
