@@ -695,14 +695,14 @@ function renderLectura() {
     if (X.stage === 'resumen' && X.resumen) {
       const R = X.resumen;
       const motivo = { tiempo: '⏰ Se le acabó el tiempo', perdio: '🚫 Ya no puede alcanzar al rival: su rosco termina aquí', completo: '🎡 Respondió todas las letras' }[R.motivo] || '';
-      const lista = (l) => `<li><b>${l.letra}</b> <span class="meta">(${l.tipo === 'empieza' ? 'empieza por' : 'contiene la'} ${l.letra})</span> — «${esc(l.respuesta)}»</li>`;
+      const lista = (l) => `<li style="margin-bottom:8px"><b>${l.tipo === 'empieza' ? 'Con la' : 'Contiene la'} ${l.letra}:</b> ${esc(l.pista || '')}<br><b style="color:var(--ok)">→ ${esc(l.respuesta.toUpperCase())}</b></li>`;
       const nada = !R.fallos.length && !R.pendientes.length;
       const leer = nada ? `¡${esc(S.teams[R.team].name)} no dejó ninguna palabra sin acertar!`
         : `Veamos las palabras que le faltaron a ${esc(S.teams[R.team].name)}…`;
       html = `<div class="meta">Resumen de ${team(R.team)}</div><div class="estadoL">${motivo}</div>
         <div class="leer">🎙️ «${leer}»</div>
-        ${R.fallos.length ? `<h4 style="margin:12px 0 4px;color:var(--ko,#ef4444)">✘ Incorrectas (${R.fallos.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.7">${R.fallos.map(lista).join('')}</ul>` : ''}
-        ${R.pendientes.length ? `<h4 style="margin:12px 0 4px;color:#94a3b8">⏳ No alcanzó a responder (${R.pendientes.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.7">${R.pendientes.map(lista).join('')}</ul>` : ''}
+        ${R.fallos.length ? `<h4 style="margin:12px 0 4px;color:var(--ko,#ef4444)">✘ Incorrectas (${R.fallos.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.45">${R.fallos.map(lista).join('')}</ul>` : ''}
+        ${R.pendientes.length ? `<h4 style="margin:12px 0 4px;color:#94a3b8">⏳ No alcanzó a responder (${R.pendientes.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.45">${R.pendientes.map(lista).join('')}</ul>` : ''}
         <p class="hint">Las palabras también se ven en la tele. Cuando termines de leerlas, pulsa «Continuar».</p>
         <div class="juicio">${btn('bOk', 'continuar', 'Continuar →', 'Enter')}</div>`;
     } else if (X.stage === 'listo') {

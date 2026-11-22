@@ -969,7 +969,7 @@ function mostrarResumen(team) {
   const r = G.r, T = r.eq[team];
   T.cerrado = true;
   const motivo = T.tiempo <= 0 ? 'tiempo' : yaPerdio(team) ? 'perdio' : 'completo';
-  const item = (l) => ({ letra: l.letra, tipo: l.tipo, respuesta: l.respuestas[0] });
+  const item = (l) => ({ letra: l.letra, tipo: l.tipo, pista: l.pista, respuesta: l.respuestas[0] });
   r.resumen = { team, motivo, fallos: T.letras.filter((l) => l.estado === 'fallo').map(item), pendientes: T.letras.filter((l) => l.estado === 'pendiente').map(item) };
   r.stage = 'resumen';
   emitir('resumen');
@@ -1263,7 +1263,8 @@ function publico() {
     if (resumen) {
       const R = r.eq[resumen.team === 'A' ? 'B' : 'A'];
       const tapar = (x) => (R && !R.cerrado && R.letras.some((l) => l.estado === 'pendiente' && l.respuestas[0] === x.respuesta) ? { ...x, respuesta: null } : x);
-      resumen = { ...resumen, fallos: resumen.fallos.map(tapar), pendientes: resumen.pendientes.map(tapar) };
+      const sinPista = ({ pista, ...x }) => x;
+      resumen = { ...resumen, fallos: resumen.fallos.map(sinPista).map(tapar), pendientes: resumen.pendientes.map(sinPista).map(tapar) };
     }
     s.rueda = { eq, turno: r.turno, stage: r.stage, ultimo: r.ultimo, resumen,
       actual: L && r.stage === 'play' ? { letra: L.letra, tipo: L.tipo, pista: oculto ? null : L.pista } : null };
