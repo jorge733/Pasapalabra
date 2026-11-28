@@ -160,6 +160,9 @@
     background:radial-gradient(closest-side,var(--bg2) 76%,transparent 78% 100%),conic-gradient(var(--team) calc(var(--p) * 1%),var(--pend) 0)}
   .circulo.bajo{animation:latido 1s infinite;color:var(--ko)}
   .circulo.valor{--team:var(--o1);width:15vmin;height:15vmin;font-size:7.5vmin;margin:0 auto 1.5vmin}
+  /* La pista musical: la pareja que se enfrenta en cada canción */
+  .duelo{display:flex;align-items:center;justify-content:center;gap:2vmin;font-size:3.4vmin;font-weight:900}
+  .duelo b{color:var(--muted);font-size:2.8vmin}
   /* La pista musical: notas que se mueven mientras suena la canción */
   .notas{text-align:center;font-size:14vmin;margin:1vmin 0;opacity:.35;transition:opacity .4s}
   .notas.on{opacity:1}
@@ -671,8 +674,8 @@ const apiladas = (u) => (u.resueltas && u.resueltas.length ? `<div class="apilad
 // ---------- piezas comunes de las pruebas ----------
 const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
 // premio de cada prueba (en la presentación y en la cabecera)
-const PREMIO_TXT = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 s · 8 s · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 s · 3 s · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por palabra destapada', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '3 s · 2 s · 1 s por categoría', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
-const PREMIO_SOLO = { cifra: 'Exacto 12 s · cerca 8 s o 5 s', tutifruti: '3 s por respuesta válida', rueda: 'Completa la rueda sin fallos' };
+const PREMIO_TXT = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 s · 8 s · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 s · 3 s · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por palabra de su mejor racha', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '2 s por respuesta válida', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
+const PREMIO_SOLO = { cifra: 'Exacto 12 s · cerca 8 s o 5 s', rueda: 'Completa la rueda sin fallos' };
 const PREMIO_CORTO = { anagrama: '8 s', siglas: '8 s', adivinanza: '8 s', refran: '8 s', quitaletras: '8 s', todos: '2 s', vertical: '5 s', letraaletra: '1 s c/u', cruzadas: '2 s c/u', memoria: '1 s c/u', deletrea: '1-2 s c/u', unade4: '1 s c/u' };
 const PREMIO_PISTAS = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2] };
 const MUSICA = ['musical', 'todos'];
@@ -701,7 +704,7 @@ const eqsP = (f) => `<div class="eqsP${S.solo ? ' uno' : ''}">${EQ().map(f).join
 function eqPulsador(d, t, gana = 0, ep = null) {
   const extra = ep ? ` · lleva +${ep} s` : '';
   if (gana) return eqCard(t, '✔', '¡Acertó!', 'gana', gana);
-  if (d.buzz && d.buzz.team === t) return eqCard(t, '🔔', 'Responde…', 'buzz');
+  if (d.buzz && d.buzz.team === t) return eqCard(t, '🔔', d.buzz.nombre ? `Responde ${esc(d.buzz.nombre)}…` : 'Responde…', 'buzz');
   if (d.bloqueado && d.bloqueado[t]) return eqCard(t, '✘', 'Falló' + extra, 'bloq');
   if (d.stage === 'reveal') return eqCard(t, '—', 'Sin segundos' + extra, 'apag');
   if (d.buzz) return eqCard(t, '⏸', 'Espera' + extra, 'apag');
@@ -713,7 +716,7 @@ function eqPulsador(d, t, gana = 0, ep = null) {
 function avisoPulsador(d, nadie = 'Nadie lo acertó') {
   if (d.ganador) return `<span class="pill ${d.ganador.team}">🎉 ¡${esc(S.teams[d.ganador.team].name)} acierta! +${d.ganador.seg} s</span>`;
   if (d.stage === 'reveal') return nadie ? `<span class="pill gris">${nadie}</span>` : '';
-  if (d.buzz) return `<span class="pill ${d.buzz.team} buzz">🔔 ¡${esc(S.teams[d.buzz.team].name)} responde!</span>`;
+  if (d.buzz) return `<span class="pill ${d.buzz.team} buzz">🔔 ¡${esc(d.buzz.nombre || S.teams[d.buzz.team].name)} responde!</span>`;
   if (d.espera > 0) {
     const rj = S.reloj, tot = rj && rj.pensar ? rj.total : 3000;
     return `<div class="pensarP"><span>🤔 Piensen… el botón se activa en ${seg(d.espera)}</span><div class="barrita"><i style="width:${Math.round((100 * d.espera) / tot)}%"></i></div></div>`;
@@ -763,9 +766,9 @@ function rectaCifra(c, num) {
 function progresoT(u) {
   if (!u.estado) return '';
   const casilla = (e, k) => `<i class="${e === 'ok' ? 'ok' : e === 'fallo' ? 'ko' : e === 'paso' ? 'paso' : ''} ${k === u.actual ? 'cur' : ''}"></i>`;
-  if (u.kind === 'deletrea') {
-    const n = u.estado.length, g = Math.ceil(n / 3), ICON = ['🔤', '🎲', '🔁'];
-    return `<div class="progT">${[0, 1, 2].map((m) => `<span class="grp"><b>${ICON[m]}</b>${u.estado.slice(m * g, (m + 1) * g).map((e, j) => casilla(e, m * g + j)).join('')}</span>`).join('')}</div>`;
+  if (u.kind === 'deletrea' && u.modos) {
+    const ICON = { normal: '🔤', reves: '🔁' };
+    return `<div class="progT">${['normal', 'reves'].map((m) => `<span class="grp"><b>${ICON[m]}</b>${u.estado.map((e, k) => (u.modos[k] === m ? casilla(e, k) : '')).join('')}</span>`).join('')}</div>`;
   }
   return `<div class="progT">${u.estado.map(casilla).join('')}<span class="nP">${u.estado.filter((e) => e === 'ok').length} de ${u.estado.length}</span></div>`;
 }
@@ -867,13 +870,14 @@ function render() {
     } else if (u.kind === 'memoria') {
       cuerpo = `<div class="pistaP">${u.memorizar ? `🧠 ¡Memoricen! <small style="margin-left:1vmin">Tema</small>${esc(u.tema)}`
         : `<small>Tema</small>${esc(u.tema)} · palabra <b style="color:var(--B)">${u.actual + 1}</b> de 9`}</div>
-        ${columnaMemoria(u)}${u.reinicios ? `<div class="subP">↺ Reiniciado ${u.reinicios} ${u.reinicios === 1 ? 'vez' : 'veces'}</div>` : ''}`;
+        ${columnaMemoria(u)}${u.reinicios ? `<div class="subP">↺ Volvieron a empezar ${u.reinicios} ${u.reinicios === 1 ? 'vez' : 'veces'} · mejor racha: <b>${u.record || 0}</b> (no se pierde)</div>` : ''}`;
     } else if (u.kind === 'deletrea') {
-      const MODO = { normal: '🔤 Deletreo normal', azar: '🎲 Al azar: sigan los números', reves: '🔁 Al revés: desde la última letra' };
+      const MODO = { normal: '🔤 Deletreo normal', reves: '🔁 Al revés: desde la última letra' };
+      // cada letra que el presentador marca como correcta aparece en su casilla
       cuerpo = u.modo ? `<div class="pistaP modo">${MODO[u.modo]}</div>
         <div class="tarjeta" style="padding:2vmin 3vmin"><div class="enun m">🎙️ Escuchen la palabra</div></div>
         ${fichas(u.molde, (ch, k) => ch === ' ' ? '<div class="tile sp"></div>'
-          : `<div class="tile" style="position:relative">${u.numeros && u.numeros[k] ? `<small class="ord">${u.numeros[k]}</small>` : ''}</div>`)}
+          : `<div class="tile ${ch ? 'on okT' : ''}" style="position:relative">${u.numeros && u.numeros[k] ? `<small class="ord">${u.numeros[k]}</small>` : ''}${esc(ch)}</div>`)}
         ${progresoT(u)}<div class="subP">Un error y se deletrea desde el inicio</div>` : '';
     } else if (u.kind === 'unade4' && u.opciones) {
       cuerpo = `<div class="tarjeta" style="padding:2vmin 3vmin"><div class="enun ${tam(u.pista)}">${esc(u.pista)}</div></div>
@@ -899,43 +903,34 @@ function render() {
       h = marco(cab, cuerpo, aviso, eqsP(eq));
     }
   } else if (S.tuti) {
-    // Bachillerato: la letra a la izquierda y el tablero (categorías × equipos) a la derecha
-    const u = S.tuti, nc = u.categorias.length, ask = u.stage === 'ask', rev = u.stage === 'reveal';
+    // Bachillerato: juega un equipo a la vez con su letra; a la izquierda la letra y a la derecha sus categorías
+    const u = S.tuti, t = u.turno, nc = u.categorias.length, ask = u.stage === 'ask', rev = u.stage === 'reveal';
     const ICON = { ok: '✔', si: '✔', duda: '?', mal: '✘', no: '✘', vacia: '' };
-    const llenaK = (t, k) => (u.llenasK ? u.llenasK[t][k] : k < u.llenas[t]);
-    const top = rev && u.gana && u.gana.A !== u.gana.B ? (u.gana.A > u.gana.B ? 'A' : 'B') : null;
-    const cab = (t) => {
-      const n = ask ? u.llenas[t] : null;
-      return `<div class="bh ${t} ${u.basta === t ? 'basta' : ''}"><div class="nb"><span class="nom">${esc(S.teams[t].name)}</span>${ask ? `<span class="cnt">${n}/${nc}</span>` : ''}</div>
-        ${ask ? `<div class="prog"><i style="width:${(100 * n) / nc}%"></i></div>` : ''}</div>`;
-    };
-    const celda = (t, k) => {
-      if (ask) return llenaK(t, k) ? `<div class="bcel ${t} lista">✔ Lista</div>` : `<div class="bcel pend">${u.basta ? '⏳' : '✎ …'}</div>`;
-      const m = u.marcas[t][k], pts = u.puntos ? u.puntos[k][t] : 0;
-      return `<div class="bcel ${t} ${m} ${pts ? 'gana' : ''}"><span class="txt">${esc(u.resp[t][k]) || '—'}</span>
+    const cab = `<div class="bh ${t}"><div class="nb"><span class="nom">${esc(S.teams[t].name)}</span>${ask ? `<span class="cnt">${u.llenas}/${nc}</span>` : ''}</div>
+        ${ask ? `<div class="prog"><i style="width:${(100 * u.llenas) / nc}%"></i></div>` : ''}</div>`;
+    const celda = (k) => {
+      if (ask) return u.llenasK[k] ? `<div class="bcel ${t} lista">✔ Lista</div>` : '<div class="bcel pend">✎ …</div>';
+      const m = u.marcas[k], pts = u.puntos ? u.puntos[k] : 0;
+      return `<div class="bcel ${t} ${m} ${pts ? 'gana' : ''}"><span class="txt">${esc(u.resp[k]) || '—'}</span>
         ${pts ? `<span class="pt">+${pts}</span>` : ''}${ICON[m] ? `<span class="ic">${ICON[m]}</span>` : ''}</div>`;
     };
     const filas = u.categorias.map((c, k) => {
       const ej = rev && u.ejemplos && u.ejemplos[k] && u.ejemplos[k].length ? `<small>p. ej. ${u.ejemplos[k].map(esc).join(', ')}</small>` : '';
-      return `<div class="bcat"><b><span class="k">${k + 1}</span>${esc(c)}</b>${ej}</div>${EQ().map((t) => celda(t, k)).join('')}`;
+      return `<div class="bcat"><b><span class="k">${k + 1}</span>${esc(c)}</b>${ej}</div>${celda(k)}`;
     }).join('');
-    const total = rev && u.gana ? `<div></div>${EQ().map((t) => `<div class="btot ${t} ${top === t ? 'top' : ''}">+${u.gana[t]} s</div>`).join('')}` : '';
-    const etapa = ask ? '' : rev ? ' · resultado' : ' · revisando respuestas';
+    const total = rev ? `<div></div><div class="btot ${t} ${u.gana ? 'top' : ''}">+${u.gana} s</div>` : '';
+    const etapa = ask ? '' : rev ? 'resultado' : 'revisando respuestas';
     let banner;
-    if (ask && u.basta) banner = `<span class="basta ${u.basta}">✋ ¡Basta! gritó ${esc(S.teams[u.basta].name)}</span>`;
-    else if (ask) banner = 'Escriban en el celular una palabra por categoría';
-    else if (rev && S.solo) banner = u.gana && u.gana.A ? `<span class="A" style="color:var(--team)">¡+${u.gana.A} s para ${esc(S.teams.A.name)}!</span>` : 'Sin segundos en esta letra';
-    else if (rev) banner = top ? `<span class="${top}" style="color:var(--team)">¡${esc(S.teams[top].name)} gana la letra!</span>` : (u.gana && u.gana.A ? '¡Empate en esta letra!' : 'Nadie suma en esta letra');
-    else banner = '<span style="color:var(--muted)">🔎 El presentador revisa las respuestas…</span>';
-    const ley = S.solo ? `<span>Cada respuesta válida: <b style="color:var(--ink)">3 s</b></span>${ask ? '' : '<span><i class="ic" style="background:#0ea5e9">?</i> fuera de la lista: vale salvo que el presentador la rechace</span>'}`
-      : ask
-      ? `<span>Solo un equipo: <b style="color:var(--ink)">3 s</b></span><span>Distintas: <b style="color:var(--ink)">2 s</b></span><span>Iguales: <b style="color:var(--ink)">1 s</b></span>`
-      : `<span><i class="ic" style="background:var(--ok)">✔</i> válida</span><span><i class="ic" style="background:#0ea5e9">?</i> fuera de la lista: vale salvo que el presentador la rechace</span><span><i class="ic" style="background:var(--ko)">✘</i> no vale</span><span>Solo uno 3 s · distintas 2 s · iguales 1 s</span>`;
-    h = `<div class="q" style="width:auto"><div style="margin-bottom:1.6vmin">${cabP('tutifruti', 'Bachillerato', u.n, u.total, { extra: etapa ? `<span class="subP">${etapa.replace(' · ', '')}</span>` : '' })}</div>
+    if (ask) banner = `<span class="${t}" style="color:var(--team)">Turno de ${esc(S.teams[t].name)}</span> · escriban una palabra por categoría y griten «¡Basta!»`;
+    else if (rev) banner = u.gana ? `<span class="${t}" style="color:var(--team)">¡+${u.gana} s para ${esc(S.teams[t].name)}!</span>` : 'Sin segundos en esta letra';
+    else banner = `${u.basta ? `<span class="basta ${t}">✋ ¡Basta! gritó ${esc(S.teams[t].name)}</span> ` : ''}<span style="color:var(--muted)">🔎 El presentador revisa las respuestas…</span>`;
+    const tot = S.solo ? '' : `<span>${EQ().map((x) => `<b class="${x}" style="color:var(--team)">${esc(S.teams[x].name)}: +${u.totales ? u.totales[x] : 0} s</b>`).join(' · ')}</span>`;
+    const ley = `<span>Cada respuesta válida: <b style="color:var(--ink)">2 s</b></span>${ask ? '' : '<span><i class="ic" style="background:#0ea5e9">?</i> fuera de la lista: vale salvo que el presentador la rechace</span>'}${tot}`;
+    h = `<div class="q" style="width:auto"><div style="margin-bottom:1.6vmin">${cabP('tutifruti', 'Bachillerato', u.n, u.total, { extra: `<span class="subP">turno de ${esc(S.teams[t].name)}${etapa ? ' · ' + etapa : ''}</span>` })}</div>
       <div class="bbanner">${banner}</div>
       <div class="bach"><div class="bletra"><div class="tile on">${esc(u.letra)}</div><small>Letra</small>
         <div class="rondas">${Array.from({ length: u.total }, (_, k) => `<i class="${k < u.n ? 'on' : ''}"></i>`).join('')}</div></div>
-        <div class="btab"${S.solo ? ' style="grid-template-columns:minmax(26vmin,auto) minmax(0,1fr)"' : ''}><div></div>${EQ().map(cab).join('')}${filas}${total}</div></div>
+        <div class="btab" style="grid-template-columns:minmax(26vmin,auto) minmax(0,1fr)"><div></div>${cab}${filas}${total}</div></div>
       <div class="bley">${ley}</div></div>`;
   } else if (S.phase === 'cifra') {
     const c = S.cifra, rev = c.stage === 'reveal';
@@ -980,7 +975,9 @@ function render() {
         : `<div class="pc tapada"><span class="n">${k + 1}</span><span class="t">${p.kind === 'musical' && p.stage !== 'preparar' && k === 0 && !rev ? '🎵 Solo la música por ahora…' : '?'}</span></div>`).join('')}</div>`;
       if (p.kind === 'musical') {
         const suena = p.stage === 'play' && !p.buzz;
-        cuerpo = `${rev ? '' : ecualizador(suena)}${p.stage === 'preparar' ? '<div class="pistaP">🎧 Atentos a la música…</div>' : lista}`
+        // la pareja que se enfrenta en esta canción: un jugador de cada equipo
+        const pareja = p.duelo && !rev ? `<div class="duelo">${EQ().map((t) => `<span class="pill ${t}">🎤 ${p.duelo[t] ? esc(p.duelo[t]) : esc(S.teams[t].name)}</span>`).join('<b>VS</b>')}</div>` : '';
+        cuerpo = `${pareja}${rev ? '' : ecualizador(suena)}${p.stage === 'preparar' ? '<div class="pistaP">🎧 Atentos a la música…</div>' : lista}`
           + (rev ? `<div class="revP"><small>La canción</small><b>${esc(p.respuesta)}</b></div>` : '');
       } else cuerpo = lista + (rev ? `<div class="revP"><small>${p.kind === 'quiensoy' ? 'Era' : 'Respuesta'}</small><b>${esc(p.respuesta.toUpperCase())}</b></div>` : '');
     } else if (p.kind === 'todos') {

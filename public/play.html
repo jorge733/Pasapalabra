@@ -285,9 +285,13 @@ function vista() {
       if (p.buzz) return { key: 'pb' + k + p.buzz.team, html: () => `${cab}<div class="grow"></div>${estadoM('⏸', `${esc(equipoNombre(p.buzz.team))} está respondiendo…`, p.kind === 'todos' ? 'Una sola oportunidad por canción' : 'Si falla, ¡pueden presionar ustedes!', 'otro ' + p.buzz.team)}<div class="grow"></div>` };
       if (p.stage === 'preparar') return { key: 'pq' + k, html: () => `${cab}<div class="grow"></div>${estadoM('🎧', 'El presentador está poniendo la canción', 'Cuando suene, ¡presionen «¡Lo sé!» si la conocen!')}<div class="grow"></div>` };
       if (p.bloqueado[mt]) return { key: 'pl' + k, html: () => `${cab}<div class="grow"></div>${estadoM('✘', S.solo ? 'Fallaste esta' : 'Tu equipo falló esta', 'Espera a la siguiente', 'ko')}<div class="grow"></div>` };
+      // La pista musical: en cada canción juega un jugador de cada equipo; el resto mira
+      const elegido = p.duelo && p.duelo[mt], conectado = elegido && S.players.some((x) => x.team === mt && x.name === elegido);
+      if (conectado && elegido !== me.name) return { key: 'pd' + k + elegido, html: () => `${cab}<div class="grow"></div>${estadoM('🎤', `Esta canción la juega ${esc(elegido)}`, `Se enfrenta a ${esc(p.duelo[otro] || equipoNombre(otro))}. ¡Tu turno llegará!`, 'otro ' + mt)}<div class="grow"></div>` };
       const PREG = { musical: '🎵 ¿Cómo se llama la canción?', todos: p.obra ? '🎬 ¿De qué película o serie es?' : '🎤 ¿Quién la canta?' };
       const vals = PREMIO_PISTAS_M[p.kind], valor = vals ? vals[Math.min(vals.length - 1, (p.numPistas || 1) - 1)] : null;
-      return { key: 'pp' + k + (p.espera > 0) + (valor || ''), html: () => `${cab}<p>${PREG[p.kind] || '🎙️ Escucha al presentador y mira la tele'}${valor ? ` · <b style="color:var(--ok)">ahora vale ${valor} s</b>` : ''}</p>
+      const teToca = conectado ? `<h2>🎤 ¡Te toca a ti!</h2><p>Te enfrentas a <b>${esc(p.duelo[otro] || equipoNombre(otro))}</b></p>` : '';
+      return { key: 'pp' + k + (p.espera > 0) + (valor || ''), html: () => `${cab}${teToca}<p>${PREG[p.kind] || '🎙️ Escucha al presentador y mira la tele'}${valor ? ` · <b style="color:var(--ok)">ahora vale ${valor} s</b>` : ''}</p>
         ${botonLoSe(p.espera)}`, tick: () => tickLoSe(p.espera) };
     }
     case 'letraaletra': case 'cruzadas': case 'memoria': case 'unade4': case 'deletrea': {
@@ -301,9 +305,11 @@ function vista() {
         <div class="opts" style="grid-template-columns:1fr">${u.temas.map((t, k) => `<button class="o${k + 1}" onclick="sock.emit('tema',${k});vibra(40)"><span class="kM">${k + 1}</span>${esc(t)}</button>`).join('')}</div>` };
       if (u.stage === 'memorizar') return { key: 'tm' + u.n, html: () => `${cab}<div class="grow"></div>${estadoM('🧠', '¡Memoricen!', 'Miren el tablero de la tele: enseguida se tapa', 'mio pulso')}<div class="grow"></div>` };
       if (u.stage === 'finTurno') return { key: 'tf' + u.n, html: () => `${cab}<div class="grow"></div>${resM(R.gana, `${R.aciertos} ${R.aciertos === 1 ? 'acierto' : 'aciertos'}`, 'Fin de su turno')}<div class="grow"></div>` };
-      const fb = u.ultimo && Date.now() - u.ultimo.t < 4000 ? { acierto: '<div class="fbM ok">✔ ¡Correcto!</div>', fallo: `<div class="fbM ko">✘ Incorrecto${u.ultimo.correcta ? ' · era ' + esc(u.ultimo.correcta) : ''}${u.kind === 'memoria' ? ' · el tablero se reinició' : ''}</div>`,
-        paso: `<div class="fbM paso">⏭ Pasapalabra${u.kind === 'memoria' ? ' · el tablero se reinició' : ''}</div>` }[u.ultimo.tipo] : '';
-      const MODO_D = { normal: '🔤 Deletreo normal', azar: '🎲 Al azar: sigan los números de la tele', reves: '🔁 Al revés: desde la última letra' };
+      const reinicio = u.kind === 'memoria' ? ' · vuelven a la palabra 1 (no pierden lo ganado)' : u.kind === 'deletrea' ? ' · deletreen desde el inicio' : '';
+      const fb = (u.ultimo && Date.now() - u.ultimo.t < 4000 ? { acierto: '<div class="fbM ok">✔ ¡Correcto!</div>', letra: `<div class="fbM ok">✔ ¡Bien! ${u.letrasOk ? u.letrasOk + ' ' + (u.letrasOk === 1 ? 'letra' : 'letras') : ''}</div>`,
+        fallo: `<div class="fbM ko">✘ Incorrecto${u.ultimo.correcta ? ' · era ' + esc(u.ultimo.correcta) : ''}${reinicio}</div>`,
+        paso: `<div class="fbM paso">⏭ Pasapalabra${reinicio}</div>` }[u.ultimo.tipo] : '') || '';
+      const MODO_D = { normal: '🔤 Deletreo normal', reves: '🔁 Al revés: desde la última letra' };
       const pregunta = u.kind === 'memoria' ? (u.actual !== null && u.actual !== undefined ? `¿Cuál era la palabra ${u.actual + 1}?<br><small>Se cuentan desde abajo</small>` : '')
         : u.kind === 'deletrea' ? (u.modo ? `<small class="modoM">${MODO_D[u.modo]}</small><br>🎙️ Escucha la palabra que dice el presentador y deletréala` : '')
         : !u.pista ? '' : u.kind === 'letraaletra' ? `<small>Contiene ${esc([...u.letras].join(' y '))}</small><br>${esc(u.pista)}` : esc(u.pista);
@@ -314,12 +320,17 @@ function vista() {
         tick: () => tickAnillo(u.resumen[mt].tiempo, S.reloj ? S.reloj.total : 1) };
     }
     case 'tutifruti': {
-      const u = S.tuti, nc = u.categorias.length;
-      if (u.stage === 'ask') return { key: 'tf' + u.n, html: () => `
-        <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato · letra ${u.n} de ${u.total}</small>
+      // Bachillerato: juega un equipo a la vez, cada uno con su letra
+      const u = S.tuti, nc = u.categorias.length, mio = u.turno === mt, rev = u.stage === 'reveal';
+      const tot = u.totales || { A: 0, B: 0 };
+      if (!mio) {
+        const txt = u.stage === 'ask' ? `Están llenando la letra ${esc(u.letra)} (${u.llenas}/${nc})` : rev ? `Ganaron +${u.gana} s con la letra ${esc(u.letra)}` : 'El presentador revisa sus respuestas';
+        return { key: 'tfo' + u.n + u.turno + u.stage + (u.stage === 'ask' ? u.llenas : ''), html: () => `<div class="grow"></div>${estadoM('⏳', `Turno de ${esc(equipoNombre(u.turno))}`, `${txt}<br>Ustedes llevan +${tot[mt]} s en esta prueba`, 'otro ' + u.turno)}<div class="grow"></div>` };
+      }
+      if (u.stage === 'ask') return { key: 'tf' + u.n + u.turno, html: () => `
+        <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato · letra ${u.n} de ${u.total} · ¡les toca!</small>
           <b>Una palabra con <span style="color:var(--team)">${esc(u.letra)}</span> en cada categoría</b>
           <div class="bprog"><i id="bProg" style="width:0"></i></div></div></div>
-        <div id="bastaMsg"></div>
         <div class="bcats">${u.categorias.map((c, k) => `
           <label class="bc" id="bc${k}"><div class="et"><span class="n">${k + 1}</span><span>${esc(c)}</span><span class="st"></span></div>
           <input class="tf" data-k="${k}" enterkeyhint="${k < nc - 1 ? 'next' : 'done'}" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
@@ -327,21 +338,20 @@ function vista() {
         <div class="bpie"><button class="btn" id="bBasta" onclick="basta()">✋ ¡Basta!</button></div>`,
         after: () => { const i = document.querySelector('.tf'); if (i) i.focus(); },
         tick: () => estadoTuti(u) };
-      const r = u.resp ? u.resp[mt] : [], m = u.marcas ? u.marcas[mt] : [], rev = u.stage === 'reveal';
+      const r = u.resp || [], m = u.marcas || [];
       const ICON = { ok: '✔', si: '✔', duda: '?', mal: '✘', no: '✘', vacia: '' };
       const cab = rev
-        ? `<div class="res ${u.gana[mt] ? 'ok' : 'ko'}">${u.gana[mt] ? '¡Bien! +' + u.gana[mt] + ' s' : 'Esta vez no'}</div>
-           ${S.solo ? '' : `<p>${esc(equipoNombre(otro))}: +${u.gana[otro]} s</p>`}`
+        ? `<div class="res ${u.gana ? 'ok' : 'ko'}">${u.gana ? '¡Bien! +' + u.gana + ' s' : 'Esta vez no'}</div>`
         : `<h2>🔎 Revisando respuestas…</h2><p>El presentador puede aceptar o rechazar las que tienen «?». ¡Miren la tele!</p>`;
-      return { key: 'tfr' + u.n + u.stage + JSON.stringify(m), html: () => `
+      return { key: 'tfr' + u.n + u.turno + u.stage + JSON.stringify(m), html: () => `
         <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato · letra ${u.n} de ${u.total}</small>
           <b>${rev ? 'Resultado' : 'Sus respuestas'}</b></div></div>
         ${cab}
         <div class="bres">${u.categorias.map((c, k) => {
-          const pts = u.puntos ? u.puntos[k][mt] : 0, ej = rev && u.ejemplos && u.ejemplos[k] ? u.ejemplos[k] : [];
+          const pts = u.puntos ? u.puntos[k] : 0, ej = rev && u.ejemplos && u.ejemplos[k] ? u.ejemplos[k] : [];
           return `<div class="br ${m[k]}"><div class="c">${esc(c)}</div>
             <div class="r"><span class="t">${esc(r[k]) || 'Sin respuesta'}</span>${pts ? `<span class="pt">+${pts}</span>` : ''}${ICON[m[k]] ? `<span class="ic">${ICON[m[k]]}</span>` : ''}</div>
-            <div class="ri">${S.solo ? (ej.length ? `p. ej. ${ej.map(esc).join(', ')}` : '') : `${esc(equipoNombre(otro))}: ${esc(u.resp[otro][k]) || '—'}${ej.length ? ` · p. ej. ${ej.map(esc).join(', ')}` : ''}`}</div></div>`;
+            <div class="ri">${ej.length ? `p. ej. ${ej.map(esc).join(', ')}` : ''}</div></div>`;
         }).join('')}</div>` };
     }
     case 'rueda': {
@@ -384,8 +394,8 @@ function vista() {
 }
 // ---------- piezas comunes ----------
 const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
-const PREMIO_M = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 · 8 · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 · 3 · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por palabra destapada', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '3 · 2 · 1 s por categoría', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
-const PREMIO_SOLO_M = { cifra: 'Exacto 12 s · cerca 8 s o 5 s', tutifruti: '3 s por respuesta válida', rueda: 'Completa la rueda sin fallos' };
+const PREMIO_M = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 · 8 · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 · 3 · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por palabra de su mejor racha', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '2 s por respuesta válida', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
+const PREMIO_SOLO_M = { cifra: 'Exacto 12 s · cerca 8 s o 5 s', rueda: 'Completa la rueda sin fallos' };
 const PREMIO_PISTAS_M = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2] };
 // cabecera de la prueba: ícono, nombre y avance
 function cabM(kind, titulo, n, total, extra = '') {
@@ -429,7 +439,8 @@ function sigTuti(e, el) {
 // Estado de cada casilla: lista (empieza bien), no empieza por la letra, o ya la llenó un compañero desde otro celular
 function estadoTuti(u) {
   if (!u || u.stage !== 'ask' || !me) return;
-  const mt = me.team, L = u.letra.toLowerCase(), eq = u.llenasK ? u.llenasK[mt] : [];
+  if (u.turno !== me.team) return;
+  const L = u.letra.toLowerCase(), eq = u.llenasK || [];
   let listas = 0, malas = 0;
   document.querySelectorAll('.tf').forEach((i) => {
     const k = Number(i.dataset.k), v = i.value.trim(), c = $('#bc' + k), st = c.querySelector('.st');
@@ -442,13 +453,10 @@ function estadoTuti(u) {
   const p = $('#bProg'); if (p) p.style.width = (100 * listas) / u.categorias.length + '%';
   const faltan = u.categorias.length - listas, b = $('#bBasta');
   if (b) {
-    b.disabled = !!u.basta || faltan > 0;
-    b.classList.toggle('listo', !u.basta && !faltan);
-    b.textContent = u.basta ? '✋ ¡Basta!' : faltan ? `Faltan ${faltan} para gritar «¡Basta!»` : malas ? '✋ ¡Basta! (revisen las marcadas en rojo)' : '✋ ¡Basta!';
+    b.disabled = faltan > 0;
+    b.classList.toggle('listo', !faltan);
+    b.textContent = faltan ? `Faltan ${faltan} para gritar «¡Basta!»` : malas ? '✋ ¡Basta! (revisen las marcadas en rojo)' : '✋ ¡Basta!';
   }
-  const m = $('#bastaMsg');
-  if (m) m.innerHTML = !u.basta ? '' : u.basta === mt ? `<div class="baviso mio">✋ ¡Gritaron «Basta»! Pueden seguir corrigiendo</div>`
-    : `<div class="baviso">✋ ¡${esc(equipoNombre(u.basta))} gritó «Basta»! ¡Apúrense!</div>`;
 }
 function basta() {
   document.querySelectorAll('.tf').forEach((i) => i.value.trim() && tuti(i));

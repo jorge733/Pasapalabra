@@ -18,12 +18,11 @@ const CONFIG = {
   palabrasOcultas: 4,      // Palabra oculta: nº de palabras
   revelarCadaMs: 2200,     //   cada cuánto aparece una letra
   porPrueba: 4,            // Letras revueltas, Siglas, ¿Quién soy?, Adivinanzas, Completa el refrán, El Quitaletras y Pistas que despistan: nº de rondas de cada una
-  deletrea: 9,             // Deletrea la palabra: palabras por equipo (3 normal, 3 al azar y 3 al revés, como en el programa)
-  tutiFruti: 3,            // Bachillerato (Tuti Fruti): nº de letras
+  deletrea: 9,             // Deletrea la palabra: palabras por equipo (5 normal y 4 al revés)
+  tutiFruti: 3,            // Bachillerato (Tuti Fruti): nº de letras que juega cada equipo (cada turno, una letra distinta)
   categoriasTuti: 4,       //   categorías por letra (como en el programa)
   segTuti: 90,             //   segundos para llenar las categorías (como en el programa)
-  segBasta: 10,            //   segundos que le quedan al otro equipo cuando uno grita «¡Basta!»
-  segRevisionTuti: 90,     //   segundos para que el presentador revise las respuestas
+    segRevisionTuti: 90,     //   segundos para que el presentador revise las respuestas
   palabrasVerticales: 2,   // La palabra vertical: nº de tableros (cada uno tiene 4 a 6 filas)
   segPulsadorCorto: 20,    // La palabra vertical: segundos antes de dar la ronda por perdida
   // Pruebas por turnos (Letra a letra, Palabras cruzadas, La Memoria, Una de cuatro): cada equipo juega solo contra el reloj
@@ -59,7 +58,6 @@ const CONFIG_KIDS = {
   musicalCadaMs: 15000,
   segTodos: 30,
   segTuti: 120,
-  segBasta: 15,
   quienSoyCadaMs: 13000,
   segRebote: 7,
 };
@@ -226,12 +224,13 @@ const PRUEBAS = {
   musical: {
     titulo: 'La pista musical',
     pasapalabra: true,
-    presentador: 'El presentador pone una canción. Presionen «¡Lo sé!» y digan su nombre en voz alta. Si nadie la adivina, van saliendo pistas. Solo con la música y la 1.ª pista se ganan 5 s; con la 2.ª, 3 s; con la 3.ª, 2 s.',
+    presentador: 'En cada canción se enfrenta una pareja: un jugador de cada equipo (van rotando). Solo ellos pueden presionar «¡Lo sé!» y decir el nombre de la canción. Si nadie la adivina, van saliendo pistas. Solo con la música y la 1.ª pista se ganan 5 s; con la 2.ª, 3 s; con la 3.ª, 2 s.',
+    presentadorSolo: 'El presentador pone una canción. Presiona «¡Lo sé!» y di su nombre en voz alta. Si no la adivinas, van saliendo pistas. Solo con la música y la 1.ª pista se ganan 5 s; con la 2.ª, 3 s; con la 3.ª, 2 s.',
   },
   todos: {
     titulo: 'Todos contra todos',
     pasapalabra: true,
-    presentador: 'El presentador pone 15 canciones. Presionen «¡Lo sé!» y digan quién la canta (en una, de qué película o serie es). ¡Hay una sola oportunidad por canción: si fallan, se pierde! Cada acierto suma 2 segundos.',
+    presentador: '¡Todos contra todos! El presentador pone 15 canciones y cualquier jugador de los dos equipos puede presionar «¡Lo sé!» y decir quién la canta (en una, de qué película o serie es). ¡Hay una sola oportunidad por canción: si fallan, se pierde! Cada acierto suma 2 segundos.',
   },
   cruzadas: {
     titulo: 'Palabras cruzadas',
@@ -242,20 +241,20 @@ const PRUEBAS = {
   memoria: {
     titulo: 'La Memoria',
     pasapalabra: true,
-    presentador: 'Juega un equipo a la vez: elijan uno de dos temas y memoricen las 9 palabras. Luego se tapan y hay que decirlas en orden, de abajo hacia arriba. ¡Un error o un pase y se reinicia! Cada palabra destapada al final suma 1 segundo.',
-    presentadorSolo: 'Elige uno de dos temas y memoriza las 9 palabras. Luego se tapan y hay que decirlas en orden, de abajo hacia arriba. ¡Un error o un pase y se reinicia! Cada palabra destapada al final suma 1 segundo.',
+    presentador: 'Juega un equipo a la vez: elijan uno de dos temas y memoricen las 9 palabras. Luego se tapan y hay que decirlas en orden, de abajo hacia arriba. Con un error o un pase se vuelve a la palabra 1, pero no pierden lo ganado: cada palabra de su mejor racha suma 1 segundo.',
+    presentadorSolo: 'Elige uno de dos temas y memoriza las 9 palabras. Luego se tapan y hay que decirlas en orden, de abajo hacia arriba. Con un error o un pase se vuelve a la palabra 1, pero no pierdes lo ganado: cada palabra de tu mejor racha suma 1 segundo.',
   },
   deletrea: {
     titulo: 'Deletrea la palabra',
     pasapalabra: true,
-    presentador: 'Juega un equipo a la vez contra el reloj: el presentador dice cada palabra en voz alta y hay que deletrearla letra por letra. Son 9 palabras: 3 normal, 3 en el orden al azar que marca la tele y 3 al revés. Con un error, se deletrea desde el inicio. Normal o al azar: 1 s; al revés: 2 s.',
-    presentadorSolo: 'Juegas contra el reloj: el presentador dice cada palabra en voz alta y tú la deletreas letra por letra. Son 9 palabras: 3 normal, 3 en el orden al azar que marca la tele y 3 al revés. Con un error, se deletrea desde el inicio. Normal o al azar: 1 s; al revés: 2 s.',
+    presentador: 'Juega un equipo a la vez contra el reloj: el presentador dice cada palabra en voz alta y hay que deletrearla letra por letra: cada letra correcta aparece en la tele. Son 9 palabras: 5 normal y 4 al revés. Con un error, se deletrea desde el inicio. Normal: 1 s; al revés: 2 s.',
+    presentadorSolo: 'Juegas contra el reloj: el presentador dice cada palabra en voz alta y tú la deletreas letra por letra: cada letra correcta aparece en la tele. Son 9 palabras: 5 normal y 4 al revés. Con un error, se deletrea desde el inicio. Normal: 1 s; al revés: 2 s.',
   },
   tutifruti: {
     titulo: 'Bachillerato',
     pasapalabra: true,
-    presentador: 'El Tuti Fruti: sale una letra y cuatro categorías. Llenen todas en el celular y griten «¡Basta!». El presentador revisa. Respuesta que solo tiene un equipo: 3 s; distintas: 2 s cada uno; iguales: 1 s.',
-    presentadorSolo: 'El Tuti Fruti: sale una letra y cuatro categorías. Llénalas todas en el celular y grita «¡Basta!». El presentador revisa. Cada respuesta válida suma 3 segundos.',
+    presentador: 'El Tuti Fruti: juega un equipo a la vez. Sale una letra y cuatro categorías: llenen todas en el celular y griten «¡Basta!» antes de que se acabe el tiempo. El presentador revisa y después juega el otro equipo, con otra letra. Cada respuesta válida suma 2 segundos.',
+    presentadorSolo: 'El Tuti Fruti: sale una letra y cuatro categorías. Llénalas todas en el celular y grita «¡Basta!» antes de que se acabe el tiempo. El presentador revisa. Cada respuesta válida suma 2 segundos.',
   },
   unade4: {
     titulo: 'Una de cuatro',
@@ -428,7 +427,7 @@ function iniciarPrueba(k) {
   else if (k === 'musical') {
     // se toman unas canciones de reserva por si el presentador no encuentra alguna y la cambia
     const todas = tomar('pistaMusical', 'pistaMusicalChile', cfg().canciones + 3);
-    G.r = { kind: k, list: todas.slice(0, cfg().canciones), reserva: todas.slice(cfg().canciones), i: -1 };
+    G.r = { kind: k, list: todas.slice(0, cfg().canciones), reserva: todas.slice(cfg().canciones), i: -1, rota: { A: 0, B: 0 } };
     siguientePulsador();
   }
   else if (k === 'todos') {
@@ -441,7 +440,7 @@ function iniciarPrueba(k) {
     G.r = { kind: k, list, reserva: todas.slice(n2 - 1), reservaObra: obras.slice(1), i: -1 };
     siguientePulsador();
   }
-  else if (k === 'tutifruti') { G.r = { kind: k, list: rondasTuti(cfg().tutiFruti), i: -1 }; siguienteTuti(); }
+  else if (k === 'tutifruti') { G.r = { kind: k, list: turnosTuti(cfg().tutiFruti), i: -1, totales: { A: 0, B: 0 } }; siguienteTuti(); }
   else if (k === 'quitaletras') { G.r = { kind: k, list: tomar('quitaletras', 'quitaletrasChile', n), i: -1 }; siguientePulsador(); }
   else if (k === 'vertical') {
     // cada tablero aporta sus filas; se juegan una tras otra y la tele muestra el tablero completo
@@ -623,6 +622,23 @@ function siguientePulsador() {
   r.espera = cfg().segPensar * 1000;
   // La pista musical y Todos contra todos: el reloj no corre hasta que el presentador pone la canción
   if (MUSICALES.includes(r.kind)) { r.stage = 'preparar'; r.espera = 0; }
+  if (r.kind === 'musical') r.duelo = elegirPareja(r);
+}
+// La pista musical: en cada canción se enfrenta un jugador de cada equipo; van rotando en el orden en que entraron
+const jugadoresDe = (t) => [...new Set(Object.values(players).filter((p) => p.team === t).map((p) => p.name))];
+function elegirPareja(r) {
+  if (G.solo) return null;
+  const duelo = {};
+  for (const t of ['A', 'B']) {
+    const js = jugadoresDe(t);
+    duelo[t] = js.length ? js[r.rota[t]++ % js.length] : null;
+  }
+  return duelo;
+}
+// ¿Puede presionar este jugador? En La pista musical, solo el de la pareja (si sigue conectado; si no, cualquiera de su equipo)
+function puedePulsar(r, team, nombre) {
+  const d = r.duelo && r.duelo[team];
+  return !d || nombre === d || !jugadoresDe(team).includes(d);
 }
 // El presentador avisa que ya suena la canción (o la cambia por otra si no la encuentra)
 function empezarCancion() {
@@ -649,10 +665,10 @@ const cadaPista = (r) => (r.kind === 'pistas' ? cfg().pistasCadaMs : r.kind === 
 const maxPistas = (r) => r.item.pistas.length;
 // La palabra vertical: anota quién resolvió la fila (o 'nadie')
 function anotarFila(r, quien) { if (r.kind === 'vertical') r.tableros[r.item.tablero].filas[r.item.fila] = quien; }
-function pulsarP(team) {
+function pulsarP(team, nombre) {
   const r = G.r;
-  if (r.stage !== 'play' || r.buzz || r.bloqueado[team] || r.espera > 0) return;
-  r.buzz = { team };
+  if (r.stage !== 'play' || r.buzz || r.bloqueado[team] || r.espera > 0 || !puedePulsar(r, team, nombre)) return;
+  r.buzz = { team, nombre: r.duelo ? nombre : undefined };
   emitir('buzz');
 }
 function acertarP(team) {
@@ -687,12 +703,13 @@ function rendirP() { const r = G.r; r.buzz = null; r.stage = 'reveal'; r.rem = [
 const premioTurno = (k, it) => (k === 'cruzadas' ? 2 : k === 'deletrea' && it.modo === 'reves' ? 2 : 1);
 const segTurno = (k) => cfg().segTurno[k];
 const FUENTE_TURNO = { letraaletra: ['letraALetra', 'letraALetraChile'], cruzadas: ['palabrasCruzadas', 'palabrasCruzadasChile'], memoria: ['memoria', 'memoriaChile'] };
-// Deletrea: 3 palabras con deletreo normal, 3 en un orden al azar y 3 al revés
+// Deletrea: primero las palabras con deletreo normal y después las al revés (con 9: 5 normal y 4 al revés)
 function deletreos(lista) {
+  const normales = Math.ceil(lista.length / 2);
   return lista.map((x, i) => {
-    const modo = ['normal', 'azar', 'reves'][Math.min(2, Math.floor((i * 3) / lista.length))];
+    const modo = i < normales ? 'normal' : 'reves';
     const pos = [...x.palabra].map((ch, j) => j).filter((j) => x.palabra[j] !== ' ');
-    const orden = modo === 'azar' ? shuffle(pos) : modo === 'reves' ? [...pos].reverse() : pos;
+    const orden = modo === 'reves' ? [...pos].reverse() : pos;
     const secuencia = orden.map((j) => x.palabra[j].toUpperCase()).join('');
     return { aclara: x.definicion, palabra: x.palabra, modo, orden, secuencia, respuestas: [secuencia] }; // la palabra la dice el presentador; la definición es solo para aclararla si no se entiende
   });
@@ -716,6 +733,8 @@ function panelTurno(k, p) {
 }
 function nuevoEquipoTurno(k, panel) {
   return { ...panel, estado: panel.items.map(() => null), cola: panel.items.map((_, i) => i), aciertos: 0, fallos: 0, reinicios: 0,
+    record: 0,  // La Memoria: la mejor racha del equipo (es lo que suma)
+    deletreadas: 0,  // Deletrea: letras ya confirmadas de la palabra en juego
     tiempo: segTurno(k) * 1000, gana: 0, ultimo: null, jugado: false };
 }
 function iniciarTurnos(k) {
@@ -761,8 +780,17 @@ function empezarTurno() {
   emitir('turno');
 }
 function taparTablero() { const r = G.r; if (r.stage === 'memorizar') { r.stage = 'play'; emitir('listo'); } }
-// La Memoria: un error o un pase reinicia el tablero (se vuelve a tapar todo)
+// La Memoria: un error o un pase vuelve a tapar todo y se empieza desde la palabra 1, pero lo ganado no se pierde
 function reiniciarMemoria(T) { T.estado = T.items.map(() => null); T.cola = T.items.map((_, i) => i); T.aciertos = 0; T.reinicios++; }
+// Deletrea: el presentador confirma letra por letra; la palabra se gana al completar la última
+function letraDeletrea(T, i, ok) {
+  const it = T.items[i];
+  if (!ok) { T.deletreadas = 0; return false; }
+  T.deletreadas++;
+  if (T.deletreadas < it.secuencia.length) { T.ultimo = { tipo: 'letra', t: Date.now() }; return false; }
+  T.deletreadas = 0;
+  return true;
+}
 // El presentador juzga cada respuesta (ok: true/false); el equipo también puede pasar desde el celular
 function responderTurno(team, { paso, ok } = {}) {
   const r = G.r;
@@ -779,16 +807,21 @@ function responderTurno(team, { paso, ok } = {}) {
     if (!T.cola.length) return terminarTurno();
     return emitir('paso');
   }
+  if (r.kind === 'deletrea' && ok && !letraDeletrea(T, i, true)) return emitir('letra'); // letra correcta: aparece en la tele
   if (ok) {
     T.estado[i] = 'ok'; T.cola.shift(); T.aciertos++;
-    if (r.kind !== 'memoria') { const p = premioTurno(r.kind, it); T.gana += p; G.teams[team].bonus += p; } // en La Memoria se cuenta al final
+    // La Memoria: suma solo cuando el equipo supera su mejor racha (un reinicio no quita lo ganado)
+    const p = r.kind !== 'memoria' ? premioTurno(r.kind, it) : T.aciertos > T.record ? T.aciertos - T.record : 0;
+    if (r.kind === 'memoria') T.record = Math.max(T.record, T.aciertos);
+    T.gana += p; G.teams[team].bonus += p;
     T.ultimo = { tipo: 'acierto', t: Date.now() };
   } else {
     T.fallos++;
     T.ultimo = { tipo: 'fallo', t: Date.now(), correcta: r.kind === 'unade4' ? it.opciones[it.correcta] : null };
     if (r.kind === 'memoria') reiniciarMemoria(T);
     else if (r.kind === 'unade4') { T.estado[i] = 'fallo'; T.cola.shift(); } // se reemplaza por otra pregunta
-    else if (r.kind !== 'deletrea') T.cola.push(T.cola.shift()); // se retoma al final (en Deletrea, se deletrea de nuevo desde el inicio)
+    else if (r.kind === 'deletrea') letraDeletrea(T, i, false); // se deletrea de nuevo desde el inicio
+    else T.cola.push(T.cola.shift()); // se retoma al final
   }
   if (!T.cola.length) return terminarTurno();
   emitir(ok ? 'ok' : 'fail');
@@ -796,7 +829,6 @@ function responderTurno(team, { paso, ok } = {}) {
 function terminarTurno() {
   const r = G.r, T = r.eq[r.turno];
   if (r.stage !== 'play') return;
-  if (r.kind === 'memoria') { T.gana = T.aciertos; G.teams[r.turno].bonus += T.gana; } // lo que quede destapado al final
   r.stage = 'finTurno'; r.rem = 4500;
   emitir(T.gana ? 'ok' : 'tiempo');
 }
@@ -805,7 +837,7 @@ function publicoTurnos(r) {
   const resumen = {};
   for (const t of ['A', 'B']) {
     const T = r.eq[t];
-    resumen[t] = T ? { aciertos: T.aciertos, fallos: T.fallos, gana: T.gana, tiempo: T.tiempo, total: T.items.length, jugado: T.jugado } : null;
+    resumen[t] = T ? { aciertos: r.kind === 'memoria' ? T.record : T.aciertos, fallos: T.fallos, gana: T.gana, tiempo: T.tiempo, total: T.items.length, jugado: T.jugado } : null;
   }
   const s = { kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno, orden: r.orden, n: r.k + 1, resumen,
     temas: r.stage === 'elegir' ? r.opciones[r.turno].map((p) => p.tema) : null };
@@ -832,14 +864,15 @@ function publicoTurnos(r) {
     s.tema = T.tema;
     s.memorizar = r.stage === 'memorizar';
     s.celdas = T.items.map((x, j) => (s.memorizar || T.estado[j] === 'ok' || r.stage === 'finTurno' ? { emoji: x.emoji, nombre: x.nombre, ok: T.estado[j] === 'ok' } : {}));
-    s.reinicios = T.reinicios;
+    s.reinicios = T.reinicios; s.record = T.record;
   } else if (r.kind === 'deletrea') {
     s.resueltas = T.items.filter((_, j) => T.estado[j] === 'ok').map((x) => x.palabra.toUpperCase());
+    s.modos = T.items.map((x) => x.modo);
     if (it && jugando) {
-      const num = [...it.palabra].map(() => null);
-      it.orden.forEach((j, k2) => { num[j] = k2 + 1; });
-      Object.assign(s, { modo: it.modo, molde: [...it.palabra].map((ch) => (ch === ' ' ? ' ' : '')), numeros: it.modo === 'normal' ? null : num,
-        nPalabra: T.aciertos + 1 });
+      // las letras ya confirmadas por el presentador se ven en su casilla (al revés, se llenan desde la última)
+      const num = [...it.palabra].map(() => null), molde = [...it.palabra].map((ch) => (ch === ' ' ? ' ' : ''));
+      it.orden.forEach((j, k2) => { num[j] = k2 + 1; if (k2 < T.deletreadas) molde[j] = it.palabra[j].toUpperCase(); });
+      Object.assign(s, { modo: it.modo, molde, numeros: it.modo === 'normal' ? null : num, letrasOk: T.deletreadas, nPalabra: T.aciertos + 1 });
     }
   } else if (r.kind === 'unade4' && it && jugando) {
     Object.assign(s, { tema: it.tema, pista: it.pista, opciones: it.opciones });
@@ -851,16 +884,16 @@ function secretoTurnos(r) {
   const T = r.eq[r.turno], i = T ? T.cola[0] : undefined, it = T && i !== undefined ? T.items[i] : null;
   return { tipo: 'turnos', kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno,
     temas: r.stage === 'elegir' ? r.opciones[r.turno].map((p) => p.tema) : null,
-    tema: T && T.tema, letras: T && T.letras, tiempo: T ? T.tiempo : null, pendientes: T ? T.cola.length : 0,
+    tema: T && T.tema, letras: T && T.letras, letrasOk: T && r.kind === 'deletrea' ? T.deletreadas : 0, tiempo: T ? T.tiempo : null, pendientes: T ? T.cola.length : 0,
     pos: i, item: it ? { pista: it.pista, respuestas: it.respuestas, opciones: it.opciones, correcta: it.correcta, partes: it.partes, modo: it.modo, palabra: it.palabra, secuencia: it.secuencia, aclara: it.aclara } : null,
     elementos: r.kind === 'memoria' && T ? T.items.map((x) => x.nombre.toUpperCase()) : null };
 }
 
-// ---- Tuti Fruti (el bachillerato): una letra y varias categorías; los dos equipos escriben a la vez ----
+// ---- Tuti Fruti (el bachillerato): juega un equipo a la vez, cada uno con su propia letra y categorías ----
 const LETRAS_TUTI = [...'ABCDEFGLMNOPRST'];
 const inicialDe = (t) => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0);
 // Cada ronda: una letra y las categorías que tienen palabras con esa letra (con «Solo Chile», primero las chilenas)
-function rondasTuti(n) {
+function rondasTuti(n) { // n letras distintas
   const gen = C.tutiFruti || [], chi = C.tutiFrutiChile || [];
   const letras = elegirSinRepetir(`tuti|${G.tema}`, LETRAS_TUTI, n);
   return letras.map((L) => {
@@ -874,27 +907,32 @@ function rondasTuti(n) {
     return { letra: L, cats: shuffle(cats).map((c) => ({ categoria: c.categoria, palabras: c.palabras.filter((p) => inicialDe(p) === l) })) };
   });
 }
+// Cada turno: un equipo con su letra. Se alternan (A, B, A, B…); empieza el que tiene más segundos acumulados.
+function turnosTuti(n) {
+  const orden = G.solo ? ['A'] : G.teams.B.bonus > G.teams.A.bonus ? ['B', 'A'] : ['A', 'B'];
+  const letras = rondasTuti(n * orden.length);
+  return letras.map((item, k) => ({ team: orden[k % orden.length], ronda: Math.floor(k / orden.length), item }));
+}
 function siguienteTuti() {
   const r = G.r;
   r.i++;
   if (r.i >= r.list.length) return avanzar();
-  r.item = r.list[r.i];
-  const vacias = () => r.item.cats.map(() => '');
-  r.stage = 'ask'; r.rem = cfg().segTuti * 1000; r.resp = { A: vacias(), B: vacias() }; r.basta = null; r.marcas = null; r.gana = {}; r.puntos = null;
+  const x = r.list[r.i];
+  r.turno = x.team; r.ronda = x.ronda; r.item = x.item;
+  r.stage = 'ask'; r.rem = cfg().segTuti * 1000; r.resp = r.item.cats.map(() => ''); r.basta = false; r.marcas = null; r.gana = 0; r.puntos = null;
 }
+// solo escribe el equipo que tiene el turno
 function escribirTuti(team, k, texto) {
   const r = G.r;
-  if (G.phase !== 'tutifruti' || r.stage !== 'ask' || !(k >= 0 && k < r.item.cats.length)) return;
-  r.resp[team][k] = String(texto ?? '').slice(0, 40);
+  if (G.phase !== 'tutifruti' || r.stage !== 'ask' || team !== r.turno || !(k >= 0 && k < r.item.cats.length)) return;
+  r.resp[k] = String(texto ?? '').slice(0, 40);
 }
-// «¡Basta!»: el equipo que llenó todo detiene la ronda; al otro le quedan unos segundos
+// «¡Basta!»: el equipo que llenó todo cierra su turno y pasa a la revisión
 function bastaTuti(team) {
   const r = G.r;
-  if (G.phase !== 'tutifruti' || r.stage !== 'ask' || r.basta || r.resp[team].some((x) => !x.trim())) return;
-  r.basta = team;
-  if (G.solo) return cerrarTuti(); // sin rival, «¡Basta!» cierra la ronda
-  r.rem = Math.min(r.rem, cfg().segBasta * 1000);
-  emitir('buzz');
+  if (G.phase !== 'tutifruti' || r.stage !== 'ask' || team !== r.turno || r.resp.some((x) => !x.trim())) return;
+  r.basta = true;
+  cerrarTuti();
 }
 // Marca de cada respuesta: 'ok' (está en la lista), 'duda' (empieza bien pero no está en la lista: vale salvo que el presentador la rechace),
 // 'mal' (no empieza por la letra), 'vacia'. El presentador puede cambiarla a 'si' (aceptada) o 'no' (rechazada).
@@ -904,31 +942,28 @@ function marcaTuti(texto, cat, letra) {
   return coincide(texto, cat.palabras) ? 'ok' : 'duda';
 }
 const valeTuti = (m) => ['ok', 'duda', 'si'].includes(m);
+const PREMIO_TUTI = 2; // segundos por respuesta válida
 function cerrarTuti() {
   const r = G.r;
   r.stage = 'revision';
-  r.marcas = { A: [], B: [] };
-  for (const t of ['A', 'B']) r.marcas[t] = r.item.cats.map((c, k) => marcaTuti(r.resp[t][k], c, r.item.letra));
+  r.marcas = r.item.cats.map((c, k) => marcaTuti(r.resp[k], c, r.item.letra));
   r.rem = cfg().segRevisionTuti * 1000;
-  emitir('reveal');
+  emitir(r.basta ? 'buzz' : 'reveal');
 }
-function marcarTuti(team, k) {
+function marcarTuti(k) {
   const r = G.r;
-  if (G.phase !== 'tutifruti' || r.stage !== 'revision' || !r.marcas[team] || r.marcas[team][k] === undefined || r.marcas[team][k] === 'vacia') return;
-  r.marcas[team][k] = valeTuti(r.marcas[team][k]) ? 'no' : 'si';
+  if (G.phase !== 'tutifruti' || r.stage !== 'revision' || r.marcas[k] === undefined || r.marcas[k] === 'vacia') return;
+  r.marcas[k] = valeTuti(r.marcas[k]) ? 'no' : 'si';
   emitir();
 }
 function puntuarTuti() {
   const r = G.r;
-  r.stage = 'reveal'; r.rem = 7000; r.gana = { A: 0, B: 0 };
-  r.puntos = r.item.cats.map((c, k) => {
-    const va = valeTuti(r.marcas.A[k]), vb = valeTuti(r.marcas.B[k]);
-    if (va && vb) { const p = coincide(r.resp.A[k], [r.resp.B[k]]) ? 1 : 2; return { A: p, B: p }; }
-    return { A: va ? 3 : 0, B: vb ? 3 : 0 };
-  });
-  for (const pt of r.puntos) for (const t of ['A', 'B']) r.gana[t] += pt[t];
-  for (const t of ['A', 'B']) G.teams[t].bonus += r.gana[t];
-  emitir(r.gana.A || r.gana.B ? 'ok' : 'fail');
+  r.stage = 'reveal'; r.rem = 6000;
+  r.puntos = r.marcas.map((m) => (valeTuti(m) ? PREMIO_TUTI : 0));
+  r.gana = r.puntos.reduce((a, b) => a + b, 0);
+  G.teams[r.turno].bonus += r.gana;
+  r.totales[r.turno] += r.gana;
+  emitir(r.gana ? 'ok' : 'fail');
 }
 
 // ---- Rueda final ----
@@ -1218,10 +1253,10 @@ function publico() {
   } else if (TURNOS.includes(G.phase)) s.turnos = publicoTurnos(r);
   else if (G.phase === 'tutifruti') {
     const ver = r.stage !== 'ask';
-    s.tuti = { n: r.i + 1, total: r.list.length, letra: r.item.letra, categorias: r.item.cats.map((c) => c.categoria), stage: r.stage, basta: r.basta,
-      llenas: { A: r.resp.A.filter((x) => x.trim()).length, B: r.resp.B.filter((x) => x.trim()).length },
-      llenasK: { A: r.resp.A.map((x) => !!x.trim()), B: r.resp.B.map((x) => !!x.trim()) }, // qué casillas ya llenó cada equipo (sin mostrar el texto)
-      resp: ver ? r.resp : null, marcas: ver ? r.marcas : null, puntos: r.puntos, gana: r.stage === 'reveal' ? r.gana : null,
+    s.tuti = { kind: 'tuti' + r.turno, n: r.ronda + 1, total: cfg().tutiFruti, turno: r.turno, letra: r.item.letra, categorias: r.item.cats.map((c) => c.categoria), stage: r.stage, basta: r.basta,
+      llenas: r.resp.filter((x) => x.trim()).length,
+      llenasK: r.resp.map((x) => !!x.trim()), // qué casillas ya llenó el equipo (sin mostrar el texto)
+      resp: ver ? r.resp : null, marcas: ver ? r.marcas : null, puntos: r.puntos, gana: r.stage === 'reveal' ? r.gana : null, totales: r.totales,
       ejemplos: r.stage === 'reveal' ? r.item.cats.map((c) => c.palabras.slice(0, 2)) : null };
   } else if (G.phase === 'oculta') {
     s.oculta = { n: r.i + 1, total: r.list.length, pista: !oculto || r.stage === 'reveal' ? r.pista : null, stage: r.stage,
@@ -1235,7 +1270,7 @@ function publico() {
     if (r.kind === 'anagrama') Object.assign(s.p, { revuelta: r.revuelta, pista: ver ? it.pista : null });
     if (CON_PISTAS.includes(r.kind)) Object.assign(s.p, { maxPistas: maxPistas(r), pistas: ver ? it.pistas.slice(0, rev ? maxPistas(r) : r.pistas) : null });
     if (r.kind === 'todos') s.p.obra = !!it.obra; // esta canción es de una película o serie
-    if (r.kind === 'musical') Object.assign(s.p, { valor: PREMIO.musical[r.pistas - 1], pistas: r.stage === 'preparar' ? [] : s.p.pistas });
+    if (r.kind === 'musical') Object.assign(s.p, { valor: PREMIO.musical[r.pistas - 1], pistas: r.stage === 'preparar' ? [] : s.p.pistas, duelo: r.duelo || null });
     if (r.kind === 'refran') s.p.inicio = ver ? it.inicio : null;
     if (r.kind === 'adivinanza') s.p.texto = it.texto;
     if (r.kind === 'siglas') s.p.sigla = it.sigla;
@@ -1314,14 +1349,15 @@ function secreto() {
   if (ELECCION.includes(G.phase)) return { tipo: 'vf', kind: r.kind, titulo: PRUEBAS[r.kind].titulo, n: r.i + 1, total: r.list.length, texto: r.item.texto, opciones: r.item.opciones, correcta: r.item.correcta, detalle: r.item.detalle, stage: r.stage, respondido: { A: r.resp.A !== null, B: r.resp.B !== null } };
   if (G.phase === 'cifra') return { tipo: 'cifra', n: r.i + 1, total: r.list.length, texto: r.item.pregunta, respuesta: r.item.respuesta, unidad: r.item.unidad, stage: r.stage, respondido: { A: r.resp.A !== null, B: r.resp.B !== null } };
   if (TURNOS.includes(G.phase)) return secretoTurnos(r);
-  if (G.phase === 'tutifruti') return { tipo: 'tuti', n: r.i + 1, total: r.list.length, letra: r.item.letra, stage: r.stage, basta: r.basta, rem: r.rem,
-    cats: r.item.cats.map((c) => ({ categoria: c.categoria, ejemplos: c.palabras.slice(0, 4) })), resp: r.resp, marcas: r.marcas, puntos: r.puntos, gana: r.gana };
+  if (G.phase === 'tutifruti') return { tipo: 'tuti', n: r.ronda + 1, total: cfg().tutiFruti, turno: r.turno, letra: r.item.letra, stage: r.stage, basta: r.basta, rem: r.rem,
+    cats: r.item.cats.map((c) => ({ categoria: c.categoria, ejemplos: c.palabras.slice(0, 4) })), resp: r.resp, marcas: r.marcas, puntos: r.puntos, gana: r.gana, totales: r.totales };
   if (G.phase === 'oculta') return { tipo: 'oculta', n: r.i + 1, total: r.list.length, pista: r.pista, palabra: r.palabra, buzz: r.buzz, bloqueado: r.bloqueado, stage: r.stage };
   if (PULSADOR.includes(G.phase)) {
     // en La palabra vertical se cuenta dentro del tablero en curso
     const tablero = r.kind === 'vertical' ? r.list.filter((f) => f.tablero === r.item.tablero) : null;
     return { tipo: 'p', kind: r.kind, titulo: PRUEBAS[r.kind].titulo, n: tablero ? tablero.indexOf(r.item) + 1 : r.i + 1, total: tablero ? tablero.length : r.list.length,
       stage: r.stage, buzz: r.buzz, bloqueado: r.bloqueado, item: r.item, revuelta: r.revuelta, numPistas: r.pistas, respuesta: textoRespuesta(r),
+      duelo: r.duelo || null,
       reserva: r.reserva ? (r.item.obra && r.reservaObra ? r.reservaObra : r.reserva).length : 0, // canciones para cambiar la actual
       concepto: r.kind === 'vertical' ? r.tableros[r.item.tablero].concepto : null,
       tablero: tablero ? { num: r.item.tablero + 1, de: r.tableros.length } : null };
@@ -1362,7 +1398,7 @@ io.on('connection', (sock) => {
     if (!t || !G.r) return;
     if (RAPIDA.includes(G.phase)) pulsarQuiz(t);
     else if (G.phase === 'oculta') pulsarOculta(t);
-    else if (PULSADOR.includes(G.phase)) pulsarP(t);
+    else if (PULSADOR.includes(G.phase)) pulsarP(t, players[sock.id].name);
   });
   sock.on('rueda', ({ paso } = {}) => team() && paso && responderRueda(team(), true));
   sock.on('soyHost', (clave) => {
@@ -1398,7 +1434,7 @@ io.on('connection', (sock) => {
     }
     else if (cmd === 'juzgar') juzgar(arg);
     else if (cmd === 'tema' && TURNOS.includes(G.phase) && G.r.stage === 'elegir') elegirTema(G.r.turno, Number(arg));
-    else if (cmd === 'tutiMarca' && arg && ['A', 'B'].includes(arg.team)) marcarTuti(arg.team, Number(arg.k));
+    else if (cmd === 'tutiMarca' && arg) marcarTuti(Number(arg.k));
     else if (cmd === 'irRueda' && G.phase !== 'fin') {
       if (G.phase === 'lobby') G.secuencia = [...ORDEN.filter((k) => G.rondas.includes(k)), 'rueda'];
       G.paso = G.secuencia.length - 2; avanzar();
