@@ -465,7 +465,22 @@ function basta() {
 function cambiar() { me = { ...me, team: me.team === 'A' ? 'B' : 'A' }; sock.emit('join', me); }
 function salir() { me = null; try { localStorage.removeItem('letramania-yo'); } catch (e) {} render(); }
 
+// Mantiene la pantalla del celular encendida mientras el jugador está en la partida.
+// El sistema suelta el bloqueo al cambiar de app o apagar la pantalla, así que se vuelve a pedir
+// al volver, en cada render y en cada toque (Safari en iPhone exige un gesto del usuario).
+let wake = null, pidiendo = false;
+async function mantenerPantalla() {
+  if (!me || wake || pidiendo || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  pidiendo = true;
+  try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => (wake = null)); } catch (e) {}
+  pidiendo = false;
+}
+function soltarPantalla() { if (wake) { wake.release().catch(() => {}); wake = null; } }
+document.addEventListener('visibilitychange', mantenerPantalla);
+document.addEventListener('pointerdown', mantenerPantalla, { passive: true });
+
 function render() {
+  if (me) mantenerPantalla(); else soltarPantalla();
   const t = $('#top');
   if (me) { t.classList.remove('hidden'); t.className = me.team; $('#yo').innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis">${esc(me.name)}</span><span class="chip ${me.team}">${esc(equipoNombre(me.team))}</span>`; document.body.className = me.team; }
   else { t.classList.add('hidden'); document.body.className = ''; }
