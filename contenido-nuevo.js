@@ -1,7 +1,7 @@
 // Más contenido para las pruebas y niveles que tenían menos preguntas: Adivinanzas (ahora también chilenas),
 // Completa el refrán, Siglas, El Quitaletras, ¿Quién soy?, Pistas que despistan, Kids (¿Qué fue antes?,
 // Adivina la cifra, Verdadero o falso, Respuesta rápida), Letra a letra, Palabras cruzadas, La Memoria,
-// La palabra vertical, Bachillerato y dos ruedas Kids nuevas. Se suma al resto desde contenido.js.
+// La palabra vertical, Bachillerato, dos ruedas Kids nuevas y más canciones para La pista musical y Todos contra todos. Se suma al resto desde contenido.js.
 // «…Chile» es la temática chilena; «…Dificil» y «…Kids», el contenido propio de esos niveles.
 
 const L = (letra, tipo, pista, ...respuestas) => ({ letra, tipo, pista, respuestas });
@@ -392,4 +392,129 @@ exports.ruedasChileKids = [
     L('Y', 'contiene', 'Mes del Día de las Glorias Navales, que se celebra el 21', 'mayo'),
     L('Z', 'empieza', 'Pájaro café de los jardines que saca lombrices del pasto', 'zorzal'),
   ],
+];
+
+// ---------------------------------------------------------------- La pista musical (3 pistas, de la más difícil a la más fácil)
+const C = (titulo, artista, pistas, respuestas) => ({ titulo, artista, pistas, respuestas: respuestas || [titulo.toLowerCase()] });
+exports.pistaMusical = [
+  C('Livin\' on a Prayer', 'Bon Jovi', ['Rock de 1986 que se canta a gritos en los estadios', 'La canta una banda de Nueva Jersey que lleva el apellido de su vocalista', 'Cuenta la historia de Tommy y Gina, que viven «de una oración»'], ['livin on a prayer', 'living on a prayer']),
+  C('La isla bonita', 'Madonna', ['Pop de 1987 con guitarra española', 'La canta la «Reina del Pop»', 'Habla de San Pedro, una isla muy linda'], ['la isla bonita', 'isla bonita']),
+  C('Hallelujah', 'Leonard Cohen', ['Canción de 1984 que se hizo famosa en muchas versiones, como la de Jeff Buckley', 'La escribió un poeta y cantante canadiense', 'Su título es una palabra de alabanza que se repite en el coro'], ['hallelujah', 'aleluya']),
+  C('Wake Me Up', 'Avicii', ['Música electrónica con guitarra folk, de 2013', 'La hizo un DJ sueco', 'Pide que lo despierten cuando todo termine'], ['wake me up']),
+  C('Africa', 'Toto', ['Soft rock de 1982', 'La canta una banda de Los Ángeles con el nombre del perro de «El mago de Oz»', 'Su título es un continente'], ['africa']),
+  C('Sweet Caroline', 'Neil Diamond', ['Canción de 1969 que se corea en los estadios con «so good, so good»', 'La canta un cantautor neoyorquino', 'Su título es «dulce» y un nombre de mujer'], ['sweet caroline']),
+  C('Y.M.C.A.', 'Village People', ['Música disco de 1978 con un baile en que se forman letras con los brazos', 'La canta un grupo vestido de policía, vaquero, obrero y otros personajes', 'Su título son cuatro letras'], ['ymca', 'y m c a']),
+  C('Bamboleo', 'Gipsy Kings', ['Rumba flamenca de 1987', 'La canta un grupo francés de origen gitano', 'Su título suena a moverse de un lado a otro'], ['bamboleo']),
+  C('Oye cómo va', 'Santana', ['Cha-cha-chá convertido en rock latino en 1970', 'La compuso Tito Puente y la hizo famosa un guitarrista mexicano', 'Pregunta qué tal va «mi ritmo»'], ['oye como va']),
+  C('Lambada', 'Kaoma', ['Éxito bailable del verano de 1989', 'La canta un grupo francés con una cantante brasileña', 'Es también el nombre de un baile muy pegado'], ['lambada', 'llorando se fue']),
+  C('Suerte', 'Shakira', ['Pop rock de 2001; en inglés se llama «Whenever, Wherever»', 'La canta una colombiana', 'Su título es lo que tienes cuando todo te sale bien'], ['suerte', 'whenever wherever']),
+  C('Labios compartidos', 'Maná', ['Balada rock de 2006', 'La canta una banda mexicana de Guadalajara', 'Habla de unos labios que tiene que compartir'], ['labios compartidos']),
+  C('Me enamora', 'Juanes', ['Pop latino de 2007', 'La canta el colombiano de «La camisa negra»', 'Cuenta todo lo que lo enamora de ella'], ['me enamora']),
+  C('Losing My Religion', 'R.E.M.', ['Rock alternativo de 1991 con una mandolina', 'La canta una banda de Georgia (EE. UU.) con nombre de tres letras', 'Habla de perder la religión'], ['losing my religion']),
+];
+exports.pistaMusicalChile = [
+  C('Estrechez de corazón', 'Los Prisioneros', ['Canción de 1990 sobre una pareja que se termina', 'La canta la banda de San Miguel de Jorge González', 'Habla de un corazón estrecho'], ['estrechez de corazon']),
+  C('La voz de los \'80', 'Los Prisioneros', ['Canción de 1984 que dio nombre al primer disco de su banda', 'La canta la banda de Jorge González', 'Anuncia la voz de una década'], ['la voz de los 80', 'la voz de los ochenta']),
+  C('Bailando solo', 'Los Bunkers', ['Rock de 2008', 'La canta una banda penquista de hermanos', 'Habla de alguien que baila sin pareja'], ['bailando solo']),
+  C('Fuera de mí', 'La Ley', ['Rock de 2000 que ganó un Grammy Latino', 'La canta la banda de Beto Cuevas', 'Habla de estar fuera de uno mismo'], ['fuera de mi']),
+  C('Hojas de té', 'Los Tres', ['Rock de 1995', 'La canta la banda penquista de Álvaro Henríquez', 'Su título es lo que queda en la taza después de tomar una infusión'], ['hojas de te']),
+  C('Mi buen amor', 'Mon Laferte', ['Bolero rock de 2017 cantado a dúo con Enrique Bunbury', 'La canta una viñamarina que triunfó en México', 'Le habla a su «buen amor»'], ['mi buen amor']),
+  C('Te pareces tanto a él', 'Myriam Hernández', ['Balada romántica de comienzos de los 90', 'La canta «la baladista de América», chilena', 'Le dice a alguien que se parece mucho a otro hombre'], ['te pareces tanto a el']),
+  C('Huellas', 'Joe Vasconcellos', ['Canción de fusión latina de los años 90', 'La canta el autor de «Mágico»', 'Su título es lo que dejan los pies en la arena'], ['huellas']),
+  C('Por la ventana', 'Gepe', ['Pop de 2010 con charango y ritmos andinos', 'La canta un cantautor chileno de nombre corto', 'Habla de mirar por una abertura de la casa'], ['por la ventana']),
+  C('Y volveré', 'Los Ángeles Negros', ['Balada romántica de 1970', 'La canta un grupo de San Carlos con nombre celestial y oscuro', 'Promete regresar'], ['y volvere']),
+  C('Baño de mar a medianoche', 'Cecilia', ['Twist de la Nueva Ola de los años 60', 'La canta «la incomparable», una cantante de Tomé', 'Habla de bañarse en el mar a las doce de la noche'], ['bano de mar a medianoche']),
+  C('El tiempo en las bastillas', 'Fernando Ubiergo', ['Canción que ganó la competencia de Viña del Mar en 1978', 'La canta un cantautor chileno', 'Recuerda el tiempo que pasaba en unas fortalezas'], ['el tiempo en las bastillas']),
+  C('Una lágrima en la garganta', 'Zalo Reyes', ['Canción cebolla de 1980', 'La canta «el Gorrión de Conchalí»', 'Habla de una lágrima atascada al tragar'], ['una lagrima en la garganta']),
+];
+exports.pistaMusicalKids = [
+  C('La gallina turuleca', 'Canción infantil', ['Canción infantil muy cantada en los cumpleaños', 'Habla de un ave de granja muy especial', 'Esa ave ha puesto un huevo, ha puesto dos, ha puesto tres…'], ['la gallina turuleca', 'gallina turuleca']),
+  C('Debajo de un botón', 'Canción tradicional', ['Canción tradicional que se canta haciendo «tón, tón, tón»', 'Habla de un ratón muy chiquitito', 'Lo encontró Martín debajo de algo de la ropa'], ['debajo de un boton']),
+  C('Cucú cantaba la rana', 'Canción tradicional', ['Canción tradicional española', 'La protagoniza un anfibio verde', 'Hace «cucú» debajo del agua'], ['cucu cantaba la rana', 'cucu']),
+  C('Soy una taza', 'Canción infantil', ['Canción para bailar haciendo las formas con el cuerpo', 'Habla de cosas de la cocina', 'Empieza: «Soy una taza, una tetera, una cuchara y un cucharón»'], ['soy una taza']),
+  C('Colores en el viento', 'Pocahontas (Disney)', ['Canción de una película de Disney de 1995', 'La canta una princesa indígena de Norteamérica', 'Habla de pintar con todos los colores que lleva el aire'], ['colores en el viento']),
+  C('¿Qué hay más allá?', 'Moana (Disney)', ['Canción de una película de Disney de 2016', 'La canta una joven de una isla del Pacífico que quiere navegar', 'Pregunta qué hay detrás del horizonte'], ['que hay mas alla', 'hasta donde llegare']),
+  C('Te quiero yo', 'Barney', ['Canción de un programa infantil de los 90', 'La canta un dinosaurio morado', '«… y tú a mí, somos una familia feliz»'], ['te quiero yo']),
+  C('Con un poco de azúcar', 'Mary Poppins (Disney)', ['Canción de una película de Disney de 1964', 'La canta una niñera mágica que vuela con su paraguas', 'Dice que así la medicina pasa mejor'], ['con un poco de azucar', 'un poco de azucar']),
+  C('Bibbidi-Bobbidi-Boo', 'La Cenicienta (Disney)', ['Canción de una película de Disney de 1950', 'La canta un hada madrina', 'Son palabras mágicas que convierten una calabaza en carruaje'], ['bibbidi bobbidi boo']),
+  C('El ciclo de la vida', 'El rey león (Disney)', ['Canción que abre una película de Disney de 1994', 'Suena cuando presentan al pequeño león Simba', 'Habla de cómo la vida da vueltas'], ['el ciclo de la vida', 'ciclo de la vida']),
+];
+
+// ---------------------------------------------------------------- Todos contra todos (hay que decir quién la canta)
+const T = (titulo, artista, ...respuestas) => ({ titulo, artista, respuestas });
+const O = (titulo, obra, ...respuestas) => ({ titulo, obra, respuestas });
+exports.todosContraTodos = [
+  T('Rehab', 'Amy Winehouse', 'amy winehouse', 'winehouse'),
+  T('Firework', 'Katy Perry', 'katy perry'),
+  T('Purple Rain', 'Prince', 'prince'),
+  T('Girls Just Want to Have Fun', 'Cyndi Lauper', 'cyndi lauper', 'cindy lauper'),
+  T('I Will Always Love You', 'Whitney Houston', 'whitney houston'),
+  T('It\'s My Life', 'Bon Jovi', 'bon jovi'),
+  T('Zombie', 'The Cranberries', 'the cranberries', 'cranberries'),
+  T('La bicicleta', 'Carlos Vives y Shakira', 'carlos vives', 'shakira'),
+  T('Propuesta indecente', 'Romeo Santos', 'romeo santos'),
+  T('Obsesión', 'Aventura', 'aventura'),
+  T('Hawái', 'Maluma', 'maluma'),
+  T('Provenza', 'Karol G', 'karol g'),
+  T('Vivir así es morir de amor', 'Camilo Sesto', 'camilo sesto'),
+  T('Sin documentos', 'Los Rodríguez', 'los rodriguez'),
+  T('Seven Nation Army', 'The White Stripes', 'the white stripes', 'white stripes'),
+  T('Gimme! Gimme! Gimme!', 'ABBA', 'abba'),
+];
+exports.todosContraTodosChile = [
+  T('Muevan las industrias', 'Los Prisioneros', 'los prisioneros', 'prisioneros'),
+  T('Día cero', 'La Ley', 'la ley'),
+  T('Mil caminos', 'Lucybell', 'lucybell'),
+  T('Olor a gas', 'Los Tres', 'los tres'),
+  T('Espada', 'Javiera Mena', 'javiera mena'),
+  T('Tormento', 'Mon Laferte', 'mon laferte'),
+  T('Buen soldado', 'Francisca Valenzuela', 'francisca valenzuela', 'fran valenzuela'),
+  T('Herida', 'Myriam Hernández', 'myriam hernandez', 'miriam hernandez'),
+  T('Casamiento de negros', 'Violeta Parra', 'violeta parra'),
+  T('El arado', 'Víctor Jara', 'victor jara'),
+  T('Que levante la mano', 'Américo', 'americo'),
+  T('Querida Rosa', 'Cami', 'cami'),
+  T('Not Steady', 'Paloma Mami', 'paloma mami'),
+  T('Esperando nada', 'Nicole', 'nicole'),
+  T('Contigo en la distancia', 'Lucho Gatica', 'lucho gatica'),
+];
+exports.todosContraTodosKids = [
+  T('Dance Monkey', 'Tones and I', 'tones and i'),
+  T('Sugar', 'Maroon 5', 'maroon 5', 'maroon five'),
+  T('Watermelon Sugar', 'Harry Styles', 'harry styles'),
+  T('Levitating', 'Dua Lipa', 'dua lipa'),
+  T('Permission to Dance', 'BTS', 'bts'),
+  T('Count on Me', 'Bruno Mars', 'bruno mars'),
+  T('Baby', 'Justin Bieber', 'justin bieber'),
+  T('Macarena', 'Los del Río', 'los del rio'),
+  T('Señorita', 'Shawn Mendes y Camila Cabello', 'shawn mendes', 'camila cabello'),
+  T('Vivir mi vida', 'Marc Anthony', 'marc anthony'),
+];
+// En una de las canciones hay que decir de qué película o serie es
+exports.todosContraTodosObra = [
+  O('Tema principal', 'Star Wars', 'star wars', 'la guerra de las galaxias'),
+  O('Tema principal', 'Tiburón', 'tiburon', 'jaws'),
+  O('Tema principal', 'Harry Potter', 'harry potter'),
+  O('Tema principal', 'Jurassic Park', 'jurassic park', 'parque jurasico'),
+  O('Tema principal', 'Indiana Jones', 'indiana jones', 'los cazadores del arca perdida'),
+  O('Tema principal', 'Juego de tronos', 'juego de tronos', 'game of thrones'),
+  O('Tema principal', 'Volver al futuro', 'volver al futuro', 'back to the future'),
+  O('Tema principal', 'Piratas del Caribe', 'piratas del caribe', 'pirates of the caribbean'),
+  O('Lose Yourself', '8 Mile', '8 mile', '8 millas', 'ocho millas'),
+  O('Skyfall', 'Skyfall (James Bond)', 'skyfall', 'james bond', '007'),
+];
+exports.todosContraTodosObraChile = [
+  O('Pin Pon es un muñeco', 'Pin Pon', 'pin pon', 'el show de pin pon'),
+  O('Diente blanco no te vayas', '31 minutos', '31 minutos', 'treinta y un minutos'),
+  O('Señora Interior', '31 minutos', '31 minutos', 'treinta y un minutos'),
+  O('Mi equilibrio espiritual', '31 minutos', '31 minutos', 'treinta y un minutos'),
+];
+exports.todosContraTodosObraKids = [
+  O('Tema principal', 'Peppa Pig', 'peppa pig', 'peppa'),
+  O('Tema principal', 'Paw Patrol', 'paw patrol', 'patrulla canina'),
+  O('Tema principal', 'Los Pitufos', 'los pitufos', 'pitufos'),
+  O('Tema principal', 'Dragon Ball Z', 'dragon ball z', 'dragon ball'),
+  O('Tema principal', 'Phineas y Ferb', 'phineas y ferb', 'phineas and ferb'),
+  O('Tema principal', 'Bluey', 'bluey'),
+  O('Tema principal', 'Scooby-Doo', 'scooby doo', 'scooby-doo'),
 ];
