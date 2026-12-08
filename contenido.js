@@ -629,3 +629,6 @@ for (const [k, v] of Object.entries(PASAPALABRA)) exports[k] = [...(exports[k] |
 // Más contenido para Letra a letra, Palabras cruzadas, La Memoria, La palabra vertical, Una de cuatro y Tuti Fruti
 const MAS = require('./contenido-mas');
 for (const [k, v] of Object.entries(MAS)) exports[k] = [...(exports[k] || []), ...v];
+// Más adivinanzas (también chilenas), refranes, siglas, Quitaletras, contenido Kids y Difícil, y ruedas Kids
+const NUEVO = require('./contenido-nuevo');
+for (const [k, v] of Object.entries(NUEVO)) exports[k] = [...(exports[k] || []), ...v];
