@@ -42,6 +42,9 @@
   @keyframes latido{50%{transform:scale(1.08)}}
   .logo{font-weight:900;font-size:4.2vmin;letter-spacing:.02em}
   .logo span{color:var(--B)}
+  .presenta{font-size:2.8vmin;font-weight:800;color:var(--muted);margin-top:.3vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+  .presenta b{color:var(--ink)}
+  .presenta:empty{display:none}
   .score{display:flex;gap:2vmin}
   .score .t{background:var(--panel);border-left:1vmin solid var(--team);border-radius:1.5vmin;padding:1vmin 2.2vmin;min-width:22vmin}
   .score .n{font-size:2vmin;color:var(--muted);font-weight:800}
@@ -466,7 +469,7 @@
 <div class="fondo"></div>
 <canvas id="confeti"></canvas>
 <div id="app">
-  <header><div class="logo">Letra<span>manía</span></div><div id="reloj"></div><div class="score" id="score"></div></header>
+  <header><div class="marca"><div class="logo">Letra<span>manía</span></div><div class="presenta" id="presenta"></div></div><div id="reloj"></div><div class="score" id="score"></div></header>
   <main id="main"></main>
 </div>
 <button id="sonido">🔊 Presiona para activar el sonido</button>
@@ -789,6 +792,9 @@ function progresoT(u) {
 }
 function render() {
   pintarReloj();
+  const pres = S.presentador ? esc(S.presentador) : '';
+  $('#presenta').innerHTML = pres ? `🎙️ Presenta <b>${pres}</b>` : '';
+  const elPres = pres ? `<b style="color:var(--ink)">${pres}</b>` : 'el presentador';
   $('#reloj').classList.toggle('oculto', !!S.turnos); // en las pruebas por turnos el reloj va en el panel del equipo
   Idiomorph.morph($('#score'), S.phase === 'rueda' || S.phase === 'fin' ? '' : score(), { morphStyle: 'innerHTML' });
   animarBonus();
@@ -802,7 +808,7 @@ function render() {
         <div class="url">${esc(S.base)}/play?sala=${esc(S.sala)}</div>
         ${S.conPresentador ? '' : `<div class="url">🎙️ Presentador: ${esc(S.base)}/host?sala=${esc(S.sala)}</div>`}</div>
       <div><div class="big" style="text-align:left">Escanea el QR<br>para jugar</div>
-        <div class="sub" style="text-align:left;margin:2vmin 0 0">${S.solo ? '👤 Modo solitario: un jugador contra el reloj. El presentador empieza la partida cuando estés listo.' : 'Elige equipo en tu celular. El presentador empieza la partida cuando estén todos.'}</div>
+        <div class="sub" style="text-align:left;margin:2vmin 0 0">${S.solo ? `👤 Modo solitario: un jugador contra el reloj. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estés listo.` : `Elige equipo en tu celular. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estén todos.`}</div>
         <div class="equipos"${S.solo ? ' style="grid-template-columns:1fr"' : ''}>${EQ().map((t) => `<div class="equipo ${t}"><h3>${esc(S.teams[t].name)}</h3><ul>${lista(t)}</ul></div>`).join('')}</div>
       </div></div>`;
   } else if (S.intro) {

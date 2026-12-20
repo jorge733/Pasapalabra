@@ -249,8 +249,8 @@ function vista() {
   if (!S) return { key: 'cargando', html: () => '<p>Conectando…</p>' };
   const mt = me.team, otro = mt === 'A' ? 'B' : 'A';
   switch (S.phase) {
-    case 'lobby': return { key: 'lobby' + mt + S.teams[mt].name + !!S.solo, html: () => `
-      <div class="grow"></div>${estadoM('🎉', '¡Estás dentro!', `${S.solo ? 'Modo solitario: juegas tú contra el reloj.' : `Juegas en <b style="color:var(--team)">${esc(equipoNombre(mt))}</b>. Mira la tele.`} La partida empieza cuando el presentador lo diga.`, 'mio')}
+    case 'lobby': return { key: 'lobby' + mt + S.teams[mt].name + !!S.solo + (S.presentador || ''), html: () => `
+      <div class="grow"></div>${estadoM('🎉', '¡Estás dentro!', `${S.solo ? 'Modo solitario: juegas tú contra el reloj.' : `Juegas en <b style="color:var(--team)">${esc(equipoNombre(mt))}</b>. Mira la tele.`} La partida empieza cuando ${S.presentador ? `<b>${esc(S.presentador)}</b>` : 'el presentador'} lo diga.`, 'mio')}
       <div class="grow"></div>${S.solo ? '' : '<button class="btn sec" onclick="cambiar()">⇄ Cambiar de equipo</button>'}
       <button class="btn sec" onclick="salir()">✎ Cambiar nombre</button>` };
     case 'intro': {
