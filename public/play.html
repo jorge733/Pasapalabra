@@ -176,10 +176,33 @@ const seg = (ms) => Math.max(0, Math.ceil(ms / 1000));
 const vibra = (p) => navigator.vibrate && navigator.vibrate(p);
 let me = null, S = null, viewKey = '', enviado = {};
 try { me = JSON.parse(localStorage.getItem('letramania-yo')); } catch (e) {}
+// Sala: viene en el QR de la tele (?sala=KQ7M). Si no, la última en que jugaste, o se pide el código.
+let SALA = new URLSearchParams(location.search).get('sala') || '';
+if (!SALA) { try { SALA = localStorage.getItem('letramania-sala') || ''; } catch (e) {} }
+SALA = SALA.toUpperCase();
+if (me && SALA && me.sala && me.sala !== SALA) me = null; // tu nombre guardado era de otra partida
+let sinSala = null; // { codigo } si la sala no existe (o falta el código)
 
-const sock = io();
-sock.on('connect', () => { if (me) sock.emit('join', me); });
-sock.on('me', (m) => { me = m; try { localStorage.setItem('letramania-yo', JSON.stringify(m)); } catch (e) {} });
+const sock = io({ auth: { rol: 'play', sala: SALA } });
+sock.on('connect', () => { if (me && !sinSala) sock.emit('join', me); });
+sock.on('sala', ({ codigo }) => {
+  const otra = SALA && SALA !== codigo;
+  SALA = codigo; sock.auth.sala = codigo; sinSala = null;
+  try { localStorage.setItem('letramania-sala', codigo); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set('sala', codigo); history.replaceState(null, '', u);
+  if (me && (otra || (me.sala && me.sala !== codigo))) me = null;
+  if (me) sock.emit('join', me);
+  render();
+});
+sock.on('salaNoExiste', ({ codigo }) => { sinSala = { codigo: codigo || '' }; render(); });
+sock.on('me', (m) => { me = { ...m, sala: SALA }; try { localStorage.setItem('letramania-yo', JSON.stringify(me)); } catch (e) {} });
+function entrarSala() {
+  const c = ($('#codigoSala').value || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (c.length !== 4) { $('#codigoSala').focus(); return; }
+  SALA = c; sock.auth.sala = c; sinSala = null; viewKey = '';
+  sock.disconnect(); sock.connect();
+  render();
+}
 // Si el servidor se actualizó (se publicó una versión nueva), recarga la página para usar el código nuevo
 let versionInicial = null;
 function revisarVersion(s) {
@@ -199,7 +222,7 @@ sock.on('state', (s, ev) => {
 function join(team) {
   const name = $('#nombre').value.trim();
   if (!name) { $('#nombre').focus(); return; }
-  me = { name, team };
+  me = { name, team, sala: SALA };
   sock.emit('join', me);
   render();
 }
@@ -207,6 +230,14 @@ function equipoNombre(t) { return S ? S.teams[t].name : t; }
 
 // Cada vista tiene una "clave": solo se redibuja entera cuando cambia, para no borrar lo que estás escribiendo.
 function vista() {
+  if (sinSala) return { key: 'sala' + sinSala.codigo, html: () => `
+    <h1>¡Bienvenido!</h1><p>${sinSala.codigo ? `No encontramos la sala <b>${esc(sinSala.codigo)}</b>. Revisa el código que sale en la tele.` : 'Escribe el código de la sala que sale en la tele'}</p>
+    <form onsubmit="event.preventDefault();entrarSala()">
+      <input id="codigoSala" class="in" maxlength="4" placeholder="Código (4 letras)" autocomplete="off" autocapitalize="characters" value="${esc(sinSala.codigo)}" style="text-transform:uppercase;letter-spacing:6px;text-align:center">
+      <button class="btn" style="margin-top:12px">Entrar</button>
+    </form>
+    <p style="margin-top:16px;color:var(--muted)">También puedes escanear el QR de la tele.</p>` };
+  if (!S) return { key: 'conectando', html: () => `<h1>Conectando…</h1>` };
   if (!me && S && S.solo) return { key: 'joinSolo', html: () => `
     <h1>¡Bienvenido!</h1><p>Escribe tu nombre para jugar</p>
     <input id="nombre" class="in" maxlength="16" placeholder="Tu nombre" autocomplete="off">

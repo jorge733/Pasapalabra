@@ -125,8 +125,9 @@ app.get('/play', pagina('play.html'));
 app.get('/host', pagina('host.html'));
 app.get(/^\/(index|tv|play|host)\.html$/, (req, res) => res.redirect(301, req.params[0] === 'index' ? '/' : '/' + req.params[0]));
 app.get('/info', (_, res) => res.json({ base: BASE, play: BASE + '/play' }));
-app.get('/qr.svg', async (_, res) => {
-  res.type('image/svg+xml').send(await QR.toString(BASE + '/play', { type: 'svg', margin: 1 }));
+app.get('/qr.svg', async (req, res) => {
+  const sala = limpiarCodigo(req.query.sala);
+  res.type('image/svg+xml').send(await QR.toString(BASE + '/play' + (sala ? '?sala=' + sala : ''), { type: 'svg', margin: 1 }));
 });
 app.use('/vendor', express.static(path.join(__dirname, 'node_modules', 'idiomorph', 'dist')));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -293,9 +294,12 @@ const ELIGE_TEMA = ['cruzadas', 'memoria']; // pruebas por turnos en que el equi
 const ELECCION = ['vf', 'antes']; // pruebas en que ambos equipos eligen una opción en el celular
 
 // ---------- estado ----------
-const players = {}; // socket.id -> { name, team }
+// Cada sala tiene su propia partida (G) y sus jugadores. Las funciones del juego usan G y players:
+// antes de atender un evento o un tic del reloj se cargan los de la sala que corresponde (ver enSala).
+let players = {}; // socket.id -> { name, team } (de la sala actual)
 const NOMBRE_A = 'Equipo Violeta';
 let G;
+let SALA = null; // sala actual
 function nuevaPartida() {
   G = {
     phase: 'lobby', paused: false, rem: 0,
@@ -310,7 +314,6 @@ function nuevaPartida() {
     historial: [], enCurso: null, // segundos ganados por cada equipo en cada prueba (tabla de «tiempo acumulado»)
   };
 }
-nuevaPartida();
 // Equipos que juegan: en el modo solitario, solo el A
 const EQUIPOS = () => (G.solo ? ['A'] : ['A', 'B']);
 // Al empezar cada pregunta, el equipo que no juega queda bloqueado (así un fallo del jugador cierra la pregunta)
@@ -1138,9 +1141,7 @@ function juzgar(res) {
 }
 
 // ---------- reloj ----------
-let last = Date.now();
-setInterval(() => {
-  const now = Date.now(), dt = now - last; last = now;
+function tic(dt) {
   if (G.paused) return;
   const r = G.r;
   if (G.phase === 'intro') { G.rem -= dt; if (G.rem <= 0) iniciarPrueba(G.introDe); return; }
@@ -1205,8 +1206,18 @@ setInterval(() => {
       if (T.tiempo <= 0) { T.tiempo = 0; r.ultimo = { team: r.turno, tipo: 'tiempo', t: Date.now() }; r.stage = 'feedback'; r.rem = 2500; emitir('tiempo'); }
     } else if (r.stage === 'feedback') { r.rem -= dt; if (r.rem <= 0) trasFeedback(); }
   }
+}
+// Un solo reloj para todas las salas: cada una lleva la cuenta de su último tic
+setInterval(() => {
+  const now = Date.now();
+  for (const sala of salas.values()) {
+    const dt = now - sala.last; sala.last = now;
+    enSala(sala, () => tic(dt));
+  }
 }, 100);
-setInterval(() => { if (!['lobby', 'fin'].includes(G.phase)) emitir(); }, 500);
+setInterval(() => {
+  for (const sala of salas.values()) enSala(sala, () => { if (!['lobby', 'fin'].includes(G.phase)) emitir(); });
+}, 500);
 
 // ---------- estado público (sin respuestas) ----------
 // Anota quién ganó cada ronda ya revelada (para los puntitos de avance de la tele: color del equipo, ambos o nadie)
@@ -1221,6 +1232,7 @@ function publico() {
   registrarRonda(G.r);
   const s = {
     solo: G.solo,
+    sala: SALA.codigo, conPresentador: SALA.tokens.size > 0,
     phase: G.phase, paused: G.paused, rem: G.rem, base: BASE, tema: G.tema, tiempoBase: cfg().tiempoBaseRueda,
     dificultad: G.dificultad, musicaFondo: G.musicaFondo, rondas: G.rondas,
     catalogo: ORDEN.map((k) => ({ id: k, titulo: PRUEBAS[k].titulo, pasapalabra: !!PRUEBAS[k].pasapalabra })),
@@ -1369,13 +1381,84 @@ function secreto() {
   return null;
 }
 function emitir(evento) {
-  io.emit('state', publico(), evento || null);
-  io.to('hosts').emit('secreto', secreto());
+  io.to(SALA.codigo).emit('state', publico(), evento || null);
+  io.to(SALA.codigo + '#hosts').emit('secreto', secreto());
 }
 
+// ---------- salas ----------
+// Cada partida vive en una sala con un código de 4 letras (p. ej. KQ7M). La tele crea la sala al abrirse y su QR
+// lleva el código, así que varios grupos pueden jugar a la vez en el mismo servidor sin mezclarse.
+const salas = new Map(); // código -> { codigo, G, players, pin, tokens, last, vaciaDesde }
+const LETRAS_SALA = 'BCDFGHJKLMNPQRSTVWXZ'; // solo consonantes: el código no forma palabras y se dicta fácil
+const MAX_SALAS = 300;
+const SALA_VACIA_MS = 3 * 60 * 60 * 1000; // una sala sin nadie conectado se borra a las 3 horas
+const codigoValido = (c) => typeof c === 'string' && new RegExp(`^[${LETRAS_SALA}]{4}$`).test(c);
+const limpiarCodigo = (c) => String(c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+const azar = (n) => require('crypto').randomInt(n);
+function crearSala(codigo) {
+  if (salas.size >= MAX_SALAS) return null;
+  if (!codigoValido(codigo) || salas.has(codigo)) {
+    do { codigo = Array.from({ length: 4 }, () => LETRAS_SALA[azar(LETRAS_SALA.length)]).join(''); } while (salas.has(codigo));
+  }
+  const sala = { codigo, G: null, players: {}, pin: String(azar(10000)).padStart(4, '0'), tokens: new Set(), last: Date.now(), vaciaDesde: null };
+  salas.set(codigo, sala);
+  enSala(sala, () => nuevaPartida());
+  return sala;
+}
+// Ejecuta fn con la partida y los jugadores de la sala cargados en G y players.
+// Si algo falla, se registra el error sin botar el servidor (que atiende a todas las salas).
+const erroresVistos = new Set();
+function enSala(sala, fn) {
+  const antes = [SALA, G, players];
+  SALA = sala; G = sala.G; players = sala.players;
+  try { return fn(); }
+  catch (e) {
+    const clave = sala.codigo + (e && e.message);
+    if (!erroresVistos.has(clave)) { erroresVistos.add(clave); console.error(`Error en la sala ${sala.codigo}:`, e); }
+  } finally { sala.G = G; [SALA, G, players] = antes; }
+}
+// Sala a la que entra quien no trae código: en casa (sin dirección pública), si hay una sola sala abierta, esa.
+function salaUnica() {
+  if (URL_PUBLICA || salas.size !== 1) return null;
+  return salas.values().next().value;
+}
+// Borra las salas que llevan mucho rato sin nadie conectado
+setInterval(() => {
+  const now = Date.now();
+  for (const sala of salas.values()) {
+    const conectados = io.sockets.adapter.rooms.get(sala.codigo);
+    if (conectados && conectados.size) { sala.vaciaDesde = null; continue; }
+    sala.vaciaDesde = sala.vaciaDesde || now;
+    if (now - sala.vaciaDesde > SALA_VACIA_MS) salas.delete(sala.codigo);
+  }
+}, 60 * 1000);
+
 // ---------- conexiones ----------
-io.on('connection', (sock) => {
-  sock.emit('state', publico(), null);
+io.on('connection', (conexion) => {
+  const { rol, token } = conexion.handshake.auth || {};
+  const pedida = limpiarCodigo((conexion.handshake.auth || {}).sala);
+  let sala = salas.get(pedida);
+  // La tele crea la sala (con el código que ya tenía, si el servidor se reinició); el presentador la recrea solo si
+  // ya la manejaba antes (trae su token). Los jugadores solo entran a salas que existen.
+  if (!sala && rol === 'tv') sala = crearSala(pedida);
+  else if (!sala && rol === 'host' && codigoValido(pedida) && token) sala = crearSala(pedida);
+  if (!sala && !pedida) sala = salaUnica();
+  if (!sala) {
+    conexion.emit('salaNoExiste', { codigo: pedida, llena: salas.size >= MAX_SALAS });
+    return;
+  }
+  const codigo = sala.codigo;
+  conexion.join(codigo);
+  conexion.emit('sala', { codigo });
+  // Envoltorio del socket: cada evento se atiende con la partida de esta sala cargada
+  const sock = {
+    id: conexion.id,
+    data: conexion.data,
+    emit: (...a) => conexion.emit(...a),
+    join: (r) => conexion.join(r === 'hosts' ? codigo + '#hosts' : codigo),
+    on: (ev, fn) => conexion.on(ev, (...a) => { const s = salas.get(codigo); if (s) enSala(s, () => fn(...a)); }),
+  };
+  enSala(sala, () => sock.emit('state', publico(), null));
   sock.on('join', ({ name, team } = {}) => {
     name = String(name || '').trim().slice(0, 16) || 'Jugador';
     team = team === 'B' && !G.solo ? 'B' : 'A'; // en el modo solitario todos van al equipo A
@@ -1401,15 +1484,21 @@ io.on('connection', (sock) => {
     else if (PULSADOR.includes(G.phase)) pulsarP(t, players[sock.id].name);
   });
   sock.on('rueda', ({ paso } = {}) => team() && paso && responderRueda(team(), true));
-  sock.on('soyHost', (clave) => {
+  // Presentador: la primera persona que abre el panel de una sala la maneja y recibe un token (queda guardado en
+  // su navegador). Para manejarla desde otro dispositivo hace falta el PIN de la sala, que se ve en ese panel.
+  sock.on('soyHost', ({ clave, token, pin } = {}) => {
     if (CLAVE && String(clave || '').trim() !== CLAVE) return sock.emit('claveIncorrecta', !!clave);
+    let nuevo = null;
+    if (!SALA.tokens.size || String(pin || '').trim() === SALA.pin) nuevo = require('crypto').randomBytes(12).toString('hex');
+    else if (!SALA.tokens.has(String(token || ''))) return sock.emit('pinNecesario', !!pin);
+    if (nuevo) { SALA.tokens.add(nuevo); emitir(); }
     sock.data.esHost = true;
-    sock.join('hosts'); sock.emit('hostOk'); sock.emit('secreto', secreto());
+    sock.join('hosts'); sock.emit('hostOk', { token: nuevo || token, pin: SALA.pin, sala: SALA.codigo }); sock.emit('secreto', secreto());
   });
 
   // controles del presentador
   sock.on('host', (cmd, arg) => {
-    if (CLAVE && !sock.data.esHost) return; // sin la clave no se puede manejar la partida
+    if (!sock.data.esHost) return; // solo quien entró como presentador (con token, PIN o clave) maneja la partida
     const enJuego = !['lobby', 'fin'].includes(G.phase);
     if (cmd === 'empezar' && G.phase === 'lobby') empezar();
     else if (cmd === 'saltar' && enJuego) {
@@ -1455,7 +1544,7 @@ server.on('error', (e) => {
   server.listen(PORT, '0.0.0.0', () => {
     if (URL_PUBLICA) {
       console.log(`Letramanía en línea: ${BASE}  (tele: /tv · presentador: /host · jugadores: /play)`);
-      console.log(CLAVE ? 'Panel del presentador protegido con clave.' : 'AVISO: define CLAVE_PRESENTADOR para proteger el panel del presentador.');
+      console.log(CLAVE ? 'Panel del presentador protegido con clave.' : 'Cada tele crea su propia sala; el primer presentador que entra a una sala la maneja (los demás necesitan su PIN).');
       return;
     }
     console.log(`\n  LETRAMANÍA lista\n`);

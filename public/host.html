@@ -104,6 +104,8 @@
   .qr{display:flex;gap:14px;align-items:center}
   .qr img{width:120px;height:120px;background:#fff;border-radius:10px;padding:6px;flex:none}
   .links{display:flex;flex-direction:column;gap:6px;font-size:15px;min-width:0}
+  .salaInfo{font-size:17px}
+  .salaInfo b{letter-spacing:2px}
   .copiar{padding:4px 10px;font-size:13px;font-weight:800;background:var(--pend);margin-left:6px}
 
   /* controles en partida */
@@ -223,7 +225,7 @@
 </head><body>
 <div id="claveBox" class="hidden" style="position:fixed;inset:0;z-index:50;background:rgba(13,11,31,.96);display:grid;place-items:center;padding:16px">
   <form onsubmit="event.preventDefault();enviarClave()" style="background:var(--panel);border-radius:16px;padding:24px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px">
-    <h2 style="margin:0">🔒 Panel del presentador</h2>
+    <h2 style="margin:0" id="claveTit">🔒 Panel del presentador</h2>
     <p id="claveMsg" style="margin:0;color:var(--muted)"></p>
     <input id="claveIn" type="password" autocomplete="current-password" placeholder="Clave" style="padding:14px;border-radius:10px;border:3px solid var(--pend);background:var(--bg);color:var(--ink);font-size:20px">
     <button style="padding:14px;font-weight:900;background:#15803d;font-size:18px">Entrar</button>
@@ -314,7 +316,7 @@
     </div>
 
     <div class="card" id="conexion"><h3>Conectarse</h3>
-      <div class="qr"><img src="/qr.svg" alt="Código QR para unirse como jugador" id="qrImg"><div class="links" id="links"></div></div>
+      <div class="qr"><img src="" alt="Código QR para unirse como jugador" id="qrImg"><div class="links" id="links"></div></div>
     </div>
   </aside>
 </main>
@@ -329,23 +331,62 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const seg = (ms) => Math.max(0, Math.ceil(ms / 1000));
-const sock = io();
+// Sala: viene en el enlace que muestra la tele (?sala=KQ7M); si no, la última que manejaste, o se pide el código.
+const ls = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+let SALA = (new URLSearchParams(location.search).get('sala') || ls.get('letramania-sala-host')).toUpperCase();
+const tokenDe = (sala) => ls.get('letramania-host-' + sala);
+const sock = io({ auth: { rol: 'host', sala: SALA, token: tokenDe(SALA) } });
 const h = (c, a) => sock.emit('host', c, a);
-// Clave del presentador (solo si el juego está en internet con clave)
-let clave = ''; try { clave = localStorage.getItem('letramania-clave') || ''; } catch (e) {}
-sock.on('connect', () => sock.emit('soyHost', clave));
-sock.on('disconnect', () => { $('#estado').textContent = 'Sin conexión…'; $('#estadoSub').textContent = 'Reconectando con el juego'; });
-sock.on('claveIncorrecta', (habiaClave) => {
-  $('#claveBox').classList.remove('hidden');
-  $('#claveMsg').textContent = habiaClave ? 'Clave incorrecta. Inténtalo de nuevo.' : 'Escribe la clave del presentador para manejar la partida.';
-  $('#claveIn').focus();
+// Clave del presentador (solo si el juego está en internet con clave) y PIN de la sala (para manejarla desde otro dispositivo)
+let clave = ls.get('letramania-clave'), pin = '', PIN = '', modoAcceso = '';
+const entrar = () => sock.emit('soyHost', { clave, token: tokenDe(SALA), pin });
+sock.on('sala', ({ codigo }) => {
+  SALA = codigo; sock.auth.sala = codigo; sock.auth.token = tokenDe(codigo);
+  ls.set('letramania-sala-host', codigo);
+  const u = new URL(location.href); u.searchParams.set('sala', codigo); history.replaceState(null, '', u);
+  entrar();
 });
-sock.on('hostOk', () => $('#claveBox').classList.add('hidden'));
-function enviarClave() {
-  clave = $('#claveIn').value.trim();
-  try { localStorage.setItem('letramania-clave', clave); } catch (e) {}
-  sock.emit('soyHost', clave);
+sock.on('disconnect', () => { $('#estado').textContent = 'Sin conexión…'; $('#estadoSub').textContent = 'Reconectando con el juego'; });
+function pedirAcceso(modo, msg) {
+  modoAcceso = modo;
+  $('#claveBox').classList.remove('hidden');
+  $('#claveTit').textContent = modo === 'sala' ? '🎙️ Panel del presentador' : '🔒 Panel del presentador';
+  $('#claveMsg').innerHTML = msg;
+  const inp = $('#claveIn');
+  inp.value = modo === 'sala' ? SALA : '';
+  inp.type = modo === 'clave' ? 'password' : 'text';
+  inp.inputMode = modo === 'pin' ? 'numeric' : 'text';
+  inp.maxLength = modo === 'clave' ? 100 : 4;
+  inp.placeholder = modo === 'sala' ? 'Código de la sala (4 letras)' : modo === 'pin' ? 'PIN (4 números)' : 'Clave';
+  inp.style.textTransform = modo === 'sala' ? 'uppercase' : '';
+  inp.focus();
 }
+sock.on('salaNoExiste', ({ codigo, llena }) => pedirAcceso('sala', llena ? 'Hay demasiadas partidas abiertas en este momento. Inténtalo en unos minutos.'
+  : codigo ? `No encontramos la sala <b>${esc(codigo)}</b>. Escribe el código que sale en la tele.` : 'Abre la pantalla de la tele y escribe aquí el código de sala que aparece junto al QR.'));
+sock.on('claveIncorrecta', (habiaClave) => pedirAcceso('clave', habiaClave ? 'Clave incorrecta. Inténtalo de nuevo.' : 'Escribe la clave del presentador para manejar la partida.'));
+sock.on('pinNecesario', (habiaPin) => pedirAcceso('pin', habiaPin ? 'PIN incorrecto. Inténtalo de nuevo.'
+  : `Otra persona ya está presentando la sala <b>${esc(SALA)}</b>. Para manejarla también desde aquí, escribe el PIN que aparece en su panel.`));
+sock.on('hostOk', ({ token, pin: p, sala }) => {
+  if (token) ls.set('letramania-host-' + sala, token);
+  sock.auth.token = token; PIN = p; pin = '';
+  $('#claveBox').classList.add('hidden'); modoAcceso = '';
+  if (S) render();
+});
+function enviarClave() {
+  const v = $('#claveIn').value.trim();
+  if (modoAcceso === 'sala') {
+    const c = v.toUpperCase().replace(/[^A-Z]/g, '');
+    if (c.length !== 4) return $('#claveIn').focus();
+    SALA = c; sock.auth.sala = c; sock.auth.token = tokenDe(c);
+    $('#claveBox').classList.add('hidden');
+    sock.disconnect(); sock.connect();
+    return;
+  }
+  if (modoAcceso === 'pin') pin = v;
+  else { clave = v; ls.set('letramania-clave', clave); }
+  entrar();
+}
+function cambiarSala() { pedirAcceso('sala', 'Escribe el código de la sala que quieres manejar (sale en la tele, junto al QR).'); }
 const FASES = { lobby: 'Sala de espera', intro: 'Presentación de la prueba', quiz: 'Respuesta rápida', vf: 'Verdadero o falso', antes: '¿Qué fue antes?', cifra: 'Adivina la cifra', adivinanza: 'Adivinanzas', siglas: 'Siglas', anagrama: 'Letras revueltas', oculta: 'Palabra oculta', quiensoy: '¿Quién soy?', refran: 'Completa el refrán', unade4: 'Una de cuatro', deletrea: 'Deletrea', tutifruti: 'Bachillerato', quitaletras: 'El Quitaletras', vertical: 'La palabra vertical', memoria: 'La Memoria', letraaletra: 'Letra a letra', pistas: 'Pistas que despistan', musical: 'La pista musical', todos: 'Todos contra todos', cruzadas: 'Palabras cruzadas', rueda: 'Rueda final', fin: 'Partida terminada' };
 let S = null, X = null, ultimaLectura = '';
 const cache = {}; // evita redibujar (y perder clics) si el HTML no cambió
@@ -445,9 +486,12 @@ function render() {
     pon('#j' + t, js.length ? js.map((p) => `<span class="${t}">${esc(p.name)}</span>`).join('') : '<span class="vacio" style="border:0;background:none;padding:0">Sin jugadores</span>');
   }
   $('#nJug').textContent = `${s.players.length} jugador${s.players.length === 1 ? '' : 'es'}`;
-  pon('#links', `<div>📺 Tele: <a href="/tv" target="_blank">${esc(s.base)}/tv</a></div>
-    <div>📱 Jugadores: <code>${esc(s.base)}/play</code><button class="copiar" onclick="copiar('${esc(s.base)}/play', this)">Copiar</button></div>
-    <p class="hint">Escaneen el código con el celular para unirse.</p>`);
+  const q = '?sala=' + encodeURIComponent(s.sala);
+  if ($('#qrImg').getAttribute('src') !== '/qr.svg' + q) $('#qrImg').setAttribute('src', '/qr.svg' + q);
+  pon('#links', `<div class="salaInfo">Sala <b>${esc(s.sala)}</b>${PIN ? ` · PIN <b>${esc(PIN)}</b>` : ''} <button class="copiar" onclick="cambiarSala()">Cambiar</button></div>
+    <div>📺 Tele: <a href="/tv${q}" target="_blank">${esc(s.base)}/tv${q}</a></div>
+    <div>📱 Jugadores: <code>${esc(s.base)}/play${q}</code><button class="copiar" onclick="copiar('${esc(s.base)}/play${q}', this)">Copiar</button></div>
+    <p class="hint">Escaneen el código con el celular para unirse. El PIN sirve para manejar la partida desde otro dispositivo: no se lo muestres a los jugadores.</p>`);
 
   // recorrido de pruebas
   const conRuta = !lobby && s.secuencia && s.secuencia.length;
