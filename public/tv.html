@@ -54,7 +54,9 @@
   .lobby{display:grid;grid-template-columns:auto 1fr;gap:6vmin;align-items:center}
   .qr{background:#fff;padding:2vmin;border-radius:2vmin;width:42vmin}
   .qr img{width:100%;display:block}
-  .url{font-size:2.6vmin;color:var(--muted);margin-top:1.5vmin;text-align:center}
+  .url{font-size:2.6vmin;color:var(--muted);margin-top:1.5vmin;text-align:center;max-width:46vmin;margin-inline:auto;overflow-wrap:anywhere}
+  .codigoSala{font-size:3.4vmin;font-weight:800;text-align:center;margin-top:2vmin;color:var(--muted)}
+  .codigoSala b{color:var(--ink);font-size:6vmin;letter-spacing:1.2vmin;margin-left:1vmin}
   .equipos{display:grid;grid-template-columns:1fr 1fr;gap:3vmin;margin-top:4vmin}
   .equipo{background:var(--panel);border-top:1vmin solid var(--team);border-radius:2vmin;padding:2vmin 3vmin;min-height:24vmin}
   .equipo h3{margin:0 0 1vmin;font-size:3.2vmin;color:var(--team)}
@@ -498,7 +500,20 @@ const SFX = {
   join: () => tono([880, 1100], .06), listo: () => tono([660, 990], .09), fin: () => tono([523, 659, 784, 1047, 784, 1047], .14),
 };
 
-const sock = io();
+// Sala: la tele la crea al abrirse. El código queda en la dirección (?sala=KQ7M) y en el navegador, así que al
+// recargar (o si el servidor se reinicia) se vuelve a la misma sala y los celulares se reconectan solos.
+const LS_SALA = 'letramania-sala-tv';
+let SALA = new URLSearchParams(location.search).get('sala') || '';
+if (!SALA) { try { SALA = localStorage.getItem(LS_SALA) || ''; } catch (e) {} }
+const sock = io({ auth: { rol: 'tv', sala: SALA } });
+sock.on('sala', ({ codigo }) => {
+  SALA = codigo; sock.auth.sala = codigo;
+  try { localStorage.setItem(LS_SALA, codigo); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set('sala', codigo); history.replaceState(null, '', u);
+});
+sock.on('salaNoExiste', ({ llena }) => {
+  document.getElementById('main').innerHTML = `<div class="big">${llena ? 'El juego está lleno' : 'No se pudo abrir la sala'}</div><div class="sub">${llena ? 'Hay demasiadas partidas abiertas en este momento. Inténtalo en unos minutos.' : 'Recarga la página.'}</div>`;
+});
 let S = null, flashHasta = 0;
 // ---------- música (archivos de audio en /audio, generados con scripts/generar-musica.js) ----------
 // La tele solo reproduce archivos: no sintetiza nada, así suena limpia incluso en navegadores de televisores.
@@ -782,7 +797,10 @@ function render() {
   if (S.phase === 'lobby') {
     const lista = (t) => S.players.filter((p) => p.team === t).map((p) => `<li id="pl-${t}-${encodeURIComponent(p.name).replace(/%/g, '')}">${esc(p.name)}</li>`).join('') || '<li style="color:var(--muted)">Esperando jugadores…</li>';
     h = `<div class="lobby">
-      <div><div class="qr"><img src="/qr.svg" alt="QR"></div><div class="url">${esc(S.base)}/play</div></div>
+      <div><div class="qr"><img src="/qr.svg?sala=${esc(S.sala)}" alt="QR"></div>
+        <div class="codigoSala">Sala <b>${esc(S.sala)}</b></div>
+        <div class="url">${esc(S.base)}/play?sala=${esc(S.sala)}</div>
+        ${S.conPresentador ? '' : `<div class="url">🎙️ Presentador: ${esc(S.base)}/host?sala=${esc(S.sala)}</div>`}</div>
       <div><div class="big" style="text-align:left">Escanea el QR<br>para jugar</div>
         <div class="sub" style="text-align:left;margin:2vmin 0 0">${S.solo ? '👤 Modo solitario: un jugador contra el reloj. El presentador empieza la partida cuando estés listo.' : 'Elige equipo en tu celular. El presentador empieza la partida cuando estén todos.'}</div>
         <div class="equipos"${S.solo ? ' style="grid-template-columns:1fr"' : ''}>${EQ().map((t) => `<div class="equipo ${t}"><h3>${esc(S.teams[t].name)}</h3><ul>${lista(t)}</ul></div>`).join('')}</div>
