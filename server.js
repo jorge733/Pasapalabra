@@ -1383,7 +1383,40 @@ function secreto() {
 function emitir(evento) {
   io.to(SALA.codigo).emit('state', publico(), evento || null);
   io.to(SALA.codigo + '#hosts').emit('secreto', secreto());
+  io.to(SALA.codigo + '#hosts').emit('deshacer', infoDeshacer());
 }
+
+// ---------- deshacer ----------
+// Antes de cada acción del presentador (juzgar, revisar el Bachillerato, saltar o ir a la Rueda) se guarda una copia
+// de la partida; si la acción cambió algo, queda en la pila y el presentador puede volver atrás con «Deshacer».
+// La copia guarda todo (segundos, reloj, ronda en juego), así que deshacer deja la partida tal como estaba.
+const MAX_DESHACER = 10;
+const NOMBRE_ACCION = { ok: '✔ Correcto', ko: '✘ Incorrecto', paso: '⏭ Paso', pista: 'Otra pista', nadie: 'Nadie / siguiente',
+  listo: 'Listo', continuar: 'Continuar', empezar: '▶ Ya suena', cambiar: 'Otra canción' };
+function conDeshacer(desc, fn) {
+  // structuredClone conserva las referencias compartidas dentro de la partida (p. ej. r.item es uno de los de r.list)
+  const copia = structuredClone(G), antes = JSON.stringify(G);
+  fn();
+  if (JSON.stringify(G) === antes) return; // no cambió nada (p. ej. «Correcto» sin que nadie presionara)
+  const pila = (SALA.deshacer = SALA.deshacer || []);
+  pila.push({ G: copia, desc, fase: G.phase });
+  if (pila.length > MAX_DESHACER) pila.shift();
+  emitir();
+}
+function deshacer() {
+  const pila = SALA.deshacer || [];
+  const paso = pila.pop();
+  if (!paso) return;
+  G = paso.G;
+  G.paused = true; // queda en pausa para que el presentador corrija con calma
+  emitir('deshacer');
+}
+function infoDeshacer() {
+  const pila = SALA.deshacer || [];
+  const u = pila[pila.length - 1];
+  return u ? { desc: u.desc, n: pila.length } : null;
+}
+const tituloFase = (f) => (PRUEBAS[f] && PRUEBAS[f].titulo) || '';
 
 // ---------- salas ----------
 // Cada partida vive en una sala con un código de 4 letras (p. ej. KQ7M). La tele crea la sala al abrirse y su QR
@@ -1500,16 +1533,16 @@ io.on('connection', (conexion) => {
   sock.on('host', (cmd, arg) => {
     if (!sock.data.esHost) return; // solo quien entró como presentador (con token, PIN o clave) maneja la partida
     const enJuego = !['lobby', 'fin'].includes(G.phase);
-    if (cmd === 'empezar' && G.phase === 'lobby') empezar();
-    else if (cmd === 'saltar' && enJuego) {
+    if (cmd === 'empezar' && G.phase === 'lobby') { SALA.deshacer = []; empezar(); }
+    else if (cmd === 'saltar' && enJuego) conDeshacer(G.phase === 'rueda' ? 'Terminar la Rueda' : `Saltar ${G.phase === 'intro' ? 'la presentación' : tituloFase(G.phase) || 'la prueba'}`, () => {
       if (G.phase === 'intro') iniciarPrueba(G.introDe);
       else if (G.phase === 'rueda') terminar();
       else avanzar();
-    }
+    });
     else if (cmd === 'pausa') { G.paused = !G.paused; emitir(); }
     else if (cmd === 'solo' && G.phase === 'lobby') { cambiarSolo(!!arg); emitir(); }
     else if (cmd === 'musica') { G.musicaFondo = !G.musicaFondo; emitir(); }
-    else if (cmd === 'nueva') { nuevaPartida(); nombreSolo(); emitir(); }
+    else if (cmd === 'nueva') { nuevaPartida(); SALA.deshacer = []; nombreSolo(); emitir(); }
     else if (cmd === 'dificultad' && G.phase === 'lobby' && ['kids', 'normal', 'dificil'].includes(arg)) { G.dificultad = arg; emitir(); }
     else if (cmd === 'tema' && G.phase === 'lobby' && ['mixto', 'chile', 'general'].includes(arg)) { G.tema = arg; emitir(); }
     else if (cmd === 'ronda' && G.phase === 'lobby' && ORDEN.includes(arg)) {
@@ -1521,13 +1554,14 @@ io.on('connection', (conexion) => {
       G.rondas = arg === 'chilenas' ? [...CHILENAS] : arg === 'clasicas' ? [...CLASICAS] : [...ORDEN];
       emitir();
     }
-    else if (cmd === 'juzgar') juzgar(arg);
+    else if (cmd === 'juzgar') { const t = tituloFase(G.phase); conDeshacer(`${NOMBRE_ACCION[arg] || arg}${t ? ' · ' + t : ''}`, () => juzgar(arg)); }
+    else if (cmd === 'deshacer') deshacer();
     else if (cmd === 'tema' && TURNOS.includes(G.phase) && G.r.stage === 'elegir') elegirTema(G.r.turno, Number(arg));
-    else if (cmd === 'tutiMarca' && arg) marcarTuti(Number(arg.k));
-    else if (cmd === 'irRueda' && G.phase !== 'fin') {
+    else if (cmd === 'tutiMarca' && arg) conDeshacer('Revisión del Bachillerato', () => marcarTuti(Number(arg.k)));
+    else if (cmd === 'irRueda' && G.phase !== 'fin') conDeshacer('Ir a la Rueda', () => {
       if (G.phase === 'lobby') G.secuencia = [...ORDEN.filter((k) => G.rondas.includes(k)), 'rueda'];
       G.paso = G.secuencia.length - 2; avanzar();
-    }
+    });
     else if (cmd === 'nombre' && arg && G.teams[arg.team]) { G.teams[arg.team].name = String(arg.name).slice(0, 20); G.teams[arg.team].auto = false; emitir(); }
   });
 });

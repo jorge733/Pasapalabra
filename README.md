@@ -129,6 +129,8 @@ Jugadores (o escanean el QR de la tele):  http://192.168.1.50:3000/play
 
 Para jugar siempre hace falta un presentador, como en la tele. El presentador lee en voz alta las preguntas, pistas y definiciones (también se ven en la tele) y en su panel ve la respuesta correcta, que la tele solo muestra al final. Los jugadores presionan «¡Lo sé!» en el celular y responden **en voz alta**. El presentador marca **✔ Correcto**, **✘ Incorrecto**, **⏭ Paso** o **Nadie la sabe**. También puede usar el teclado: `C` correcto, `X` incorrecto, `P` paso, `N` nadie la sabe.
 
+**¿Te equivocaste?** Arriba, junto a «Pausa», está el botón **«↶ Deshacer»**, que dice qué va a deshacer (por ejemplo «✘ Incorrecto · La Rueda Final»). Deja la partida exactamente como estaba antes de esa acción: los segundos, el turno, la letra de la rueda y el reloj. Sirve para Correcto, Incorrecto, Paso, Nadie la sabe, la revisión del Bachillerato, «Siguiente prueba» e «Ir a la Rueda», y se puede deshacer hasta 10 acciones seguidas. Después de deshacer, la partida queda en pausa para que corrijas con calma; toca «Reanudar» para seguir. También funciona con la tecla `Z`.
+
 Consejo: abre `/host` en tu celular o en un portátil que puedas tener en la mano, para ver la respuesta sin que los jugadores la vean.
 
 ## Dificultad
@@ -175,6 +177,7 @@ Si el juego no reconoce una respuesta válida (un sinónimo, por ejemplo), el pr
 | `contenido-mas.js` | Más contenido para Letra a letra, Palabras cruzadas, La Memoria, La palabra vertical, Una de cuatro y Tuti Fruti (general, Chile, Difícil y Kids) |
 | `contenido-nuevo.js` | Más adivinanzas (incluidas chilenas, en `adivinanzasChile`), refranes, siglas, Quitaletras, Pistas que despistan, contenido Kids y Difícil para las pruebas por turnos, categorías nuevas del Bachillerato, dos ruedas Kids y más canciones para La pista musical y Todos contra todos |
 | `contenido-ampliado.js` | Más tableros para Letra a letra, Palabras cruzadas, La Memoria y La palabra vertical; más Tuti Fruti y Pistas que despistan; más contenido Difícil (Quitaletras, Una de cuatro, ¿Quién soy?, refranes, palabras ocultas y letras revueltas) y Kids chileno |
+| `contenido-ruedas2.js` | 16 ruedas finales más: Difícil, Difícil Chile, Kids, Kids Chile, generales y chilenas (una de chilenismos) |
 | `public/tv.html` | Pantalla de la tele |
 | `public/play.html` | Control del celular |
 | `public/host.html` | Panel del presentador |

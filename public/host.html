@@ -53,6 +53,9 @@
   .reloj.urge{background:#7f1d1d}.reloj.pensar{background:#78350f}.reloj.parado{opacity:.6}
   #bPausa{padding:10px 16px;font-weight:900;background:#4f46e5;white-space:nowrap}
   #bPausa.on{background:#15803d}
+  #bDeshacer{padding:10px 14px;font-weight:900;background:#334155;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+  #bDeshacer small{font-weight:700;opacity:.8;margin-left:4px}
+  .toastH{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0f172a;border:2px solid #64748b;color:var(--ink);padding:12px 18px;border-radius:12px;font-weight:800;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
   .marcador{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .eq{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-radius:12px;background:var(--panel);border-left:6px solid var(--team);min-width:0}
   .eq.B{border-left:0;border-right:6px solid var(--team);flex-direction:row-reverse;text-align:right}
@@ -212,6 +215,8 @@
     .fase b{font-size:16px}
     .reloj{font-size:18px;min-width:56px;padding:5px 8px}
     #bPausa{padding:9px 12px}
+    #bDeshacer{padding:9px 12px}
+    #bDeshacer small{display:none}
     .eq{padding:5px 10px}.eq .val{font-size:16px}.eq .sub{display:none}
     .ruta{max-height:200px}
     .layout{padding:12px}
@@ -238,6 +243,7 @@
     <div class="fase"><b id="estado">Conectando…</b><span id="estadoSub"></span></div>
     <div class="topBtns">
       <div class="reloj hidden" id="reloj"></div>
+      <button id="bDeshacer" class="hidden" onclick="deshacer()"></button>
       <button id="bPausa" class="hidden" onclick="h('pausa')" title="Pausa"></button>
     </div>
     <div class="marcador" id="marcador"></div>
@@ -303,7 +309,7 @@
         <button id="bMusica" onclick="h('musica')" style="grid-column:1/-1"></button>
       </div>
       <button class="peligro" onclick="confirm('¿Empezar una partida nueva? Se pierde la actual.') && h('nueva')">↺ Nueva partida</button>
-      <p class="hint atajos" id="atajos">Atajos de teclado: <kbd>C</kbd> correcto · <kbd>X</kbd> incorrecto · <kbd>P</kbd> paso / otra pista · <kbd>N</kbd> nadie / siguiente</p>
+      <p class="hint atajos" id="atajos">Atajos de teclado: <kbd>C</kbd> correcto · <kbd>X</kbd> incorrecto · <kbd>P</kbd> paso / otra pista · <kbd>N</kbd> nadie / siguiente · <kbd>Z</kbd> deshacer</p>
     </div>
 
     <div class="card hidden" id="rutaCard"><h3>Recorrido <em id="rutaN"></em></h3><ol class="ruta" id="ruta"></ol></div>
@@ -386,6 +392,25 @@ function enviarClave() {
   else { clave = v; ls.set('letramania-clave', clave); }
   entrar();
 }
+// Deshacer la última acción del presentador (Correcto, Incorrecto, Paso, Saltar…). La partida queda en pausa.
+let infoDes = null;
+sock.on('deshacer', (d) => { const cambio = JSON.stringify(d) !== JSON.stringify(infoDes); infoDes = d; if (cambio && S) pintarDeshacer(); });
+function pintarDeshacer() {
+  const b = $('#bDeshacer');
+  b.classList.toggle('hidden', !infoDes || !S || S.phase === 'lobby');
+  if (!infoDes) return;
+  const html = `↶ <span class="txt">Deshacer</span><small>${esc(infoDes.desc)}</small>`;
+  if (b.innerHTML !== html) b.innerHTML = html;
+  b.title = `Deshacer: ${infoDes.desc} (tecla Z)`;
+}
+function deshacer() {
+  if (!infoDes) return;
+  const d = infoDes.desc;
+  h('deshacer');
+  const t = document.createElement('div');
+  t.className = 'toastH'; t.textContent = `↶ Deshecho: ${d}. La partida quedó en pausa: toca Reanudar para seguir.`;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+}
 function cambiarSala() { pedirAcceso('sala', 'Escribe el código de la sala que quieres manejar (sale en la tele, junto al QR).'); }
 const FASES = { lobby: 'Sala de espera', intro: 'Presentación de la prueba', quiz: 'Respuesta rápida', vf: 'Verdadero o falso', antes: '¿Qué fue antes?', cifra: 'Adivina la cifra', adivinanza: 'Adivinanzas', siglas: 'Siglas', anagrama: 'Letras revueltas', oculta: 'Palabra oculta', quiensoy: '¿Quién soy?', refran: 'Completa el refrán', unade4: 'Una de cuatro', deletrea: 'Deletrea', tutifruti: 'Bachillerato', quitaletras: 'El Quitaletras', vertical: 'La palabra vertical', memoria: 'La Memoria', letraaletra: 'Letra a letra', pistas: 'Pistas que despistan', musical: 'La pista musical', todos: 'Todos contra todos', cruzadas: 'Palabras cruzadas', rueda: 'Rueda final', fin: 'Partida terminada' };
 let S = null, X = null, ultimaLectura = '';
@@ -434,6 +459,7 @@ function render() {
     barra.className = 'barra' + (rl.pensar ? ' pensar' : urge ? ' urge' : '');
     barra.firstChild.style.width = Math.max(0, Math.min(100, (rl.rem / (rl.total || 1)) * 100)) + '%';
   }
+  pintarDeshacer();
   const bp = $('#bPausa');
   bp.classList.toggle('hidden', !jugando);
   bp.classList.toggle('on', !!s.paused);
@@ -788,7 +814,9 @@ function renderLectura() {
 
 // Atajos de teclado: C = correcto, X = incorrecto, P = paso, N = nadie la sabe
 document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key.toLowerCase() === 'z' && !e.altKey) { e.preventDefault(); return deshacer(); } // Z o Ctrl/Cmd + Z
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   let m = { c: 'ok', x: 'ko', p: 'paso', n: 'nadie' }[e.key.toLowerCase()];
   if (X && X.tipo === 'rueda' && X.stage === 'listo') m = { l: 'listo', enter: 'listo' }[e.key.toLowerCase()];
   if (X && X.tipo === 'rueda' && X.stage === 'resumen') m = { enter: 'continuar' }[e.key.toLowerCase()];
