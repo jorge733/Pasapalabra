@@ -635,3 +635,6 @@ for (const [k, v] of Object.entries(NUEVO)) exports[k] = [...(exports[k] || []),
 // Contenido ampliado: más tableros, Difícil y Kids chileno para las pruebas que tenían menos material
 const AMPLIADO = require('./contenido-ampliado');
 for (const [k, v] of Object.entries(AMPLIADO)) exports[k] = [...(exports[k] || []), ...v];
+// Segunda tanda de ruedas para la Rueda Final (Difícil, Kids y Normal, general y Chile)
+const RUEDAS2 = require('./contenido-ruedas2');
+for (const [k, v] of Object.entries(RUEDAS2)) exports[k] = [...(exports[k] || []), ...v];
