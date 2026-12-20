@@ -234,6 +234,7 @@
   @keyframes popc2{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 
   .pausa{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;font-size:8vmin;font-weight:900;z-index:9}
+  .nuevaSala{display:block;margin:1.2vmin auto 0;background:var(--panel);color:var(--muted);font-size:2vmin;font-weight:800;padding:.8vmin 2vmin;border-radius:99px}
   #sonido{position:fixed;bottom:2vmin;right:2vmin;background:var(--panel);padding:1.5vmin 2.5vmin;font-size:2.2vmin;z-index:10}
 
   /* ================= ANIMACIONES ================= */
@@ -506,18 +507,26 @@ const SFX = {
 // Sala: la tele la crea al abrirse. El código queda en la dirección (?sala=KQ7M) y en el navegador, así que al
 // recargar (o si el servidor se reinicia) se vuelve a la misma sala y los celulares se reconectan solos.
 const LS_SALA = 'letramania-sala-tv';
-let SALA = new URLSearchParams(location.search).get('sala') || '';
-if (!SALA) { try { SALA = localStorage.getItem(LS_SALA) || ''; } catch (e) {} }
+// Con ?nueva (botón «Nueva sala» de la sala de espera) se olvida el código guardado y el servidor da uno nuevo.
+const NUEVA = new URLSearchParams(location.search).has('nueva');
+let SALA = NUEVA ? '' : new URLSearchParams(location.search).get('sala') || '';
+if (NUEVA) { try { localStorage.removeItem(LS_SALA); } catch (e) {} }
+else if (!SALA) { try { SALA = localStorage.getItem(LS_SALA) || ''; } catch (e) {} }
 const sock = io({ auth: { rol: 'tv', sala: SALA } });
 sock.on('sala', ({ codigo }) => {
   SALA = codigo; sock.auth.sala = codigo;
   try { localStorage.setItem(LS_SALA, codigo); } catch (e) {}
-  const u = new URL(location.href); u.searchParams.set('sala', codigo); history.replaceState(null, '', u);
+  const u = new URL(location.href); u.searchParams.delete('nueva'); u.searchParams.set('sala', codigo); history.replaceState(null, '', u);
 });
 sock.on('salaNoExiste', ({ llena }) => {
   document.getElementById('main').innerHTML = `<div class="big">${llena ? 'El juego está lleno' : 'No se pudo abrir la sala'}</div><div class="sub">${llena ? 'Hay demasiadas partidas abiertas en este momento. Inténtalo en unos minutos.' : 'Recarga la página.'}</div>`;
 });
 let S = null, flashHasta = 0;
+// Cambia el código de sala: la tele abre una sala nueva (los celulares y el presentador tienen que entrar con el nuevo código)
+function nuevaSala() {
+  if (!confirm('¿Abrir una sala nueva con otro código? Los jugadores y el presentador tendrán que volver a entrar.')) return;
+  const u = new URL(location.href); u.searchParams.delete('sala'); u.searchParams.set('nueva', '1'); location.href = u;
+}
 // ---------- música (archivos de audio en /audio, generados con scripts/generar-musica.js) ----------
 // La tele solo reproduce archivos: no sintetiza nada, así suena limpia incluso en navegadores de televisores.
 let sonidoActivo = false, introPrevia = null;
@@ -805,6 +814,7 @@ function render() {
     h = `<div class="lobby">
       <div><div class="qr"><img src="/qr.svg?sala=${esc(S.sala)}" alt="QR"></div>
         <div class="codigoSala">Sala <b>${esc(S.sala)}</b></div>
+        <button class="nuevaSala" onclick="nuevaSala()">🔄 Cambiar código de sala</button>
         <div class="url">${esc(S.base)}/play?sala=${esc(S.sala)}</div>
         ${S.conPresentador ? '' : `<div class="url">🎙️ Presentador: ${esc(S.base)}/host?sala=${esc(S.sala)}</div>`}</div>
       <div><div class="big" style="text-align:left">Escanea el QR<br>para jugar</div>
