@@ -632,3 +632,6 @@ for (const [k, v] of Object.entries(MAS)) exports[k] = [...(exports[k] || []), .
 // Más adivinanzas (también chilenas), refranes, siglas, Quitaletras, contenido Kids y Difícil, y ruedas Kids
 const NUEVO = require('./contenido-nuevo');
 for (const [k, v] of Object.entries(NUEVO)) exports[k] = [...(exports[k] || []), ...v];
+// Contenido ampliado: más tableros, Difícil y Kids chileno para las pruebas que tenían menos material
+const AMPLIADO = require('./contenido-ampliado');
+for (const [k, v] of Object.entries(AMPLIADO)) exports[k] = [...(exports[k] || []), ...v];

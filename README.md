@@ -174,6 +174,7 @@ Si el juego no reconoce una respuesta válida (un sinónimo, por ejemplo), el pr
 | `contenido-pasapalabra.js` | Contenido de las pruebas del Pasapalabra chileno |
 | `contenido-mas.js` | Más contenido para Letra a letra, Palabras cruzadas, La Memoria, La palabra vertical, Una de cuatro y Tuti Fruti (general, Chile, Difícil y Kids) |
 | `contenido-nuevo.js` | Más adivinanzas (incluidas chilenas, en `adivinanzasChile`), refranes, siglas, Quitaletras, Pistas que despistan, contenido Kids y Difícil para las pruebas por turnos, categorías nuevas del Bachillerato, dos ruedas Kids y más canciones para La pista musical y Todos contra todos |
+| `contenido-ampliado.js` | Más tableros para Letra a letra, Palabras cruzadas, La Memoria y La palabra vertical; más Tuti Fruti y Pistas que despistan; más contenido Difícil (Quitaletras, Una de cuatro, ¿Quién soy?, refranes, palabras ocultas y letras revueltas) y Kids chileno |
 | `public/tv.html` | Pantalla de la tele |
 | `public/play.html` | Control del celular |
 | `public/host.html` | Panel del presentador |
