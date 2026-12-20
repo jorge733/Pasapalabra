@@ -376,7 +376,7 @@ sock.on('salaNoExiste', ({ codigo, llena }) => pedirAcceso('sala', llena ? 'Hay 
   : codigo ? `No encontramos la sala <b>${esc(codigo)}</b>. Escribe el código que sale en la tele.` : 'Abre la pantalla de la tele y escribe aquí el código de sala que aparece junto al QR.'));
 sock.on('claveIncorrecta', (habiaClave) => pedirAcceso('clave', habiaClave ? 'Clave incorrecta. Inténtalo de nuevo.' : 'Escribe la clave del presentador para manejar la partida.'));
 sock.on('pinNecesario', (habiaPin) => pedirAcceso('pin', habiaPin ? 'PIN incorrecto. Inténtalo de nuevo.'
-  : `Otra persona ya está presentando la sala <b>${esc(SALA)}</b>. Para manejarla también desde aquí, escribe el PIN que aparece en su panel.`));
+  : `Otra persona ya está presentando la sala <b>${esc(SALA)}</b>. Para manejarla también desde aquí, escribe el PIN que aparece en su panel.<br><br>¿No tienes el PIN? En la tele toca <b>«🔄 Cambiar código de sala»</b> (debajo del QR) y entra con el código nuevo.`));
 sock.on('hostOk', ({ token, pin: p, sala }) => {
   if (token) ls.set('letramania-host-' + sala, token);
   sock.auth.token = token; PIN = p; pin = '';
