@@ -234,6 +234,10 @@
   @keyframes popc2{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 
   .pausa{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;font-size:8vmin;font-weight:900;z-index:9}
+  .presLobby{display:inline-flex;align-items:center;gap:2vmin;background:var(--panel);border:.4vmin solid var(--B);border-radius:99px;padding:1.2vmin 4vmin 1.2vmin 2vmin;margin-bottom:3vmin}
+  .presLobby .mic{font-size:5vmin}
+  .presLobby small{display:block;font-size:2.2vmin;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.15em}
+  .presLobby b{display:block;font-size:5vmin;font-weight:900;color:var(--B);line-height:1.1;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .nuevaSala{display:block;margin:1.2vmin auto 0;background:var(--panel);color:var(--muted);font-size:2vmin;font-weight:800;padding:.8vmin 2vmin;border-radius:99px}
   #sonido{position:fixed;bottom:2vmin;right:2vmin;background:var(--panel);padding:1.5vmin 2.5vmin;font-size:2.2vmin;z-index:10}
 
@@ -817,7 +821,7 @@ function render() {
         <button class="nuevaSala" onclick="nuevaSala()">🔄 Cambiar código de sala</button>
         <div class="url">${esc(S.base)}/play?sala=${esc(S.sala)}</div>
         ${S.conPresentador ? '' : `<div class="url">🎙️ Presentador: ${esc(S.base)}/host?sala=${esc(S.sala)}</div>`}</div>
-      <div><div class="big" style="text-align:left">Escanea el QR<br>para jugar</div>
+      <div>${pres ? `<div class="presLobby"><span class="mic">🎙️</span><span><small>Presenta</small><b>${pres}</b></span></div>` : ''}<div class="big" style="text-align:left">Escanea el QR<br>para jugar</div>
         <div class="sub" style="text-align:left;margin:2vmin 0 0">${S.solo ? `👤 Modo solitario: un jugador contra el reloj. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estés listo.` : `Elige equipo en tu celular. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estén todos.`}</div>
         <div class="equipos"${S.solo ? ' style="grid-template-columns:1fr"' : ''}>${EQ().map((t) => `<div class="equipo ${t}"><h3>${esc(S.teams[t].name)}</h3><ul>${lista(t)}</ul></div>`).join('')}</div>
       </div></div>`;
