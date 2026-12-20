@@ -1232,7 +1232,7 @@ function publico() {
   registrarRonda(G.r);
   const s = {
     solo: G.solo,
-    sala: SALA.codigo, conPresentador: SALA.tokens.size > 0,
+    sala: SALA.codigo, conPresentador: SALA.tokens.size > 0, presentador: SALA.presentador || '',
     phase: G.phase, paused: G.paused, rem: G.rem, base: BASE, tema: G.tema, tiempoBase: cfg().tiempoBaseRueda,
     dificultad: G.dificultad, musicaFondo: G.musicaFondo, rondas: G.rondas,
     catalogo: ORDEN.map((k) => ({ id: k, titulo: PRUEBAS[k].titulo, pasapalabra: !!PRUEBAS[k].pasapalabra })),
@@ -1433,7 +1433,7 @@ function crearSala(codigo) {
   if (!codigoValido(codigo) || salas.has(codigo)) {
     do { codigo = Array.from({ length: 4 }, () => LETRAS_SALA[azar(LETRAS_SALA.length)]).join(''); } while (salas.has(codigo));
   }
-  const sala = { codigo, G: null, players: {}, pin: String(azar(10000)).padStart(4, '0'), tokens: new Set(), last: Date.now(), vaciaDesde: null };
+  const sala = { codigo, G: null, players: {}, pin: String(azar(10000)).padStart(4, '0'), tokens: new Set(), presentador: '', last: Date.now(), vaciaDesde: null };
   salas.set(codigo, sala);
   enSala(sala, () => nuevaPartida());
   return sala;
@@ -1562,6 +1562,8 @@ io.on('connection', (conexion) => {
       if (G.phase === 'lobby') G.secuencia = [...ORDEN.filter((k) => G.rondas.includes(k)), 'rueda'];
       G.paso = G.secuencia.length - 2; avanzar();
     });
+    // nombre del presentador: se muestra en la tele y en los celulares (queda guardado en la sala entre partidas)
+    else if (cmd === 'presentador') { SALA.presentador = String(arg || '').replace(/\s+/g, ' ').trim().slice(0, 30); emitir(); }
     else if (cmd === 'nombre' && arg && G.teams[arg.team]) { G.teams[arg.team].name = String(arg.name).slice(0, 20); G.teams[arg.team].auto = false; emitir(); }
   });
 });

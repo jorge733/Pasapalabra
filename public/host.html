@@ -84,6 +84,7 @@
   .seg button{padding:12px 6px;font-weight:900;background:transparent;color:var(--muted);border-radius:10px}
   .seg button.sel{background:#7c3aed;color:#fff;box-shadow:0 2px 10px rgba(124,58,237,.45)}
   .ajuste{display:flex;flex-direction:column;gap:6px}
+  .nPres{padding:10px;border-radius:10px;border:3px solid var(--B);background:var(--bg);color:var(--ink);width:100%;font-weight:800;font-size:16px}
 
   /* pruebas: interruptores */
   .rondas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
@@ -262,6 +263,10 @@
     <div class="card" id="cfgModo">
       <div class="paso"><span class="num">1</span><h2>Ajustes de la partida</h2></div>
       <p class="hint">Tú lees las preguntas desde este panel; los jugadores presionan en el celular y responden en voz alta. Tú marcas Correcto / Incorrecto.</p>
+      <div class="ajuste">
+        <label class="meta" for="nPres">🎙️ Tu nombre (aparece en la tele y en los celulares)</label>
+        <input id="nPres" class="nPres" maxlength="30" placeholder="Escribe tu nombre" autocomplete="off" onchange="h('presentador',this.value)">
+      </div>
       <div class="ajuste">
         <div class="meta">Modo de juego</div>
         <div class="seg" id="modos">
@@ -505,6 +510,7 @@ function render() {
   $('#bEmpezar').disabled = !lobby;
   $('#bEmpezar').textContent = s.players.length ? '▶ Empezar partida' : '▶ Empezar partida (aún no hay jugadores)';
 
+  if (document.activeElement !== $('#nPres')) $('#nPres').value = s.presentador || '';
   // equipos y jugadores
   for (const t of ['A', 'B']) {
     if (document.activeElement !== $('#n' + t)) $('#n' + t).value = s.teams[t].name;
