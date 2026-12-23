@@ -57,6 +57,8 @@
   .ok{background:var(--ok)} .ko{background:var(--ko)}
   .row{display:grid;grid-template-columns:2fr 1fr;gap:10px}
   .grow{flex:1}
+  .presM{align-self:center;background:var(--panel);border:2px solid #f59e0b;border-radius:99px;padding:8px 18px;font-weight:800;margin:4px 0}
+  .presM b{color:#f59e0b}
 
   /* Bachillerato */
   .bcab{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:18px;padding:12px 14px;position:sticky;top:0;z-index:2;box-shadow:0 8px 18px rgba(0,0,0,.35)}
@@ -238,12 +240,12 @@ function vista() {
     </form>
     <p style="margin-top:16px;color:var(--muted)">También puedes escanear el QR de la tele.</p>` };
   if (!S) return { key: 'conectando', html: () => `<h1>Conectando…</h1>` };
-  if (!me && S && S.solo) return { key: 'joinSolo', html: () => `
-    <h1>¡Bienvenido!</h1><p>Escribe tu nombre para jugar</p>
+  if (!me && S && S.solo) return { key: 'joinSolo' + (S.presentador || ''), html: () => `
+    <h1>¡Bienvenido!</h1>${S && S.presentador ? `<p class="presM">🎙️ Presenta <b>${esc(S.presentador)}</b></p>` : ''}<p>Escribe tu nombre para jugar</p>
     <input id="nombre" class="in" maxlength="16" placeholder="Tu nombre" autocomplete="off">
     <button class="btn" style="margin-top:12px" onclick="join('A')">¡A jugar!</button>` };
-  if (!me) return { key: 'join', html: () => `
-    <h1>¡Bienvenido!</h1><p>Escribe tu nombre y elige equipo</p>
+  if (!me) return { key: 'join' + (S && S.presentador || ''), html: () => `
+    <h1>¡Bienvenido!</h1>${S && S.presentador ? `<p class="presM">🎙️ Presenta <b>${esc(S.presentador)}</b></p>` : ''}<p>Escribe tu nombre y elige equipo</p>
     <input id="nombre" class="in" maxlength="16" placeholder="Tu nombre" autocomplete="off">
     <div class="teams"><button class="A" onclick="join('A')">${esc(equipoNombre('A'))}</button><button class="B" onclick="join('B')">${esc(equipoNombre('B'))}</button></div>` };
   if (!S) return { key: 'cargando', html: () => '<p>Conectando…</p>' };
@@ -251,6 +253,7 @@ function vista() {
   switch (S.phase) {
     case 'lobby': return { key: 'lobby' + mt + S.teams[mt].name + !!S.solo + (S.presentador || ''), html: () => `
       <div class="grow"></div>${estadoM('🎉', '¡Estás dentro!', `${S.solo ? 'Modo solitario: juegas tú contra el reloj.' : `Juegas en <b style="color:var(--team)">${esc(equipoNombre(mt))}</b>. Mira la tele.`} La partida empieza cuando ${S.presentador ? `<b>${esc(S.presentador)}</b>` : 'el presentador'} lo diga.`, 'mio')}
+      ${S && S.presentador ? `<p class="presM">🎙️ Presenta <b>${esc(S.presentador)}</b></p>` : ''}
       <div class="grow"></div>${S.solo ? '' : '<button class="btn sec" onclick="cambiar()">⇄ Cambiar de equipo</button>'}
       <button class="btn sec" onclick="salir()">✎ Cambiar nombre</button>` };
     case 'intro': {
@@ -519,7 +522,12 @@ function render() {
   $('#relojM').textContent = rj ? '⏱ ' + n : '';
   $('#relojM').style.color = rj && n <= 5 ? 'var(--ko)' : '';
   const v = vista();
-  if (v.key !== viewKey) { viewKey = v.key; $('#v').innerHTML = v.html(); v.after && v.after(); }
+  if (v.key !== viewKey) {
+    // si cambia la pantalla de bienvenida (p. ej. el presentador escribe su nombre), no se pierde lo que el jugador escribía
+    const inp = $('#nombre'), val = inp && inp.value, foco = inp && document.activeElement === inp;
+    viewKey = v.key; $('#v').innerHTML = v.html(); v.after && v.after();
+    const n2 = $('#nombre'); if (n2 && val) n2.value = val; if (n2 && foco) n2.focus();
+  }
   v.tick && v.tick();
 }
 render();
