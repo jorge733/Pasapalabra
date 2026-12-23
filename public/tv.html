@@ -236,6 +236,8 @@
 
   .pausa{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;font-size:8vmin;font-weight:900;z-index:9}
   .nuevaSala{display:block;margin:1.2vmin auto 0;background:var(--panel);color:var(--muted);font-size:2vmin;font-weight:800;padding:.8vmin 2vmin;border-radius:99px}
+  .nuevaSala.seguro{background:var(--ko);color:#fff}
+  .nuevaSala small{display:block;font-size:1.7vmin;font-weight:600}
   #sonido{position:fixed;bottom:2vmin;right:2vmin;background:var(--panel);padding:1.5vmin 2.5vmin;font-size:2.2vmin;z-index:10}
 
   /* ================= ANIMACIONES ================= */
@@ -524,8 +526,14 @@ sock.on('salaNoExiste', ({ llena }) => {
 });
 let S = null, flashHasta = 0;
 // Cambia el código de sala: la tele abre una sala nueva (los celulares y el presentador tienen que entrar con el nuevo código)
+// Se confirma con un segundo toque en el mismo botón: muchos navegadores de televisores no muestran los cuadros de confirm().
+let confirmaSala = 0;
 function nuevaSala() {
-  if (!confirm('¿Abrir una sala nueva con otro código? Los jugadores y el presentador tendrán que volver a entrar.')) return;
+  if (!confirmaSala) {
+    confirmaSala = setTimeout(() => { confirmaSala = 0; if (S) render(); }, 6000);
+    render();
+    return;
+  }
   const u = new URL(location.href); u.searchParams.delete('sala'); u.searchParams.set('nueva', '1'); location.href = u;
 }
 // ---------- música (archivos de audio en /audio, generados con scripts/generar-musica.js) ----------
@@ -815,7 +823,7 @@ function render() {
     h = `<div class="lobby">
       <div><div class="qr"><img src="/qr.svg?sala=${esc(S.sala)}" alt="QR"></div>
         <div class="codigoSala">Sala <b>${esc(S.sala)}</b></div>
-        <button class="nuevaSala" onclick="nuevaSala()">🔄 Cambiar código de sala</button>
+        <button class="nuevaSala${confirmaSala ? ' seguro' : ''}" onclick="nuevaSala()">${confirmaSala ? '⚠️ Toca otra vez para cambiarlo<small>Todos tendrán que volver a entrar</small>' : '🔄 Cambiar código de sala'}</button>
         <div class="url">${esc(S.base)}/play?sala=${esc(S.sala)}</div>
         ${S.conPresentador ? '' : `<div class="url">🎙️ Presentador: ${esc(S.base)}/host?sala=${esc(S.sala)}</div>`}</div>
       <div><div class="big" style="text-align:left">Escanea el QR<br>para jugar</div>
