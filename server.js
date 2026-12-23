@@ -28,7 +28,7 @@ const CONFIG = {
   // Pruebas por turnos (Letra a letra, Palabras cruzadas, La Memoria, Una de cuatro): cada equipo juega solo contra el reloj
   segTurno: { letraaletra: 90, cruzadas: 75, memoria: 75, deletrea: 120, unade4: 45 }, //   segundos de cada equipo (los del programa)
   segElegir: 12,           //   segundos para elegir entre los dos temas
-  segMemorizar: 15,        //   La Memoria: segundos para memorizar el tablero antes de taparlo
+  segPalabraNueva: 3,      //   La Memoria: segundos que se ve cada palabra nueva antes de taparse (el reloj del equipo no corre)
   pistasCadaMs: 8000,      // Pistas que despistan: cada cuánto sale una pista nueva (son 5; el acierto vale 5, 4, 3, 2 o 1 s)
   canciones: 4,            // La pista musical: nº de canciones (las pone el presentador)
   musicalCadaMs: 12000,    //   cada cuánto sale una pista escrita mientras suena la canción (son 3; el acierto vale 5, 3 o 2 s)
@@ -52,7 +52,7 @@ const CONFIG_KIDS = {
   segCifra: 35,
   segPulsador: 40,
   segPulsadorCorto: 28,
-  segMemorizar: 20,
+  segPalabraNueva: 4,
   segTurno: { letraaletra: 120, cruzadas: 100, memoria: 100, deletrea: 150, unade4: 60 },
   pistasCadaMs: 10000,
   musicalCadaMs: 15000,
@@ -242,8 +242,8 @@ const PRUEBAS = {
   memoria: {
     titulo: 'La Memoria',
     pasapalabra: true,
-    presentador: 'Juega un equipo a la vez: elijan uno de dos temas y memoricen las 9 palabras. Luego se tapan y hay que decirlas en orden, de abajo hacia arriba. Con un error o un pase se vuelve a la palabra 1, pero no pierden lo ganado: cada palabra de su mejor racha suma 1 segundo.',
-    presentadorSolo: 'Elige uno de dos temas y memoriza las 9 palabras. Luego se tapan y hay que decirlas en orden, de abajo hacia arriba. Con un error o un pase se vuelve a la palabra 1, pero no pierdes lo ganado: cada palabra de tu mejor racha suma 1 segundo.',
+    presentador: 'Juega un equipo a la vez: elijan uno de dos temas. Las 9 palabras aparecen de a una y se tapan: cada vez que sale una nueva, hay que repetir toda la serie desde la primera, de abajo hacia arriba. Si fallan o pasan, se repite la serie desde el inicio. Cada serie completa suma 1 segundo.',
+    presentadorSolo: 'Elige uno de dos temas. Las 9 palabras aparecen de a una y se tapan: cada vez que sale una nueva, hay que repetir toda la serie desde la primera, de abajo hacia arriba. Si fallas o pasas, se repite la serie desde el inicio. Cada serie completa suma 1 segundo.',
   },
   deletrea: {
     titulo: 'Deletrea la palabra',
@@ -736,7 +736,7 @@ function panelTurno(k, p) {
 }
 function nuevoEquipoTurno(k, panel) {
   return { ...panel, estado: panel.items.map(() => null), cola: panel.items.map((_, i) => i), aciertos: 0, fallos: 0, reinicios: 0,
-    record: 0,  // La Memoria: la mejor racha del equipo (es lo que suma)
+    nivel: 0, record: 0, muestra: null,  // La Memoria: palabras que ya salieron, serie más larga completada (es lo que suma) y palabra a la vista
     deletreadas: 0,  // Deletrea: letras ya confirmadas de la palabra en juego
     tiempo: segTurno(k) * 1000, gana: 0, ultimo: null, jugado: false };
 }
@@ -778,13 +778,26 @@ function elegirTema(team, j) {
 function empezarTurno() {
   const r = G.r;
   r.eq[r.turno].jugado = true;
-  if (r.kind === 'memoria') { r.stage = 'memorizar'; r.rem = cfg().segMemorizar * 1000; } // primero se ve el tablero destapado
+  if (r.kind === 'memoria') palabraNueva(r, r.eq[r.turno]);
   else r.stage = 'play';
   emitir('turno');
 }
-function taparTablero() { const r = G.r; if (r.stage === 'memorizar') { r.stage = 'play'; emitir('listo'); } }
-// La Memoria: un error o un pase vuelve a tapar todo y se empieza desde la palabra 1, pero lo ganado no se pierde
-function reiniciarMemoria(T) { T.estado = T.items.map(() => null); T.cola = T.items.map((_, i) => i); T.aciertos = 0; T.reinicios++; }
+// La Memoria: las palabras salen de a una. Se muestra una (etapa «memorizar»), se tapa y el equipo repite la serie desde la palabra 1;
+// al completarla sale la siguiente.
+function mostrarPalabra(r, T, i) {
+  T.estado = T.items.map(() => null); T.cola = Array.from({ length: T.nivel }, (_, j) => j); T.aciertos = 0;
+  T.muestra = i; r.stage = 'memorizar'; r.rem = cfg().segPalabraNueva * 1000;
+}
+function palabraNueva(r, T) { T.nivel++; mostrarPalabra(r, T, T.nivel - 1); }
+// Con un error o un pase se vuelve a ver la palabra que faltó y se repite la misma serie desde el inicio
+function repetirSerie(r, T, i) { T.reinicios++; mostrarPalabra(r, T, i); }
+function taparPalabra() { const r = G.r; if (r.stage === 'memorizar') { r.eq[r.turno].muestra = null; r.stage = 'play'; emitir('listo'); } }
+// El presentador da por buena toda la serie de una vez (para no marcar palabra por palabra)
+function serieCompleta() {
+  const r = G.r, T = r.eq[r.turno];
+  while (T.cola.length > 1) { T.estado[T.cola.shift()] = 'ok'; T.aciertos++; }
+  responderTurno(r.turno, { ok: true });
+}
 // Deletrea: el presentador confirma letra por letra; la palabra se gana al completar la última
 function letraDeletrea(T, i, ok) {
   const it = T.items[i];
@@ -803,7 +816,7 @@ function responderTurno(team, { paso, ok } = {}) {
   const it = T.items[i];
   if (paso && r.kind === 'deletrea') return; // en Deletrea no se puede pasar palabra
   if (paso) {
-    if (r.kind === 'memoria') reiniciarMemoria(T);
+    if (r.kind === 'memoria') repetirSerie(r, T, i);
     else if (r.kind === 'unade4') { T.estado[i] = 'paso'; T.cola.shift(); }
     else T.cola.push(T.cola.shift()); // la palabra vuelve al final
     T.ultimo = { tipo: 'paso', t: Date.now() };
@@ -813,15 +826,16 @@ function responderTurno(team, { paso, ok } = {}) {
   if (r.kind === 'deletrea' && ok && !letraDeletrea(T, i, true)) return emitir('letra'); // letra correcta: aparece en la tele
   if (ok) {
     T.estado[i] = 'ok'; T.cola.shift(); T.aciertos++;
-    // La Memoria: suma solo cuando el equipo supera su mejor racha (un reinicio no quita lo ganado)
-    const p = r.kind !== 'memoria' ? premioTurno(r.kind, it) : T.aciertos > T.record ? T.aciertos - T.record : 0;
-    if (r.kind === 'memoria') T.record = Math.max(T.record, T.aciertos);
+    // La Memoria: suma al completar cada serie, no por cada palabra repetida
+    const serie = r.kind === 'memoria' && !T.cola.length;
+    const p = r.kind !== 'memoria' || serie ? premioTurno(r.kind, it) : 0;
+    if (serie) { T.record = T.nivel; if (T.nivel < T.items.length) palabraNueva(r, T); }
     T.gana += p; G.teams[team].bonus += p;
     T.ultimo = { tipo: 'acierto', t: Date.now() };
   } else {
     T.fallos++;
     T.ultimo = { tipo: 'fallo', t: Date.now(), correcta: r.kind === 'unade4' ? it.opciones[it.correcta] : null };
-    if (r.kind === 'memoria') reiniciarMemoria(T);
+    if (r.kind === 'memoria') repetirSerie(r, T, i);
     else if (r.kind === 'unade4') { T.estado[i] = 'fallo'; T.cola.shift(); } // se reemplaza por otra pregunta
     else if (r.kind === 'deletrea') letraDeletrea(T, i, false); // se deletrea de nuevo desde el inicio
     else T.cola.push(T.cola.shift()); // se retoma al final
@@ -866,7 +880,8 @@ function publicoTurnos(r) {
   } else if (r.kind === 'memoria') {
     s.tema = T.tema;
     s.memorizar = r.stage === 'memorizar';
-    s.celdas = T.items.map((x, j) => (s.memorizar || T.estado[j] === 'ok' || r.stage === 'finTurno' ? { emoji: x.emoji, nombre: x.nombre, ok: T.estado[j] === 'ok' } : {}));
+    s.nivel = T.nivel; // las que aún no salen se ven vacías
+    s.celdas = T.items.map((x, j) => (j === T.muestra || T.estado[j] === 'ok' || r.stage === 'finTurno' ? { emoji: x.emoji, nombre: x.nombre, ok: T.estado[j] === 'ok' } : {}));
     s.reinicios = T.reinicios; s.record = T.record;
   } else if (r.kind === 'deletrea') {
     s.resueltas = T.items.filter((_, j) => T.estado[j] === 'ok').map((x) => x.palabra.toUpperCase());
@@ -886,7 +901,7 @@ function publicoTurnos(r) {
 function secretoTurnos(r) {
   const T = r.eq[r.turno], i = T ? T.cola[0] : undefined, it = T && i !== undefined ? T.items[i] : null;
   return { tipo: 'turnos', kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno,
-    temas: r.stage === 'elegir' ? r.opciones[r.turno].map((p) => p.tema) : null,
+    temas: r.stage === 'elegir' ? r.opciones[r.turno].map((p) => p.tema) : null, nivel: T ? T.nivel : 0, muestra: T ? T.muestra : null,
     tema: T && T.tema, letras: T && T.letras, letrasOk: T && r.kind === 'deletrea' ? T.deletreadas : 0, tiempo: T ? T.tiempo : null, pendientes: T ? T.cola.length : 0,
     pos: i, item: it ? { pista: it.pista, respuestas: it.respuestas, opciones: it.opciones, correcta: it.correcta, partes: it.partes, modo: it.modo, palabra: it.palabra, secuencia: it.secuencia, aclara: it.aclara } : null,
     elementos: r.kind === 'memoria' && T ? T.items.map((x) => x.nombre.toUpperCase()) : null };
@@ -1121,7 +1136,8 @@ function juzgar(res) {
     if (res === 'nadie' && r.stage === 'revision') return puntuarTuti(); // confirma la revisión
   } else if (TURNOS.includes(G.phase)) {
     if (res === 'nadie' && r.stage === 'elegir') return elegirTema(r.turno, 0);
-    if (res === 'nadie' && r.stage === 'memorizar') return taparTablero();
+    if (res === 'nadie' && r.stage === 'memorizar') return taparPalabra();
+    if (res === 'serie') { if (r.kind === 'memoria' && r.stage === 'play') serieCompleta(); return; }
     if (r.stage === 'play' && ['ok', 'ko', 'paso'].includes(res)) return responderTurno(r.turno, res === 'paso' ? { paso: true } : { ok: res === 'ok' });
     if (res === 'nadie' && r.stage === 'play') return terminarTurno(); // el presentador corta el turno
   } else if (PULSADOR.includes(G.phase) && r.stage === 'play') {
@@ -1165,7 +1181,7 @@ function tic(dt) {
       r.rem -= dt;
       if (r.rem <= 0) {
         if (r.stage === 'elegir') elegirTema(r.turno, Math.floor(Math.random() * 2));
-        else if (r.stage === 'memorizar') taparTablero();
+        else if (r.stage === 'memorizar') taparPalabra();
         else if (r.stage === 'finTurno') siguienteTurno();
         else if (r.stage === 'reveal') avanzar();
       }
@@ -1344,7 +1360,7 @@ function reloj() {
   if (TURNOS.includes(G.phase)) {
     if (r.stage === 'play') return { rem: r.eq[r.turno].tiempo, total: segTurno(r.kind) * 1000, parado: false };
     if (r.stage === 'elegir') return { rem: r.rem, total: cfg().segElegir * 1000, parado: false };
-    if (r.stage === 'memorizar') return { rem: r.rem, total: cfg().segMemorizar * 1000, parado: false };
+    if (r.stage === 'memorizar') return { rem: r.rem, total: cfg().segPalabraNueva * 1000, parado: false };
     return null;
   }
   if (PULSADOR.includes(G.phase) && r.stage === 'play') {
@@ -1392,7 +1408,7 @@ function emitir(evento) {
 // La copia guarda todo (segundos, reloj, ronda en juego), así que deshacer deja la partida tal como estaba.
 const MAX_DESHACER = 10;
 const NOMBRE_ACCION = { ok: '✔ Correcto', ko: '✘ Incorrecto', paso: '⏭ Paso', pista: 'Otra pista', nadie: 'Nadie / siguiente',
-  listo: 'Listo', continuar: 'Continuar', empezar: '▶ Ya suena', cambiar: 'Otra canción' };
+  serie: '✔✔ Serie completa', listo: 'Listo', continuar: 'Continuar', empezar: '▶ Ya suena', cambiar: 'Otra canción' };
 function conDeshacer(desc, fn) {
   // structuredClone conserva las referencias compartidas dentro de la partida (p. ej. r.item es uno de los de r.list)
   const copia = structuredClone(G), antes = JSON.stringify(G);

@@ -148,6 +148,7 @@
   /* La Memoria (como en el programa): columna de 9 barras que se llena de abajo hacia arriba */
   .mcol{display:flex;flex-direction:column;gap:.7vmin;width:56vmin;margin:1.2vmin auto}
   .mbar{height:4.8vmin;border-radius:1.2vmin;background:#6d4fd8;color:#fff;font-weight:900;font-size:3.2vmin;display:grid;place-items:center;letter-spacing:.04em;position:relative}
+  .mbar.vacia{background:none;border:.3vmin dashed var(--pend);color:var(--muted)}
   .mbar .nb{position:absolute;left:1.4vmin;font-size:2vmin;opacity:.6}
   .mbar.cur{background:var(--o1);box-shadow:0 0 0 .5vmin #fff;animation:latido 1.2s infinite}
   .mbar.ver{animation:voltear .45s ease both}.mbar.A,.mbar.B{box-shadow:inset 0 0 0 .5vmin var(--team)}
@@ -690,18 +691,18 @@ function pintarReloj() {
   if (n !== ultimoSeg && n <= 5 && n > 0 && !r.parado) tono([1000], .05, 'square'); // tic en los últimos segundos
   ultimoSeg = n;
 }
-// La Memoria: 9 barras; la palabra 1 va abajo y se llena hacia arriba
+// La Memoria: 9 barras; la palabra 1 va abajo. Las que aún no salen se ven vacías
 function columnaMemoria(u) {
   return `<div class="mcol">${u.celdas.map((c, k) => ({ c, k })).reverse().map(({ c, k }) => c.nombre
     ? `<div class="mbar ver ${c.ok ? u.turno : ''}"><span class="nb">${k + 1}</span>${esc(c.nombre.toUpperCase())}</div>`
-    : `<div class="mbar ${k === u.actual ? 'cur' : ''}"><span class="nb">${k + 1}</span>${k === u.actual ? '?' : ''}</div>`).join('')}</div>`;
+    : `<div class="mbar ${k === u.actual ? 'cur' : ''} ${k >= u.nivel ? 'vacia' : ''}"><span class="nb">${k + 1}</span>${k === u.actual ? '?' : ''}</div>`).join('')}</div>`;
 }
 // Palabras ya acertadas en el turno (Letra a letra, Deletrea)
 const apiladas = (u) => (u.resueltas && u.resueltas.length ? `<div class="apiladas">${u.resueltas.map((w) => `<span>${esc(w)}</span>`).join('')}</div>` : '');
 // ---------- piezas comunes de las pruebas ----------
 const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
 // premio de cada prueba (en la presentación y en la cabecera)
-const PREMIO_TXT = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 s · 8 s · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 s · 3 s · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por palabra de su mejor racha', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '2 s por respuesta válida', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
+const PREMIO_TXT = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 s · 8 s · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 s · 3 s · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por cada serie completa', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '2 s por respuesta válida', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
 const PREMIO_SOLO = { cifra: 'Exacto 12 s · cerca 8 s o 5 s', rueda: 'Completa la rueda sin fallos' };
 const PREMIO_CORTO = { anagrama: '8 s', siglas: '8 s', adivinanza: '8 s', refran: '8 s', quitaletras: '8 s', todos: '2 s', vertical: '5 s', letraaletra: '1 s c/u', cruzadas: '2 s c/u', memoria: '1 s c/u', deletrea: '1-2 s c/u', unade4: '1 s c/u' };
 const PREMIO_PISTAS = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2] };
@@ -902,9 +903,9 @@ function render() {
         ${u.pista ? `<div class="tarjeta" style="padding:1.6vmin 3vmin"><div class="enun m">${esc(u.pista)}</div></div>` : ''}
         <div class="cols"><span class="ch">Inicio</span><span class="ch">Final</span>${iz.map((x, k) => x + de[k]).join('')}</div>${apiladas(u)}`;
     } else if (u.kind === 'memoria') {
-      cuerpo = `<div class="pistaP">${u.memorizar ? `🧠 ¡Memoricen! <small style="margin-left:1vmin">Tema</small>${esc(u.tema)}`
-        : `<small>Tema</small>${esc(u.tema)} · palabra <b style="color:var(--B)">${u.actual + 1}</b> de 9`}</div>
-        ${columnaMemoria(u)}${u.reinicios ? `<div class="subP">↺ Volvieron a empezar ${u.reinicios} ${u.reinicios === 1 ? 'vez' : 'veces'} · mejor racha: <b>${u.record || 0}</b> (no se pierde)</div>` : ''}`;
+      cuerpo = `<div class="pistaP">${u.memorizar ? `🧠 ¡Recuerden la palabra ${u.celdas.findIndex((c) => c.nombre) + 1}! <small style="margin-left:1vmin">Tema</small>${esc(u.tema)}`
+        : `<small>Tema</small>${esc(u.tema)} · repitan desde la primera: <b style="color:var(--B)">${u.actual + 1}</b> de ${u.nivel}`}</div>
+        ${columnaMemoria(u)}${u.reinicios ? `<div class="subP">↺ Repitieron la serie ${u.reinicios} ${u.reinicios === 1 ? 'vez' : 'veces'}</div>` : ''}`;
     } else if (u.kind === 'deletrea') {
       const MODO = { normal: '🔤 Deletreo normal', reves: '🔁 Al revés: desde la última letra' };
       // cada letra que el presentador marca como correcta aparece en su casilla
@@ -1098,7 +1099,7 @@ function render() {
         <div class="statsT"><span class="ko">✘ ${x.fallos}</span><span>⏱ ${seg(x.tiempo)} s</span></div></div>`).join('')}</div></div>`;
   }
   // cada pantalla lleva una clave: si cambia (otra pregunta, otra prueba, otro turno) se anima su entrada
-  const dato = S.quiz || S.vf || S.cifra || S.oculta || S.p || S.tuti || (S.turnos && { n: S.turnos.n + S.turnos.stage, kind: S.turnos.kind });
+  const dato = S.quiz || S.vf || S.cifra || S.oculta || S.p || S.tuti || (S.turnos && { n: S.turnos.n + (S.turnos.kind === 'memoria' && S.turnos.stage === 'memorizar' ? 'play' : S.turnos.stage), kind: S.turnos.kind });
   const clave = S.phase + '-' + (S.intro ? S.intro.prueba : '') + (dato ? dato.n + (dato.kind || '') : '') + (S.p && (S.p.tablero || S.p.memoria) ? 't' + (S.p.tablero || S.p.memoria).num + (S.p.memoria && S.p.memoria.memorizar ? 'm' : '') : '') + (S.rueda ? S.rueda.turno + (S.rueda.resumen ? 'res' + S.rueda.resumen.team : '') : '');
   h = `<div class="vista" id="v-${clave.replace(/[^\w-]/g, '')}">${h}</div>`;
   if (S.paused) h += '<div class="pausa">⏸ Pausa</div>';
