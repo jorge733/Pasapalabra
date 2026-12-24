@@ -129,7 +129,7 @@
         <div class="equipo B"><input id="nB" aria-label="Nombre del equipo 2" onchange="h('nombre',{team:'B',name:this.value})"><div class="colores B" id="cB" role="group" aria-label="Color del equipo 2"></div><div class="jugs" id="jB"></div></div>
       </div>
       <p class="hint" id="colNota">Elige el nombre y el color de cada equipo. Los colores con ✘ se confunden con los del otro equipo.</p>
-      <p class="hint" id="jugNota">Toca a un jugador para expulsarlo.</p>
+      <p class="hint" id="jugNota">Toca a un jugador para expulsarlo de la sala.</p>
       <div id="noche"></div>
     </div>
 
@@ -390,7 +390,7 @@ function destacadosH(f) {
 }
 function expulsar(id) {
   const p = S.players.find((x) => x.id === id);
-  if (p && confirm(`¿Expulsar a ${p.name}${S.solo ? '' : ` de ${S.teams[p.team].name}`}? Su celular vuelve a la pantalla de entrada; si quiere, puede volver a unirse.`)) h('expulsar', id);
+  if (p && confirm(`¿Expulsar a ${p.name} de la sala? Para volver tendría que escribir el código o escanear el QR.`)) h('expulsar', id);
 }
 function partidaNueva() {
   if (confirm(`¿Empezar una partida nueva desde cero? ${S.phase === 'fin' ? 'Se borran los nombres y colores de los equipos y el marcador.' : 'Se pierde la actual, los nombres y colores de los equipos y el marcador.'}`)) h('nueva');

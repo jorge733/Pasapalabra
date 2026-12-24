@@ -30,11 +30,11 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/play.css">
 </head><body>
-<div id="top" class="hidden"><span class="logo">Letramanía</span><b id="relojM"></b><div id="miEq"><span id="yo"></span><button id="bSalir" aria-label="Salir del equipo" onclick="pedirSalir(true)"></button></div></div>
+<div id="top" class="hidden"><span class="logo">Letramanía</span><b id="relojM"></b><div id="miEq"><span id="yo"></span><button id="bSalir" aria-label="Salir de la sala" onclick="pedirSalir(true)"></button></div></div>
 <div id="v"></div>
 <div id="reac" class="hidden"></div>
 <div id="imagen" class="hidden"></div>
-<div id="salirBox" class="hidden" role="dialog" aria-modal="true" aria-labelledby="salirTit"><div class="entrada"><h2 id="salirTit"></h2><p>La partida sigue sin ti. Puedes volver a entrar cuando quieras.</p><button class="btn peligroM" id="bSalirSi" onclick="salir()"></button><button class="btn" onclick="pedirSalir(false)">Seguir jugando</button></div></div>
+<div id="salirBox" class="hidden" role="dialog" aria-modal="true" aria-labelledby="salirTit"><div class="entrada"><h2 id="salirTit">¿Salir de la sala?</h2><p>La partida sigue sin ti. Para volver, escanea el QR de la tele o escribe el código.</p><button class="btn peligroM" id="bSalirSi" onclick="salirSala()"></button><button class="btn" onclick="pedirSalir(false)">Seguir jugando</button></div></div>
 <div id="sinRed" class="hidden" role="alert"><div><div class="ic" id="icRed"></div><h2>Reconectando…</h2><p>Se perdió la conexión con el juego. Revisa tu Wi-Fi o tus datos: vuelves a entrar solo.</p></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/iconos.js"></script>
@@ -44,7 +44,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const seg = (ms) => Math.max(0, Math.ceil(ms / 1000));
 const vibra = (p) => navigator.vibrate && navigator.vibrate(p);
-$('#icRed').innerHTML = conIconos('📡'); $('#bSalir').innerHTML = conIconos('🚪'); $('#bSalirSi').innerHTML = conIconos('🚪 Salir del equipo');
+$('#icRed').innerHTML = conIconos('📡'); $('#bSalir').innerHTML = conIconos('🚪'); $('#bSalirSi').innerHTML = conIconos('🚪 Salir de la sala');
 let me = null, S = null, viewKey = '', enviado = {}, ultimoNombre = '', expulsado = false;
 try { me = JSON.parse(localStorage.getItem('letramania-yo')); } catch (e) {}
 // Sala: viene en el QR de la tele (?sala=KQ7M). Si no, la última en que jugaste, o se pide el código.
@@ -95,7 +95,7 @@ sock.on('me', (m) => { me = { ...m, sala: SALA }; try { localStorage.setItem('le
 function entrarSala() {
   const c = ($('#codigoSala').value || '').toUpperCase().replace(/[^A-Z]/g, '');
   if (c.length !== 4) { $('#codigoSala').focus(); return; }
-  SALA = c; sock.auth.sala = c; sinSala = null; viewKey = '';
+  SALA = c; sock.auth.sala = c; sinSala = null; expulsado = false; viewKey = '';
   sock.disconnect(); sock.connect();
   render();
 }
@@ -120,22 +120,23 @@ sock.on('state', (s, ev) => {
   render();
 });
 
-sock.on('expulsado', () => { if (!me) return; olvidarme(); expulsado = true; vibra([80, 60, 80]); render(); });
-const avisoEntrada = () => (expulsado ? '<div class="avisoE" role="alert"><b>El presentador te sacó del equipo</b>Si fue un error, puedes volver a entrar.</div>' : '');
+sock.on('expulsado', () => { if (!me) return; expulsado = true; vibra([80, 60, 80]); salirSala(); });
+const avisoEntrada = () => (expulsado ? '<div class="avisoE" role="alert"><b>El presentador te sacó de la sala</b>Si fue un error, puedes volver a entrar con el código.</div>' : '');
 
 function join(team) {
   const name = $('#nombre').value.trim();
   if (!name) { $('#nombre').focus(); return; }
-  me = { name, team, sala: SALA }; expulsado = false;
+  me = { name, team, sala: SALA };
   sock.emit('join', me);
   render();
 }
 function equipoNombre(t) { return S ? S.teams[t].name : t; }
 
+const OTRA_SALA = '<button class="btn sec" onclick="salirSala()">🚪 Salir de la sala</button>';
 const PORTADA = '<div class="logo portada">Letra<span>manía</span></div>';
 // Cada vista tiene una "clave": solo se redibuja entera cuando cambia, para no borrar lo que estás escribiendo.
 function vista() {
-  if (sinSala) return { key: 'sala' + sinSala.codigo, html: () => `<div class="grow"></div>${PORTADA}<div class="entrada">
+  if (sinSala) return { key: 'sala' + sinSala.codigo + expulsado, html: () => `<div class="grow"></div>${PORTADA}${avisoEntrada()}<div class="entrada">
     <h2>¡Hola!</h2><p>${sinSala.codigo ? `No encontramos la sala <b>${esc(sinSala.codigo)}</b>. Revisa el código que sale en la tele.` : 'Escribe el código de la sala que sale en la tele.'}</p>
     <form onsubmit="event.preventDefault();entrarSala()">
       <input id="codigoSala" class="in" maxlength="4" placeholder="Código (4 letras)" autocomplete="off" autocapitalize="characters" value="${esc(sinSala.codigo)}" style="text-transform:uppercase">
@@ -143,14 +144,14 @@ function vista() {
     </form>
     <p>También puedes escanear el QR de la tele.</p></div><div class="grow"></div>` };
   if (!S) return { key: 'conectando', html: () => `<div class="grow"></div>${PORTADA}<p>Conectando…</p><div class="grow"></div>` };
-  if (!me && S && S.solo) return { key: 'joinSolo' + expulsado, html: () => `
-    <div class="grow"></div>${PORTADA}${avisoEntrada()}<div class="entrada"><h2>¿Cómo te llamas?</h2>
+  if (!me && S && S.solo) return { key: 'joinSolo', html: () => `
+    <div class="grow"></div>${PORTADA}<div class="entrada"><h2>¿Cómo te llamas?</h2>
     <input id="nombre" class="in" maxlength="16" placeholder="Tu nombre" autocomplete="off" value="${esc(ultimoNombre)}">
-    <button class="btn" style="margin-top:12px" onclick="join('A')">¡A jugar!</button></div><div class="grow"></div>` };
-  if (!me) return { key: 'join' + expulsado, html: () => `
-    <div class="grow"></div>${PORTADA}${avisoEntrada()}<div class="entrada"><h2>¿Cómo te llamas?</h2>
+    <button class="btn" style="margin-top:12px" onclick="join('A')">¡A jugar!</button></div>${OTRA_SALA}<div class="grow"></div>` };
+  if (!me) return { key: 'join', html: () => `
+    <div class="grow"></div>${PORTADA}<div class="entrada"><h2>¿Cómo te llamas?</h2>
     <input id="nombre" class="in" maxlength="16" placeholder="Tu nombre" autocomplete="off" value="${esc(ultimoNombre)}">
-    <h2>Elige tu equipo</h2><div class="teams"><button class="A" onclick="join('A')">${esc(equipoNombre('A'))}</button><button class="B" onclick="join('B')">${esc(equipoNombre('B'))}</button></div></div><div class="grow"></div>` };
+    <h2>Elige tu equipo</h2><div class="teams"><button class="A" onclick="join('A')">${esc(equipoNombre('A'))}</button><button class="B" onclick="join('B')">${esc(equipoNombre('B'))}</button></div></div>${OTRA_SALA}<div class="grow"></div>` };
   if (!S) return { key: 'cargando', html: () => '<p>Conectando…</p>' };
   const mt = me.team, otro = mt === 'A' ? 'B' : 'A';
   switch (S.phase) {
@@ -158,7 +159,7 @@ function vista() {
       <div class="grow"></div>${estadoM('🎉', '¡Estás dentro!', `${S.solo ? 'Modo solitario: juegas tú contra el reloj.' : `Juegas en <b style="color:var(--tt)">${esc(equipoNombre(mt))}</b>. Mira la tele.`} La partida empieza cuando ${S.presentador ? `<b>${esc(S.presentador)}</b>` : 'el presentador'} lo diga.`, 'mio')}
       <div class="grow"></div>${S.solo ? '' : '<button class="btn sec" onclick="cambiar()">⇄ Cambiar de equipo</button>'}
       <button class="btn sec" onclick="salir()">✎ Cambiar nombre</button>
-      <button class="btn sec peligroM" onclick="pedirSalir(true)">🚪 Salir del equipo</button>` };
+      <button class="btn sec peligroM" onclick="pedirSalir(true)">🚪 Salir de la sala</button>` };
     case 'intro': {
       const partes = S.intro.titulo.split(' · '), titulo = partes.length > 1 ? partes.slice(1).join(' · ') : S.intro.titulo;
       return { key: 'intro' + S.intro.titulo, html: () => `
@@ -545,11 +546,19 @@ function basta() {
   enviar('basta'); vibra(60);
 }
 function cambiar() { me = { ...me, team: me.team === 'A' ? 'B' : 'A' }; sock.emit('join', me); }
-// Salir del equipo (también al cambiar de nombre): avisa al juego y vuelve a la pantalla de entrada, con el nombre ya escrito
+// Al cambiar de nombre se sale del equipo, pero no de la sala: vuelve a la pantalla de entrada, con el nombre ya escrito
 function olvidarme() { ultimoNombre = me ? me.name : ''; me = null; try { localStorage.removeItem('letramania-yo'); } catch (e) {} }
 function salir() { if (sock.connected) sock.emit('salir'); olvidarme(); render(); }
+// Salir de la sala: se desconecta, olvida el código (también en la dirección) y lo vuelve a pedir
+function salirSala() {
+  if (me) olvidarme();
+  SALA = ''; sock.auth.sala = ''; sock.disconnect();
+  try { localStorage.removeItem('letramania-sala'); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.delete('sala'); history.replaceState(null, '', u);
+  S = null; sinSala = { codigo: '' };
+  render();
+}
 function pedirSalir(ver) {
-  if (ver && me) $('#salirTit').textContent = S && S.solo ? '¿Salir de la partida?' : `¿Salir de ${equipoNombre(me.team)}?`;
   $('#salirBox').classList.toggle('hidden', !ver);
 }
 
