@@ -638,3 +638,7 @@ for (const [k, v] of Object.entries(AMPLIADO)) exports[k] = [...(exports[k] || [
 // Segunda tanda de ruedas para la Rueda Final (Difícil, Kids y Normal, general y Chile)
 const RUEDAS2 = require('./contenido-ruedas2');
 for (const [k, v] of Object.entries(RUEDAS2)) exports[k] = [...(exports[k] || []), ...v];
+// Tercera tanda: más contenido para todas las pruebas (todos los niveles y temáticas), canciones y ruedas finales
+for (const archivo of ['./contenido-clasicas3', './contenido-pasapalabra3', './contenido-canciones3', './contenido-ruedas3']) {
+  for (const [k, v] of Object.entries(require(archivo))) exports[k] = [...(exports[k] || []), ...v];
+}

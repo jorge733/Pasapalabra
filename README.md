@@ -178,6 +178,10 @@ Si el juego no reconoce una respuesta válida (un sinónimo, por ejemplo), el pr
 | `contenido-nuevo.js` | Más adivinanzas (incluidas chilenas, en `adivinanzasChile`), refranes, siglas, Quitaletras, Pistas que despistan, contenido Kids y Difícil para las pruebas por turnos, categorías nuevas del Bachillerato, dos ruedas Kids y más canciones para La pista musical y Todos contra todos |
 | `contenido-ampliado.js` | Más tableros para Letra a letra, Palabras cruzadas, La Memoria y La palabra vertical; más Tuti Fruti y Pistas que despistan; más contenido Difícil (Quitaletras, Una de cuatro, ¿Quién soy?, refranes, palabras ocultas y letras revueltas) y Kids chileno |
 | `contenido-ruedas2.js` | 16 ruedas finales más: Difícil, Difícil Chile, Kids, Kids Chile, generales y chilenas (una de chilenismos) |
+| `contenido-clasicas3.js` | Tercera tanda para las pruebas clásicas (Respuesta rápida, Verdadero o falso, ¿Qué fue antes?, Letras revueltas, Siglas, Palabra oculta, Adivina la cifra, ¿Quién soy?, Adivinanzas y refranes), en todos los niveles y temáticas |
+| `contenido-pasapalabra3.js` | Tercera tanda para las pruebas del Pasapalabra chileno, con niveles nuevos: Pistas que despistan y Quitaletras Kids, y tableros de Chile Difícil |
+| `contenido-canciones3.js` | Más canciones para La pista musical y Todos contra todos (general, Chile, Kids y películas o series) |
+| `contenido-ruedas3.js` | 21 ruedas finales más, escritas letra por letra |
 | `public/tv.html` | Pantalla de la tele |
 | `public/play.html` | Control del celular |
 | `public/host.html` | Panel del presentador |
