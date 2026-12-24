@@ -1,7 +1,7 @@
 /* Control del celular. La pantalla entera es del color del equipo; lo que se lee o se escribe va en tarjetas blancas.
    Sobre el fondo se escribe con --on; las tarjetas vuelven a la tinta de siempre. */
 body{min-height:100dvh;font-size:18px;color:var(--on,#fff);background:var(--team,var(--A));--ink:var(--on,#fff);--muted:var(--on,#fff)}
-body:not(.A):not(.B){background:linear-gradient(168deg,var(--A) 0 54%,var(--B) 54.1%) fixed;--on:#fff;--tt:var(--A-tt)}
+body:not(.A):not(.B){background:linear-gradient(168deg,var(--A) 0 54%,var(--B) 54.1%) fixed;--on:var(--A-on);--tt:var(--A-tt)}
 .cardM,.cabM,.estadoM,.bc,.br,.podioM div,.destM div,.entrada{--ink:var(--tinta);--muted:#64587f;color:var(--tinta);background:#fff}
 #top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 16px 4px;min-height:60px}
 #top .logo{font-size:21px}
@@ -22,7 +22,7 @@ p{margin:0;color:var(--muted);text-align:center;line-height:1.4;font-weight:700;
 .btn.sec{background:#fff;color:var(--tinta)}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(29,15,58,.35)}
 /* entrada: nombre y equipo */
-.portada{font-size:44px;text-align:center;color:#fff}.portada span{color:var(--B)}
+.portada{align-self:center;font-size:44px;background:var(--tinta);color:#fff;border-radius:22px;padding:12px 24px 15px}.portada span{color:var(--marca)}
 .entrada{border-radius:24px;padding:24px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 0 rgba(29,15,58,.28)}
 .entrada .in{background:var(--papel);border-color:var(--papel)}.entrada .in:focus{border-color:var(--tinta);background:#fff}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}

@@ -2,9 +2,10 @@
 @font-face{font-family:"Titan One";src:url(/fuentes/titan-one.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Nunito";src:url(/fuentes/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 :root{
-  /* equipos: --team es el color de fondo, --on lo que se escribe encima y --tt el mismo color para texto sobre blanco */
-  --A:#6231e6; --A-on:#fff; --A-tt:#5526d4; --A-cl:#ece5ff;
-  --B:#ffae12; --B-on:#1d0f3a; --B-tt:#955000; --B-cl:#fff0cc;
+  --marca:#ffae12; /* la segunda mitad del logo, siempre igual */
+  /* equipos (colores iniciales; pintarColores(), en colores.js, pone los elegidos): --team es el color de fondo, --on lo que se escribe encima y --tt el mismo color para texto sobre blanco */
+  --A:#6231e6; --A-on:#fff; --A-tt:#5526d4; --A-cl:#ece5ff; --A-os:#b8a1ff; --A-letras:.07;
+  --B:#ffae12; --B-on:#1d0f3a; --B-tt:#955000; --B-cl:#fff0cc; --B-os:#ffc14d; --B-letras:.2;
   --tinta:#1d0f3a; --ink:var(--tinta); --muted:#64587f; --papel:#f3effa; --linea:#dcd3ec;
   --ok:#088549; --ok-cl:#dcf5e7; --ko:#d42a39; --ko-cl:#fde4e6; --paso:#2f56dc; --c1:#2456e6; --c2:#cf2069;
   --display:"Titan One","Nunito",system-ui,sans-serif;

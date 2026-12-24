@@ -1,12 +1,12 @@
 /* Panel del presentador. Fondo oscuro para no encandilar en la pieza; solo la tarjeta de lectura (#lectura) es blanca:
    lo blanco es lo que se lee en voz alta. Las variables se redefinen dentro de ella para el texto oscuro. */
 body{--ink:#fff;--muted:#bdb2d8;--bg:#170b30;--panel:#291a4a;--pend:#46346f;--ok-t:#5fdc9c;background:#170b30}
-.A{--tt:#b8a1ff}.B{--tt:#ffc14d}
+.A{--tt:var(--A-os)}.B{--tt:var(--B-os)}
 #lectura{--ink:var(--tinta);--muted:#64587f;--bg:var(--papel);--panel:#fff;--pend:var(--linea);--ok-t:var(--ok);color:var(--tinta)}
 #lectura .A{--tt:var(--A-tt)}#lectura .B{--tt:var(--B-tt)}
 body{font-size:17px}
 h1,h2,h3{margin:0}
-a{color:var(--B)}
+a{color:var(--marca)}
 code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:.9em;word-break:break-all}
 button:disabled{opacity:.35;cursor:default}
 button:not(:disabled):active{transform:scale(.97)}
@@ -39,7 +39,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .eq.turno{background:var(--team);color:var(--on)}.eq.turno .val,.eq.turno .sub{color:var(--on)}
 .barra{grid-column:1/-1;height:5px;border-radius:9px;background:var(--pend);overflow:hidden;margin-top:-2px}
 .barra i{display:block;height:100%;width:0;background:#fff;transition:width .45s linear}
-.barra.urge i{background:var(--ko)}.barra.pensar i{background:var(--B)}
+.barra.urge i{background:var(--ko)}.barra.pensar i{background:var(--marca)}
 .pausaAviso{grid-column:1/-1;text-align:center;font-weight:900;background:#fff;color:var(--tinta);border-radius:10px;padding:6px}
 
 /* ---- distribución ---- */
@@ -217,3 +217,11 @@ kbd{background:rgba(0,0,0,.35);border-radius:6px;padding:1px 6px;font-size:13px;
 .revancha{padding:16px;font:400 22px/1 var(--display);background:var(--ok);color:#fff;box-shadow:0 5px 0 #05562f}
 #lectura .estadoL,.hint b,.meta b{overflow-wrap:anywhere}
 .salaInfo b{font-weight:900}
+/* colores de los equipos */
+.colores{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.colores button{height:40px;border-radius:11px;background:var(--c);color:var(--co);display:grid;place-items:center;font-size:22px}
+.colores button.sel{box-shadow:0 0 0 2px var(--panel),0 0 0 5px #fff}
+.colores button:disabled{opacity:.3}
+.colores{margin:4px 0 6px}
+.equipos{column-gap:22px}
+#colNota{margin:12px 0 0}

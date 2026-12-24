@@ -43,6 +43,7 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/vendor/idiomorph.js"></script>
 <script src="/iconos.js"></script>
+<script src="/colores.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -224,7 +225,7 @@ sock.on('reaccion', ({ emoji, team, nombre }) => {
 });
 
 // ---------- efectos ----------
-const COLOR = { A: '#6231e6', B: '#ffae12' };
+const color = (t) => COLORES[S.teams[t].color].fondo;
 let bonusPrevio = null;
 function animarBonus() {
   if (!S || S.phase === 'lobby') { bonusPrevio = null; return; }
@@ -249,10 +250,10 @@ function temblor() { const a = $('#app'); a.classList.remove('temblor'); void a.
 function efectos(ev) {
   if (!ev || !S) return;
   const dato = S.quiz || S.oculta || S.p;
-  if (ev === 'buzz' && dato && dato.buzz) destello(COLOR[dato.buzz.team]);
+  if (ev === 'buzz' && dato && dato.buzz) destello(color(dato.buzz.team));
   if (ev === 'ok') confeti(S.phase === 'rueda' ? 40 : 70);
   if (ev === 'fail' || ev === 'tiempo') temblor();
-  if (ev === 'turno' && S.rueda) destello(COLOR[S.rueda.turno]);
+  if (ev === 'turno' && S.rueda) destello(color(S.rueda.turno));
   if (ev === 'fin') { confeti(250); setTimeout(() => confeti(200), 900); setTimeout(() => confeti(200), 1800); }
 }
 
@@ -262,7 +263,7 @@ let piezas = [], animando = false;
 function confeti(n) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ['#6231e6', '#ffae12', '#1d0f3a', '#cf2069', '#2456e6', '#ffffff'];
+  const cols = [color('A'), color('B'), color('A'), color('B'), '#1d0f3a', '#ffffff'];
   for (let i = 0; i < n; i++) piezas.push({
     x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .3, y: innerHeight * .35,
     vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 6, g: .35 + Math.random() * .2,
@@ -440,6 +441,7 @@ function dueño() {
   return g && !!g.A !== !!g.B ? (g.A ? 'A' : 'B') : '';
 }
 function render() {
+  pintarColores(S.teams);
   document.body.dataset.turno = dueño();
   document.body.dataset.fase = S.phase;
   pintarReloj();

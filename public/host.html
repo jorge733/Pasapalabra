@@ -42,7 +42,7 @@
 
 <header class="top">
   <div class="topIn">
-    <div class="brand">Letra<span style="color:var(--B)">manía</span><small>Presentador</small></div>
+    <div class="brand">Letra<span style="color:var(--marca)">manía</span><small>Presentador</small></div>
     <div class="fase"><b id="estado">Conectando…</b><span id="estadoSub"></span></div>
     <div class="topBtns">
       <div class="reloj hidden" id="reloj"></div>
@@ -124,9 +124,10 @@
 
     <div class="card" id="equiposCard"><h3 id="equiposTit">Equipos <em id="nJug"></em></h3>
       <div class="equipos">
-        <div class="equipo A"><input id="nA" aria-label="Nombre del equipo 1" onchange="h('nombre',{team:'A',name:this.value})"><div class="jugs" id="jA"></div></div>
-        <div class="equipo B"><input id="nB" aria-label="Nombre del equipo 2" onchange="h('nombre',{team:'B',name:this.value})"><div class="jugs" id="jB"></div></div>
+        <div class="equipo A"><input id="nA" aria-label="Nombre del equipo 1" onchange="h('nombre',{team:'A',name:this.value})"><div class="colores A" id="cA" role="group" aria-label="Color del equipo 1"></div><div class="jugs" id="jA"></div></div>
+        <div class="equipo B"><input id="nB" aria-label="Nombre del equipo 2" onchange="h('nombre',{team:'B',name:this.value})"><div class="colores B" id="cB" role="group" aria-label="Color del equipo 2"></div><div class="jugs" id="jB"></div></div>
       </div>
+      <p class="hint" id="colNota">Elige el nombre y el color de cada equipo. Los colores con ✘ se confunden con los del otro equipo.</p>
       <div id="noche"></div>
     </div>
 
@@ -142,6 +143,7 @@
 </div></div>
 
 <script src="/iconos.js"></script>
+<script src="/colores.js"></script>
 <script>for (const e of document.querySelectorAll('.top,.layout,#claveBox')) e.innerHTML = conIconos(e.innerHTML); // antes de usar cualquier elemento</script>
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -253,6 +255,7 @@ function detalleFase(s) {
 }
 
 function render() {
+  pintarColores(S.teams);
   const s = S, lobby = s.phase === 'lobby', jugando = !lobby && s.phase !== 'fin';
 
   // --- barra superior ---
@@ -322,6 +325,14 @@ function render() {
   // equipos y jugadores
   for (const t of ['A', 'B']) {
     if (document.activeElement !== $('#n' + t)) $('#n' + t).value = s.teams[t].name;
+    // colores: solo antes de empezar; los del rival y los que se le parecen salen tachados
+    const mio = s.teams[t].color, rival = s.teams[t === 'A' ? 'B' : 'A'].color;
+    $('#c' + t).classList.toggle('hidden', !lobby);
+    $('#colNota').classList.toggle('hidden', !lobby || s.solo);
+    pon('#c' + t, Object.entries(COLORES).map(([id, c]) => {
+      const no = !s.solo && chocan(id, rival);
+      return `<button style="--c:${c.fondo};--co:${c.on}" class="${id === mio ? 'sel' : ''}" aria-pressed="${id === mio}" aria-label="${c.nombre}" title="${no ? `${c.nombre}: se confunde con el otro equipo` : c.nombre}" ${no ? 'disabled' : ''} onclick="h('color',{team:'${t}',color:'${id}'})">${id === mio ? '✔' : no ? '✘' : ''}</button>`;
+    }).join(''));
     const js = s.players.filter((p) => p.team === t);
     pon('#j' + t, js.length ? js.map((p) => `<span class="${t}">${esc(p.name)}</span>`).join('') : '<span class="vacio" style="background:none;padding:0">Sin jugadores</span>');
   }
@@ -374,7 +385,7 @@ function destacadosH(f) {
   return li.length ? `<p class="hint">${li.join('<br>')}</p>` : '';
 }
 function partidaNueva() {
-  if (confirm(`¿Empezar una partida nueva desde cero? ${S.phase === 'fin' ? 'Se borran los nombres de los equipos y el marcador.' : 'Se pierde la actual, los nombres de los equipos y el marcador.'}`)) h('nueva');
+  if (confirm(`¿Empezar una partida nueva desde cero? ${S.phase === 'fin' ? 'Se borran los nombres y colores de los equipos y el marcador.' : 'Se pierde la actual, los nombres y colores de los equipos y el marcador.'}`)) h('nueva');
 }
 function renderAhora() {
   const s = S, card = $('#ahora');
@@ -391,7 +402,7 @@ function renderAhora() {
       ${destacadosH(s.fin)}
       ${textoMarcador() ? `<p class="hint">Marcador de la noche: <b>${textoMarcador()}</b></p>` : ''}
       <button class="revancha" onclick="h('revancha')">${s.solo ? '↺ Jugar otra vez' : '⚔️ Revancha'}</button>
-      <p class="hint">${s.solo ? 'Sigue el mismo jugador.' : 'Siguen los mismos equipos, con sus nombres, y se suma al marcador.'} Vuelves a la sala de espera, donde puedes cambiar las pruebas antes de empezar. Para partir de cero, usa «Nueva partida» en Controles.</p>`;
+      <p class="hint">${s.solo ? 'Sigue el mismo jugador.' : 'Siguen los mismos equipos, con sus nombres y colores, y se suma al marcador.'} Vuelves a la sala de espera, donde puedes cambiar las pruebas antes de empezar. Para partir de cero, usa «Nueva partida» en Controles.</p>`;
   } else if (!lecturaVisible && s.phase !== 'lobby') {
     html = `<h3>📺 Mira la tele</h3><div class="grande">${esc(FASES[s.phase] || s.phase)}</div>
       <p class="hint">Espera un momento…</p>`;

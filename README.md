@@ -84,6 +84,8 @@ En **La pista musical** el juego no trae música: el panel del presentador muest
 
 En la tele, el fondo son los dos equipos: violeta a la izquierda y ámbar a la derecha. Cuando un equipo juega, presiona o acierta, su color avanza sobre el del otro, así que se nota de quién es el turno desde lejos. El celular de cada jugador es del color de su equipo.
 
+**Colores de los equipos.** En la sala de espera, el presentador puede elegir el color de cada equipo junto a su nombre: violeta, azul, celeste, turquesa, ámbar, naranjo, rosado o fucsia. No se puede usar el del rival ni uno muy parecido, y si el equipo no tiene nombre propio lo toma del color («Equipo Turquesa»). La revancha mantiene los colores; «Nueva partida» vuelve a violeta y ámbar. Se definen en [`public/colores.js`](public/colores.js).
+
 Todas las pruebas tienen la misma estructura: arriba, el nombre de la prueba con unos puntitos de avance (cada ronda jugada toma el color del equipo que la ganó) y lo que vale acertar; al centro, la pregunta; y abajo, una tarjeta por equipo que muestra si puede presionar, si presionó, si falló o cuántos segundos ganó. Al revelar, *Verdadero o falso* y *¿Qué fue antes?* muestran qué eligió cada equipo, *Adivina la cifra* dibuja una recta con la respuesta y el número de cada equipo, y *Siglas* pone la palabra de cada letra. El panel del presentador muestra la misma cabecera y el estado de cada equipo.
 
 El presentador elige en su panel qué pruebas se juegan antes de empezar. Si un equipo presiona y falla, el otro puede intentarlo.
@@ -134,7 +136,7 @@ Para jugar siempre hace falta un presentador, como en la tele. El presentador le
 
 La tele y el panel muestran el **nombre de quien presionó**, y en su celular aparece «¡Fuiste tú!».
 
-**Revancha.** Al terminar, **«⚔️ Revancha»** vuelve a la sala de espera con los mismos equipos y nombres, y lleva el **marcador de la noche** (partidas ganadas por cada equipo). «Nueva partida» empieza de cero: borra los nombres de los equipos y el marcador.
+**Revancha.** Al terminar, **«⚔️ Revancha»** vuelve a la sala de espera con los mismos equipos, nombres y colores, y lleva el **marcador de la noche** (partidas ganadas por cada equipo). «Nueva partida» empieza de cero: borra los nombres de los equipos y el marcador.
 
 **El final.** La tele destaca a quien más acertó, el acierto más rápido (en las pruebas con «¡Lo sé!») y la mejor prueba de cada equipo. En el celular, **«📤 Compartir resultado»** crea una imagen para mandar por WhatsApp; si se juega por la red de la casa (sin `https`), la imagen se muestra para guardarla.
 
@@ -198,5 +200,6 @@ Si el juego no reconoce una respuesta válida (un sinónimo, por ejemplo), el pr
 | `public/play.html`, `play.css` | Control del celular |
 | `public/host.html`, `host.css` | Panel del presentador |
 | `public/style.css` | Colores de los equipos, tipografías y piezas comunes de las tres pantallas |
+| `public/colores.js` | Colores que pueden usar los equipos |
 | `public/iconos.js` | Íconos (de [Lucide](https://lucide.dev), licencia ISC): cambia los emoji de la interfaz por dibujos que se ven igual en cualquier tele o celular |
 | `public/fuentes/` | Tipografías Titan One y Nunito (licencia OFL), incluidas para que funcionen sin internet |

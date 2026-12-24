@@ -10,8 +10,8 @@ body{overflow:hidden;font-size:2.2vmin;background:var(--A)}
 [data-turno=A] .fondo::before{clip-path:polygon(0 0,80% 0,70% 100%,0 100%)}
 [data-turno=B] .fondo::before{clip-path:polygon(0 0,30% 0,20% 100%,0 100%)}
 [data-turno=solo] .fondo::before{clip-path:polygon(0 0,115% 0,105% 100%,0 100%)}
-.fondo i{position:absolute;font:400 62vmin/1 var(--display);color:#fff;opacity:.07}
-.fondo i:nth-child(n+4){opacity:.2}
+.fondo i{position:absolute;font:400 62vmin/1 var(--display);color:#fff;opacity:var(--A-letras)}
+.fondo i:nth-child(n+4){opacity:var(--B-letras)}
 
 /* ---- cabecera: cada equipo a su lado y el reloj al centro ---- */
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:14vmin;padding:1.6vmin 4vmin 0;flex:none}
@@ -31,13 +31,13 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height
 @keyframes latido{50%{transform:scale(1.07)}}
 /* logo al centro cuando no hay reloj */
 .marca{grid-column:2;grid-row:1;background:var(--tinta);color:#fff;border-radius:3vmin;padding:1.4vmin 3.4vmin 1.6vmin}
-.marca .logo{font-size:5.4vmin}.marca .logo span{color:var(--B)}
+.marca .logo{font-size:5.4vmin}.marca .logo span{color:var(--marca)}
 .conReloj .marca{display:none}
 .presenta{position:fixed;left:4vmin;bottom:1.4vmin;height:3.6vmin;display:flex;align-items:center;gap:.8vmin;font-size:2.4vmin;font-weight:700;color:var(--A-on);white-space:nowrap}
 .presenta b{font-weight:900}
 .presenta:empty{display:none}
-.mosca{position:fixed;right:4vmin;bottom:1.8vmin;font-size:2.8vmin;color:var(--tinta)}
-[data-turno=solo] .mosca{color:#fff}
+.mosca{position:fixed;right:4vmin;bottom:1.8vmin;font-size:2.8vmin;color:var(--B-on)}
+[data-turno=solo] .mosca{color:var(--A-on)}
 #app:not(.conReloj) .mosca{display:none}
 
 main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vmin 4vmin 7.2vmin;position:relative;min-height:0}
