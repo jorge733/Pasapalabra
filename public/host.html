@@ -58,7 +58,7 @@
 <main class="layout">
   <div class="col main">
     <!-- en partida -->
-    <div class="card hidden" id="lectura"><div id="cabH"></div><h3>🎙️ Para leer en voz alta</h3><div id="pensarH" class="estadoL hidden"></div><div id="lecturaBody"></div></div>
+    <div class="card hidden" id="lectura"><div id="cabH"></div><h3 id="lecturaTit">🎙️ Para leer en voz alta</h3><div id="pensarH" class="estadoL hidden"></div><div id="lecturaBody"></div></div>
     <div class="card hidden" id="ahora"></div>
 
     <!-- sala de espera -->
@@ -225,7 +225,7 @@ function deshacer() {
   document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
 }
 function cambiarSala() { pedirAcceso('sala', 'Escribe el código de la sala que quieres manejar (sale en la tele, junto al QR).'); }
-const FASES = { lobby: 'Sala de espera', intro: 'Presentación de la prueba', quiz: 'Respuesta rápida', vf: 'Verdadero o falso', antes: '¿Qué fue antes?', cifra: 'Adivina la cifra', adivinanza: 'Adivinanzas', siglas: 'Siglas', anagrama: 'Letras revueltas', oculta: 'Palabra oculta', quiensoy: '¿Quién soy?', refran: 'Completa el refrán', unade4: 'Una de cuatro', deletrea: 'Deletrea', tutifruti: 'Bachillerato', quitaletras: 'El Quitaletras', vertical: 'La palabra vertical', memoria: 'La Memoria', letraaletra: 'Letra a letra', pistas: 'Pistas que despistan', musical: 'La pista musical', todos: 'Todos contra todos', cruzadas: 'Palabras cruzadas', rueda: 'Rueda final', fin: 'Partida terminada' };
+const FASES = { mimica: 'Mímica', lobby: 'Sala de espera', intro: 'Presentación de la prueba', quiz: 'Respuesta rápida', vf: 'Verdadero o falso', antes: '¿Qué fue antes?', cifra: 'Adivina la cifra', adivinanza: 'Adivinanzas', siglas: 'Siglas', anagrama: 'Letras revueltas', oculta: 'Palabra oculta', quiensoy: '¿Quién soy?', refran: 'Completa el refrán', unade4: 'Una de cuatro', deletrea: 'Deletrea', tutifruti: 'Bachillerato', quitaletras: 'El Quitaletras', vertical: 'La palabra vertical', memoria: 'La Memoria', letraaletra: 'Letra a letra', pistas: 'Pistas que despistan', musical: 'La pista musical', todos: 'Todos contra todos', cruzadas: 'Palabras cruzadas', rueda: 'Rueda final', fin: 'Partida terminada' };
 let S = null, X = null, ultimaLectura = '';
 const cache = {}; // evita redibujar (y perder clics) si el HTML no cambió
 const pon = (sel, html) => { if (cache[sel] !== html) { cache[sel] = html; $(sel).innerHTML = conIconos(html); } };
@@ -248,7 +248,7 @@ function detalleFase(s) {
   if (s.vf) d.push(`${s.vf.n} de ${s.vf.total}`);
   if (s.cifra) d.push(`${s.cifra.n} de ${s.cifra.total}`);
   if (s.tuti) d.push(`letra ${s.tuti.n} de ${s.tuti.total}`);
-  if (s.turnos) d.push(`turno ${s.turnos.n}/2 de ${s.teams[s.turnos.turno].name}`);
+  if (s.turnos) d.push(`turno ${s.turnos.n}/${s.turnos.orden.length} de ${s.teams[s.turnos.turno].name}`);
   if (s.p) d.push(s.p.tablero ? `tablero ${s.p.tablero.num}/${s.p.tablero.de} · fila ${s.p.n}/${s.p.total}` : `${s.p.n} de ${s.p.total}`);
   if (s.phase === 'rueda') d.push(`turno de ${s.teams[s.rueda.turno].name}`);
   return d.join(' · ');
@@ -312,11 +312,11 @@ function render() {
   document.querySelectorAll('#difs button').forEach((b) => b.classList.toggle('sel', b.dataset.d === s.dificultad));
   document.querySelectorAll('#temas button').forEach((b) => b.classList.toggle('sel', b.dataset.t === s.tema));
   $('#difHint').textContent = { kids: 'Para niños de 7 a 12 años, con más tiempo para pensar y responder.', normal: 'Cultura general sencilla.', dificil: 'Historia, ciencia, geografía y literatura para expertos.' }[s.dificultad] || '';
-  pon('#rondas', s.catalogo.map((c) => {
+  pon('#rondas', s.catalogo.filter((c) => !(s.solo && c.sinSolo)).map((c) => {
     const on = s.rondas.includes(c.id);
     return `<button class="${on ? 'sel' : ''}" aria-pressed="${on}" onclick="h('ronda','${c.id}')"><span class="chk">✔</span>${esc(c.titulo)}${c.pasapalabra ? '<span class="cl" title="Pasapalabra chileno">🇨🇱</span>' : ''}</button>`;
   }).join(''));
-  const nR = s.rondas.length;
+  const nR = s.catalogo.filter((c) => s.rondas.includes(c.id) && !(s.solo && c.sinSolo)).length;
   $('#resumen').textContent = `${nR} prueba${nR === 1 ? '' : 's'} + Rueda · ${{ kids: 'kids', normal: 'normal', dificil: 'difícil' }[s.dificultad] || ''}`;
   $('#bEmpezar').disabled = !lobby;
   pon('#bEmpezar', s.players.length ? '▶ Empezar partida' : '▶ Empezar (aún no hay jugadores)');
@@ -430,8 +430,8 @@ const quienP = (b) => (b.nombre && !S.solo ? `<b>${esc(b.nombre)}</b> (${team(b.
 const btn = (cls, res, txt, key) => `<button class="${cls}" onclick="h('juzgar','${res}')">${txt}<kbd>${key}</kbd></button>`;
 
 // ---------- cabecera de la prueba y estado de los equipos (lo mismo que se ve en la tele) ----------
-const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
-const PREMIO_H = { quiz: '8 s', vf: '3 s', antes: '3 s', anagrama: '8 s', siglas: '8 s', adivinanza: '8 s', refran: '8 s', quitaletras: '8 s', todos: '2 s', vertical: '5 s', cifra: '8 s · exacto 12 s', letraaletra: '1 s c/u', cruzadas: '2 s c/u', memoria: '1 s c/u', deletrea: '1-2 s c/u', unade4: '1 s c/u', tutifruti: '2 s c/u' };
+const ICONOS = { mimica: '🤸', quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
+const PREMIO_H = { mimica: '3 s c/u', quiz: '8 s', vf: '3 s', antes: '3 s', anagrama: '8 s', siglas: '8 s', adivinanza: '8 s', refran: '8 s', quitaletras: '8 s', todos: '2 s', vertical: '5 s', cifra: '8 s · exacto 12 s', letraaletra: '1 s c/u', cruzadas: '2 s c/u', memoria: '1 s c/u', deletrea: '1-2 s c/u', unade4: '1 s c/u', tutifruti: '2 s c/u' };
 const PISTAS_H = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2] };
 function cabH() {
   const s = S, k = s.phase, d = s.quiz || s.vf || s.cifra || s.oculta || s.p || s.tuti;
@@ -485,7 +485,7 @@ function eqH() {
 }
 function renderLectura() {
   const card = $('#lectura');
-  const visible = S && X && ['quiz', 'vf', 'antes', 'cifra', 'oculta', 'anagrama', 'quiensoy', 'refran', 'adivinanza', 'siglas', 'unade4', 'deletrea', 'tutifruti', 'quitaletras', 'vertical', 'memoria', 'letraaletra', 'pistas', 'musical', 'todos', 'cruzadas', 'rueda'].includes(S.phase);
+  const visible = S && X && ['mimica', 'quiz', 'vf', 'antes', 'cifra', 'oculta', 'anagrama', 'quiensoy', 'refran', 'adivinanza', 'siglas', 'unade4', 'deletrea', 'tutifruti', 'quitaletras', 'vertical', 'memoria', 'letraaletra', 'pistas', 'musical', 'todos', 'cruzadas', 'rueda'].includes(S.phase);
   card.classList.toggle('hidden', !visible);
   if (!visible) return;
   pon('#cabH', cabH() + eqH());
@@ -596,6 +596,9 @@ function renderLectura() {
     const head = `<div class="meta">${esc(X.titulo)} · turno de ${team(X.turno)}${X.tema ? ' · tema: ' + esc(X.tema) : ''}${X.letras ? ' · letras ' + esc([...X.letras].join(' y ')) : ''}</div>`;
     if (X.stage === 'elegir') html = `${head}<div class="estadoL">El equipo elige tema en el celular (o elige tú):</div>
       <div class="juicio">${X.temas.map((t, k) => `<button class="bPaso" onclick="h('tema',${k})">${esc(t)}</button>`).join('')}</div>`;
+    else if (X.stage === 'preparar') html = `${head}<div class="leer">🤸 Actúa ${X.actor ? esc(X.actor.nombre) : '… (nadie del equipo está conectado)'}</div>
+      <p class="hint">Que se ponga frente a todos. Cuando esté lista esa persona, toca «Empezar» en su celular, o empieza tú desde aquí. ${X.actor ? '' : 'Sin celulares conectados, muéstrale tú la palabra. '}Quien actúa no puede hablar ni hacer sonidos.</p>
+      <div class="juicio">${btn('bOk', 'listo', '▶ Empezar', 'L')}${btn('bPaso', 'cambiar', '⇄ Que actúe otro', 'P')}</div>`;
     else if (X.stage === 'memorizar') html = `${head}<div class="ops tres">${X.elementos.map((e, k) => `<div class="${k === X.muestra ? 'ok' : ''}" style="opacity:${k < X.nivel ? 1 : .35}">${k + 1}. ${esc(e)}</div>`).join('')}</div>
       <div class="estadoL">En la tele se ve la palabra ${X.muestra + 1}: «${esc(X.elementos[X.muestra])}». Enseguida se tapa…</div><div class="juicio">${btn('bNadie', 'nadie', 'Tapar la palabra ya →', 'N')}</div>`;
     else if (X.stage === 'play' && X.item) {
@@ -613,11 +616,12 @@ function renderLectura() {
         <div class="estadoL">${hechas < sec.length ? `Siguiente letra: <b style="font-size:28px">${esc(sec[hechas])}</b> (${hechas + 1} de ${sec.length})` : ''}</div>
         <p class="hint">Marca «Correcto» por cada letra bien dicha: aparece en la tele. Con un error, se deletrea la palabra desde el inicio. No se puede pasar.</p>`;
       }
+      else if (X.kind === 'mimica') leer = `<div class="meta">Actúa ${X.actor ? `<b>${esc(X.actor.nombre)}</b>` : team(X.turno)} · ${esc(X.item.categoria)}</div><p class="hint">🔒 No la leas en voz alta. Marca «Correcto» cuando su equipo la diga, o «Habló» si quien actúa habla o hace trampa: esa palabra se pierde.</p>`;
       else leer = `<div class="leer">${esc(X.item.pista)}</div>${X.item.partes ? `<div class="meta">En la tele: ${esc(X.item.partes.join(' + '))}</div>` : ''}`;
       const otras = X.item.respuestas.slice(1);
       html = `${head}<div class="meta">⏱ <span id="relojH"></span> s · quedan ${X.pendientes}</div>${leer}
-        ${X.kind === 'deletrea' ? '' : `<div class="resp">Respuesta: ${esc(X.kind === 'unade4' ? X.item.opciones[X.item.correcta] : X.item.respuestas[0])}${otras.length && X.kind !== 'unade4' ? ` <span class="meta">(también: ${otras.map(esc).join(', ')})</span>` : ''}</div>`}
-        <div class="juicio">${btn('bOk', 'ok', X.kind === 'deletrea' ? '✔ Letra correcta' : '✔ Correcto', 'C')}${btn('bKo', 'ko', '✘ Incorrecto', 'X')}${X.kind === 'deletrea' ? '' : btn('bPaso', 'paso', '⏭ Pasapalabra', 'P')}</div>
+        ${X.kind === 'deletrea' ? '' : `<div class="resp">${X.kind === 'mimica' ? 'Palabra secreta' : 'Respuesta'}: ${esc(X.kind === 'unade4' ? X.item.opciones[X.item.correcta] : X.item.respuestas[0])}${otras.length && X.kind !== 'unade4' ? ` <span class="meta">(también: ${otras.map(esc).join(', ')})</span>` : ''}</div>`}
+        <div class="juicio">${btn('bOk', 'ok', X.kind === 'deletrea' ? '✔ Letra correcta' : '✔ Correcto', 'C')}${btn('bKo', 'ko', X.kind === 'mimica' ? '🚫 Habló' : '✘ Incorrecto', 'X')}${X.kind === 'deletrea' ? '' : btn('bPaso', 'paso', '⏭ Pasapalabra', 'P')}</div>
         <div class="juicio sec">${X.kind === 'memoria' ? btn('bOk', 'serie', '✔✔ Serie completa', 'S') : ''}${btn('bNadie', 'nadie', 'Terminar el turno →', 'N')}</div>`;
     } else html = `${head}<div class="estadoL">${X.stage === 'reveal' ? 'Mostrando el resultado en la tele…' : 'Fin del turno…'}</div>`;
   } else if (X.tipo === 'rueda') {
@@ -652,6 +656,7 @@ function renderLectura() {
     }
   }
   // Redibuja solo si cambia (evita parpadeos y clics perdidos); el reloj de la rueda se actualiza igual
+  $('#lecturaTit').innerHTML = conIconos(S.phase === 'mimica' ? '🔒 Solo para ti: no lo digas' : '🎙️ Para leer en voz alta');
   if (html !== ultimaLectura) { ultimaLectura = html; $('#lecturaBody').innerHTML = conIconos(html); }
   const ph = $('#pensarH'), dato = S.quiz || S.oculta || S.p, esp = dato && dato.espera > 0 ? dato.espera : 0;
   ph.classList.toggle('hidden', !esp);
@@ -670,6 +675,7 @@ document.addEventListener('keydown', (e) => {
   if (X && X.tipo === 'rueda' && X.stage === 'resumen') m = { enter: 'continuar' }[e.key.toLowerCase()];
   if (X && X.tipo === 'p' && ['musical', 'todos'].includes(X.kind) && X.stage === 'preparar') m = { c: 'empezar', p: 'cambiar', n: 'nadie' }[e.key.toLowerCase()];
   else if (m === 'paso' && X && X.tipo === 'p' && X.kind !== 'todos') m = 'pista';
+  if (X && X.tipo === 'turnos' && X.stage === 'preparar') m = { l: 'listo', enter: 'listo', p: 'cambiar' }[e.key.toLowerCase()];
   if (m && S) h('juzgar', m);
 });
 </script>

@@ -158,3 +158,6 @@ body.conReac #v{padding-bottom:96px}
 @keyframes temblorM{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 @media (max-height:700px){.estadoM{padding:18px 16px}.estadoM .ic{width:80px;height:80px;font-size:48px}.anilloM{width:112px;height:112px;font-size:48px}.letraM b{font-size:72px}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* Mímica: la palabra que solo ve quien actúa */
+.secretaM{background:#fff;color:var(--tinta);border-radius:24px;padding:32px 18px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.secretaM small{font-size:18px;font-weight:900;color:#64587f}.secretaM b{font:400 46px/1.08 var(--display);overflow-wrap:anywhere;text-wrap:balance}

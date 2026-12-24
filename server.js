@@ -26,7 +26,9 @@ const CONFIG = {
   palabrasVerticales: 2,   // La palabra vertical: nº de tableros (cada uno tiene 4 a 6 filas)
   segPulsadorCorto: 20,    // La palabra vertical: segundos antes de dar la ronda por perdida
   // Pruebas por turnos (Letra a letra, Palabras cruzadas, La Memoria, Una de cuatro): cada equipo juega solo contra el reloj
-  segTurno: { letraaletra: 90, cruzadas: 75, memoria: 75, deletrea: 120, unade4: 45 }, //   segundos de cada equipo (los del programa)
+  segTurno: { letraaletra: 90, cruzadas: 75, memoria: 75, deletrea: 120, unade4: 45, mimica: 60 }, //   segundos de cada equipo (los del programa)
+  turnosMimica: 2,         // Mímica: turnos de cada equipo (alternados y, si se puede, con actores distintos)
+  palabrasMimica: 14,      //   palabras preparadas para cada equipo
   segElegir: 12,           //   segundos para elegir entre los dos temas
   segPalabraNueva: 3,      //   La Memoria: segundos que se ve cada palabra nueva antes de taparse (el reloj del equipo no corre)
   pistasCadaMs: 8000,      // Pistas que despistan: cada cuánto sale una pista nueva (son 5; el acierto vale 5, 4, 3, 2 o 1 s)
@@ -53,7 +55,7 @@ const CONFIG_KIDS = {
   segPulsador: 40,
   segPulsadorCorto: 28,
   segPalabraNueva: 4,
-  segTurno: { letraaletra: 120, cruzadas: 100, memoria: 100, deletrea: 150, unade4: 60 },
+  segTurno: { letraaletra: 120, cruzadas: 100, memoria: 100, deletrea: 150, unade4: 60, mimica: 75 },
   pistasCadaMs: 10000,
   musicalCadaMs: 15000,
   segTodos: 30,
@@ -210,6 +212,10 @@ const PRUEBAS = {
     titulo: 'Siglas',
     presentador: '¿Qué significan estas siglas? Presionen «¡Lo sé!» y digan el significado completo en voz alta. Acertar suma 8 segundos.',
   },
+  mimica: {
+    titulo: 'Mímica',
+    presentador: 'Juega un equipo a la vez contra el reloj. Una persona actúa sin hablar la palabra secreta que ve en su celular, y su equipo grita respuestas hasta adivinarla. Si es muy difícil, puede pasar. Cada equipo tiene 2 turnos y cada acierto suma 3 segundos.',
+  },
   // --- Pruebas del Pasapalabra chileno (Chilevisión). Reglas según el programa, adaptadas a dos equipos y celulares ---
   letraaletra: {
     titulo: 'Letra a letra',
@@ -282,14 +288,16 @@ const PRUEBAS = {
 const CLASICAS = ['quiz', 'vf', 'antes', 'anagrama', 'siglas', 'oculta', 'cifra', 'quiensoy', 'adivinanza', 'refran'];
 // Pruebas del Pasapalabra chileno: primero las de la temporada 2026, luego otras de temporadas anteriores
 const CHILENAS = ['letraaletra', 'pistas', 'musical', 'todos', 'memoria', 'cruzadas', 'deletrea', 'tutifruti', 'unade4', 'vertical', 'quitaletras'];
-const ORDEN = [...CLASICAS, ...CHILENAS]; // orden en que se juegan; la rueda va siempre al final
+const FIESTA = ['mimica']; // pruebas de fiesta: vienen desactivadas
+const SIN_SOLO = ['mimica']; // necesitan un equipo: no se juegan en el modo solitario
+const ORDEN = [...CLASICAS, ...FIESTA, ...CHILENAS]; // orden en que se juegan; la rueda va siempre al final
 const PULSADOR = ['anagrama', 'quiensoy', 'refran', 'adivinanza', 'siglas', 'quitaletras', 'vertical', 'pistas', 'musical', 'todos']; // pruebas de «presiona y responde»
 const RAPIDA = ['quiz']; // pruebas con cuatro alternativas en que responden los dos equipos
 const PREMIO = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2], todos: 2, vertical: 5 }; // segundos por acierto en las pruebas de pulsador (8 si no se indica)
 const PULSADOR_CORTO = ['vertical'];
 const CON_PISTAS = ['quiensoy', 'pistas', 'musical']; // pruebas de pulsador en que van saliendo pistas
 const MUSICALES = ['musical', 'todos']; // pruebas en que el presentador pone las canciones
-const TURNOS = ['letraaletra', 'cruzadas', 'memoria', 'deletrea', 'unade4']; // pruebas en que cada equipo juega solo contra el reloj
+const TURNOS = ['letraaletra', 'cruzadas', 'memoria', 'deletrea', 'unade4', 'mimica']; // pruebas en que cada equipo juega solo contra el reloj
 const ELIGE_TEMA = ['cruzadas', 'memoria']; // pruebas por turnos en que el equipo elige entre dos temas
 const ELECCION = ['vf', 'antes']; // pruebas en que ambos equipos eligen una opción en el celular
 
@@ -417,8 +425,9 @@ function tomar(general, chile, n) {
 }
 
 // ---------- secuencia de la partida ----------
+const secuenciaElegida = () => [...ORDEN.filter((k) => G.rondas.includes(k) && !(G.solo && SIN_SOLO.includes(k))), 'rueda'];
 function empezar() {
-  G.secuencia = [...ORDEN.filter((k) => G.rondas.includes(k)), 'rueda'];
+  G.secuencia = secuenciaElegida();
   G.paso = -1;
   avanzar();
 }
@@ -744,7 +753,7 @@ function rendirP() { const r = G.r; r.buzz = null; r.stage = 'reveal'; r.rem = [
 // Como en el programa: juega un equipo y después el otro, cada uno con su propio reloj y su propio panel.
 // Empieza el equipo con más segundos acumulados (si hay empate, el primero).
 // segundos por acierto, como en el programa (Deletrea: 2 s solo al revés)
-const premioTurno = (k, it) => (k === 'cruzadas' ? 2 : k === 'deletrea' && it.modo === 'reves' ? 2 : 1);
+const premioTurno = (k, it) => (k === 'mimica' ? 3 : k === 'cruzadas' ? 2 : k === 'deletrea' && it.modo === 'reves' ? 2 : 1);
 const segTurno = (k) => cfg().segTurno[k];
 const FUENTE_TURNO = { letraaletra: ['letraALetra', 'letraALetraChile'], cruzadas: ['palabrasCruzadas', 'palabrasCruzadasChile'], memoria: ['memoria', 'memoriaChile'] };
 // Deletrea: primero las palabras con deletreo normal y después las al revés (con 9: 5 normal y 4 al revés)
@@ -769,6 +778,7 @@ function panelTurno(k, p) {
   }
   if (k === 'memoria') return { tema: p.tema, items: p.elementos.map((e) => ({ emoji: e.emoji, nombre: e.nombre, respuestas: [e.nombre, ...(e.otras || [])] })) };
   if (k === 'deletrea') return { items: deletreos(p) };
+  if (k === 'mimica') return { items: p.map((x) => ({ palabra: x.palabra, categoria: x.categoria, respuestas: [x.palabra] })) };
   // Una de cuatro: p es una lista de preguntas
   return { items: p.map((q) => {
     const o = shuffle(q.opciones.map((t, i) => ({ t, ok: i === 0 })));
@@ -788,6 +798,11 @@ function iniciarTurnos(k) {
     const n = cfg().deletrea, ws = tomar('deletrea', 'deletreaChile', 2 * n);
     const deA = ws.slice(0, n), deB = ws.slice(n).length >= n ? ws.slice(n, 2 * n) : shuffle(ws).slice(0, n);
     r.eq.A = nuevoEquipoTurno(k, panelTurno(k, deA)); r.eq.B = nuevoEquipoTurno(k, panelTurno(k, deB));
+  } else if (k === 'mimica') {
+    r.orden = Array.from({ length: cfg().turnosMimica }, () => orden).flat();
+    r.actuaron = { A: [], B: [] };
+    const n = cfg().palabrasMimica, ws = tomar('mimica', 'mimicaChile', 2 * n);
+    r.eq.A = nuevoEquipoTurno(k, panelTurno(k, ws.slice(0, n))); r.eq.B = nuevoEquipoTurno(k, panelTurno(k, ws.slice(n)));
   } else if (k === 'unade4') {
     const qs = tomar('unaDeCuatro', 'unaDeCuatroChile', 24), mitad = Math.ceil(qs.length / 2);
     r.eq.A = nuevoEquipoTurno(k, panelTurno(k, qs.slice(0, mitad)));
@@ -806,7 +821,41 @@ function siguienteTurno() {
   r.k++;
   if (r.k >= r.orden.length) { r.stage = 'reveal'; r.rem = 6000; return emitir('reveal'); }
   r.turno = r.orden[r.k];
+  if (r.kind === 'mimica') {
+    if (!r.eq[r.turno].cola.length) return siguienteTurno(); // ya adivinaron todas
+    r.eq[r.turno].tiempo = segTurno('mimica') * 1000; r.eq[r.turno].ultimo = null; r.eq[r.turno].perdida = null;
+    r.stage = 'preparar'; r.actor = null; sortearActor();
+    return emitir('turno');
+  }
   if (ELIGE_TEMA.includes(r.kind)) { r.stage = 'elegir'; r.rem = cfg().segElegir * 1000; return emitir('turno'); }
+  empezarTurno();
+}
+// ---- Mímica: quién actúa ----
+// r.actor = { id, nombre }: solo a ese celular se le manda la palabra (ver emitir). Se sortea entre quienes no han actuado
+const delEquipo = (t) => Object.entries(players).filter(([, p]) => p.team === t).map(([id, p]) => ({ id, nombre: p.name }));
+const actorConectado = (r) => !!r.actor && !!players[r.actor.id] && players[r.actor.id].team === r.turno;
+function sortearActor() {
+  const r = G.r, antes = r.actor, js = shuffle(delEquipo(r.turno).filter((j) => !antes || j.id !== antes.id));
+  r.actor = js.find((j) => !r.actuaron[r.turno].includes(j.nombre)) || js[0] || (actorConectado(r) ? antes : null);
+}
+// Un jugador se ofrece para actuar. Con el turno en marcha, solo si quien actuaba se desconectó
+function ofrecerseActor(id) {
+  const r = G.r, p = players[id];
+  if (!p || p.team !== r.turno || !(r.stage === 'preparar' || (r.stage === 'play' && !actorConectado(r)))) return;
+  r.actor = { id, nombre: p.name };
+  emitir();
+}
+// Alguien entró, salió o cambió de equipo: si quien actúa volvió con otra conexión, sigue siendo el actor
+function revisarActor(idNuevo) {
+  const r = G.r;
+  if (G.phase !== 'mimica' || !['preparar', 'play'].includes(r.stage)) return;
+  const n = players[idNuevo];
+  if (n && r.actor && n.team === r.turno && n.name === r.actor.nombre) r.actor = { id: idNuevo, nombre: n.name };
+  else if (r.stage === 'preparar' && !actorConectado(r)) sortearActor();
+}
+function empezarMimica() {
+  const r = G.r;
+  if (r.actor) r.actuaron[r.turno].push(r.actor.nombre);
   empezarTurno();
 }
 function elegirTema(team, j) {
@@ -875,9 +924,9 @@ function responderTurno(team, { paso, ok } = {}) {
     T.ultimo = { tipo: 'acierto', t: Date.now() };
   } else {
     T.fallos++;
-    T.ultimo = { tipo: 'fallo', t: Date.now(), correcta: r.kind === 'unade4' ? it.opciones[it.correcta] : null };
+    T.ultimo = { tipo: 'fallo', t: Date.now(), correcta: r.kind === 'unade4' ? it.opciones[it.correcta] : r.kind === 'mimica' ? it.palabra : null };
     if (r.kind === 'memoria') repetirSerie(r, T, i);
-    else if (r.kind === 'unade4') { T.estado[i] = 'fallo'; T.cola.shift(); } // se reemplaza por otra pregunta
+    else if (r.kind === 'unade4' || r.kind === 'mimica') { T.estado[i] = 'fallo'; T.cola.shift(); } // se reemplaza por otra pregunta
     else if (r.kind === 'deletrea') letraDeletrea(T, i, false); // se deletrea de nuevo desde el inicio
     else T.cola.push(T.cola.shift()); // se retoma al final
   }
@@ -888,6 +937,8 @@ function terminarTurno() {
   const r = G.r, T = r.eq[r.turno];
   if (r.stage !== 'play') return;
   r.stage = 'finTurno'; r.rem = 4500;
+  // Mímica: la palabra que quedó a medias se revela y no vuelve a salir
+  if (r.kind === 'mimica' && T.cola.length) { const i = T.cola.shift(); T.estado[i] = 'fallo'; T.perdida = T.items[i].palabra; }
   emitir(T.gana ? 'ok' : 'tiempo');
 }
 // Estado público: el panel del equipo que juega (sin respuestas, salvo las ya acertadas)
@@ -899,6 +950,7 @@ function publicoTurnos(r) {
   }
   const s = { kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno, orden: r.orden, n: r.k + 1, resumen,
     temas: r.stage === 'elegir' ? r.opciones[r.turno].map((p) => p.tema) : null };
+  if (r.kind === 'mimica') { for (const t of EQUIPOS()) resumen[t].total = 0; if (r.stage !== 'reveal') s.actor = r.actor && { ...r.actor, conectado: actorConectado(r) }; }
   const T = r.eq[r.turno];
   if (!T || r.stage === 'elegir' || r.stage === 'reveal') return s;
   const i = T.cola[0], it = i !== undefined ? T.items[i] : null, jugando = r.stage === 'play';
@@ -924,6 +976,11 @@ function publicoTurnos(r) {
     s.nivel = T.nivel; // las que aún no salen se ven vacías
     s.celdas = T.items.map((x, j) => (j === T.muestra || T.estado[j] === 'ok' || r.stage === 'finTurno' ? { emoji: x.emoji, nombre: x.nombre, ok: T.estado[j] === 'ok' } : {}));
     s.reinicios = T.reinicios; s.record = T.record;
+  } else if (r.kind === 'mimica') {
+    // la palabra en juego nunca va aquí: este estado lo reciben la tele y todos los celulares
+    s.resueltas = T.items.filter((_, j) => T.estado[j] === 'ok').map((x) => x.palabra);
+    if (it && jugando) Object.assign(s, { categoria: it.categoria, numPalabras: it.palabra.split(' ').length });
+    if (r.stage === 'finTurno') s.perdida = T.perdida || null;
   } else if (r.kind === 'deletrea') {
     s.resueltas = T.items.filter((_, j) => T.estado[j] === 'ok').map((x) => x.palabra.toUpperCase());
     s.modos = T.items.map((x) => x.modo);
@@ -944,7 +1001,8 @@ function secretoTurnos(r) {
   return { tipo: 'turnos', kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno,
     temas: r.stage === 'elegir' ? r.opciones[r.turno].map((p) => p.tema) : null, nivel: T ? T.nivel : 0, muestra: T ? T.muestra : null,
     tema: T && T.tema, letras: T && T.letras, letrasOk: T && r.kind === 'deletrea' ? T.deletreadas : 0, tiempo: T ? T.tiempo : null, pendientes: T ? T.cola.length : 0,
-    pos: i, item: it ? { pista: it.pista, respuestas: it.respuestas, opciones: it.opciones, correcta: it.correcta, partes: it.partes, modo: it.modo, palabra: it.palabra, secuencia: it.secuencia, aclara: it.aclara } : null,
+    actor: r.kind === 'mimica' ? r.actor : null,
+    pos: i, item: it ? { categoria: it.categoria, pista: it.pista, respuestas: it.respuestas, opciones: it.opciones, correcta: it.correcta, partes: it.partes, modo: it.modo, palabra: it.palabra, secuencia: it.secuencia, aclara: it.aclara } : null,
     elementos: r.kind === 'memoria' && T ? T.items.map((x) => x.nombre.toUpperCase()) : null };
 }
 
@@ -1180,6 +1238,11 @@ function juzgar(res) {
     if (res === 'nadie' && r.stage === 'ask') return cerrarTuti();      // el presentador corta la escritura
     if (res === 'nadie' && r.stage === 'revision') return puntuarTuti(); // confirma la revisión
   } else if (TURNOS.includes(G.phase)) {
+    if (r.stage === 'preparar') { // Mímica
+      if (res === 'listo') empezarMimica();
+      else if (res === 'cambiar') { sortearActor(); emitir(); }
+      return;
+    }
     if (res === 'nadie' && r.stage === 'elegir') return elegirTema(r.turno, 0);
     if (res === 'nadie' && r.stage === 'memorizar') return taparPalabra();
     if (res === 'serie') { if (r.kind === 'memoria' && r.stage === 'play') serieCompleta(); return; }
@@ -1297,7 +1360,7 @@ function publico() {
     sala: SALA.codigo, conPresentador: SALA.tokens.size > 0, presentador: SALA.presentador || '',
     phase: G.phase, paused: G.paused, rem: G.rem, base: BASE, tema: G.tema, tiempoBase: cfg().tiempoBaseRueda,
     dificultad: G.dificultad, musicaFondo: G.musicaFondo, reacciones: G.reacciones, rondas: G.rondas,
-    catalogo: ORDEN.map((k) => ({ id: k, titulo: PRUEBAS[k].titulo, pasapalabra: !!PRUEBAS[k].pasapalabra })),
+    catalogo: ORDEN.map((k) => ({ id: k, titulo: PRUEBAS[k].titulo, pasapalabra: !!PRUEBAS[k].pasapalabra, sinSolo: SIN_SOLO.includes(k) })),
     teams: G.teams, marcador: G.marcador,
     players: Object.values(players),
     intro: null,
@@ -1442,7 +1505,15 @@ function secreto() {
   }
   return null;
 }
+// Mímica: la palabra viaja solo al celular de quien actúa
+function palabraActor() {
+  const r = G.r;
+  if (G.phase !== 'mimica' || r.stage !== 'play' || !actorConectado(r)) return;
+  const T = r.eq[r.turno], it = T.items[T.cola[0]];
+  if (it) io.to(r.actor.id).emit('palabra', { palabra: it.palabra, categoria: it.categoria });
+}
 function emitir(evento) {
+  palabraActor();
   io.to(SALA.codigo).emit('state', publico(), evento || null);
   io.to(SALA.codigo + '#hosts').emit('secreto', secreto());
   io.to(SALA.codigo + '#hosts').emit('deshacer', infoDeshacer());
@@ -1561,17 +1632,26 @@ io.on('connection', (conexion) => {
     team = team === 'B' && !G.solo ? 'B' : 'A'; // en el modo solitario todos van al equipo A
     players[sock.id] = { name, team };
     nombreSolo();
+    revisarActor(sock.id);
     sock.emit('me', players[sock.id]);
     emitir('join');
   });
-  sock.on('disconnect', () => { if (players[sock.id]) { delete players[sock.id]; emitir(); } });
+  sock.on('disconnect', () => { if (players[sock.id]) { delete players[sock.id]; revisarActor(); emitir(); } });
   const team = () => players[sock.id] && players[sock.id].team;
   sock.on('vf', (v) => team() && responderVF(team(), v));
   sock.on('cifra', (v) => team() && responderCifra(team(), v));
   sock.on('tuti', ({ k, texto } = {}) => team() && escribirTuti(team(), Number(k), texto));
   sock.on('basta', () => team() && bastaTuti(team()));
   // pruebas por turnos: el equipo puede pasar o elegir tema desde el celular (las respuestas las juzga el presentador)
-  sock.on('turno', ({ paso } = {}) => team() && TURNOS.includes(G.phase) && paso && responderTurno(team(), { paso: true }));
+  // Mímica: ofrecerse para actuar, pedir que actúe otra persona o empezar (los dos últimos, solo quien actúa)
+  const esActor = () => G.phase === 'mimica' && !!G.r.actor && G.r.actor.id === sock.id;
+  sock.on('mimica', (que) => {
+    if (G.phase !== 'mimica' || G.paused || !team()) return;
+    if (que === 'yo') return ofrecerseActor(sock.id);
+    if (!esActor() || G.r.stage !== 'preparar') return;
+    if (que === 'otro') { sortearActor(); emitir(); } else if (que === 'empezar') empezarMimica();
+  });
+  sock.on('turno', ({ paso } = {}) => team() && TURNOS.includes(G.phase) && paso && (G.phase !== 'mimica' || (!G.paused && esActor())) && responderTurno(team(), { paso: true }));
   sock.on('tema', (j) => team() && TURNOS.includes(G.phase) && elegirTema(team(), Number(j)));
   sock.on('buzz', () => {
     const t = team();
@@ -1631,12 +1711,12 @@ io.on('connection', (conexion) => {
       G.rondas = arg === 'chilenas' ? [...CHILENAS] : arg === 'clasicas' ? [...CLASICAS] : [...ORDEN];
       emitir();
     }
-    else if (cmd === 'juzgar') { const t = tituloFase(G.phase); conDeshacer(`${NOMBRE_ACCION[arg] || arg}${t ? ' · ' + t : ''}`, () => juzgar(arg)); }
+    else if (cmd === 'juzgar') { const t = tituloFase(G.phase); conDeshacer(`${G.phase === 'mimica' && { ko: '🚫 Habló', cambiar: 'Que actúe otro', listo: 'Empezar' }[arg] || NOMBRE_ACCION[arg] || arg}${t ? ' · ' + t : ''}`, () => juzgar(arg)); }
     else if (cmd === 'deshacer') deshacer();
     else if (cmd === 'tema' && TURNOS.includes(G.phase) && G.r.stage === 'elegir') elegirTema(G.r.turno, Number(arg));
     else if (cmd === 'tutiMarca' && arg) conDeshacer('Revisión del Bachillerato', () => marcarTuti(Number(arg.k)));
     else if (cmd === 'irRueda' && G.phase !== 'fin') conDeshacer('Ir a la Rueda', () => {
-      if (G.phase === 'lobby') G.secuencia = [...ORDEN.filter((k) => G.rondas.includes(k)), 'rueda'];
+      if (G.phase === 'lobby') G.secuencia = secuenciaElegida();
       G.paso = G.secuencia.length - 2; avanzar();
     });
     // nombre del presentador: se muestra en la tele y en los celulares (queda guardado en la sala entre partidas)

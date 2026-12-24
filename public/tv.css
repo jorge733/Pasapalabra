@@ -393,3 +393,8 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .rueda .l.acierto,.rueda .l.fallo{animation:sello .6s ease both}
 @keyframes sello{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(20deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Mímica: quién actúa */
+.actorT{display:flex;flex-direction:column;align-items:center;gap:1.6vmin}
+.actorT .ic{width:17vmin;height:17vmin;border-radius:4vmin;display:grid;place-items:center;background:var(--tinta);color:#fff;font-size:11vmin;line-height:1;animation:actuar 1.6s ease-in-out infinite}
+@keyframes actuar{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.actorT .ic{animation:none}}
