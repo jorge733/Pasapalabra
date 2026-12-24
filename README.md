@@ -82,7 +82,11 @@ Las marcadas con 🇨🇱 son pruebas del **Pasapalabra de Chilevisión**, con r
 
 En **La pista musical** el juego no trae música: el panel del presentador muestra la canción, el intérprete y botones para buscarla en Spotify o YouTube. El presentador la deja lista, la pone en un parlante (o en la tele) y presiona **«▶ Ya suena»**: desde ese momento se puede presionar «¡Lo sé!» y empiezan a salir las pistas. Cuando un equipo presiona, el presentador pausa la música; si falla, la vuelve a poner. Si no encuentra una canción, puede cambiarla con **«🔄 Otra canción»**. Hay canciones generales, chilenas y, en el modo Kids, canciones infantiles y de películas; puedes añadir las tuyas en `pistaMusical`, `pistaMusicalChile` y `pistaMusicalKids`. En La pista musical, el panel y la tele muestran qué pareja se enfrenta en cada canción; si uno de ellos se desconecta, cualquiera de su equipo puede presionar. **Todos contra todos** funciona igual (el presentador pone cada canción y presiona «▶ Ya suena»), pero abierto a todos los jugadores, sin pistas y con una sola oportunidad; sus canciones están en `todosContraTodos` y `todosContraTodosChile`, y las de película o serie en `todosContraTodosObra`. En el Bachillerato, una respuesta que empieza por la letra pero no está en las listas vale igual (sale con «?»), salvo que el presentador la rechace: durante la revisión, en su panel, puede aceptar o rechazar cada respuesta con un toque.
 
-En la tele, todas las pruebas tienen la misma estructura: arriba, el nombre de la prueba con unos puntitos de avance (cada ronda jugada toma el color del equipo que la ganó) y lo que vale acertar; al centro, la pregunta; y abajo, una tarjeta por equipo que muestra si puede presionar, si presionó, si falló o cuántos segundos ganó. Al revelar, *Verdadero o falso* y *¿Qué fue antes?* muestran qué eligió cada equipo, *Adivina la cifra* dibuja una recta con la respuesta y el número de cada equipo, y *Siglas* pone la palabra de cada letra. El panel del presentador muestra la misma cabecera y el estado de cada equipo.
+En la tele, el fondo son los dos equipos: violeta a la izquierda y ámbar a la derecha. Cuando un equipo juega, presiona o acierta, su color avanza sobre el del otro, así que se nota de quién es el turno desde lejos. El celular de cada jugador es del color de su equipo.
+
+**Colores de los equipos.** En la sala de espera, el presentador puede elegir el color de cada equipo junto a su nombre: violeta, azul, celeste, turquesa, ámbar, naranjo, rosado o fucsia. No se puede usar el del rival ni uno muy parecido, y si el equipo no tiene nombre propio lo toma del color («Equipo Turquesa»). La revancha mantiene los colores; «Nueva partida» vuelve a violeta y ámbar. Se definen en [`public/colores.js`](public/colores.js).
+
+Todas las pruebas tienen la misma estructura: arriba, el nombre de la prueba con unos puntitos de avance (cada ronda jugada toma el color del equipo que la ganó) y lo que vale acertar; al centro, la pregunta; y abajo, una tarjeta por equipo que muestra si puede presionar, si presionó, si falló o cuántos segundos ganó. Al revelar, *Verdadero o falso* y *¿Qué fue antes?* muestran qué eligió cada equipo, *Adivina la cifra* dibuja una recta con la respuesta y el número de cada equipo, y *Siglas* pone la palabra de cada letra. El panel del presentador muestra la misma cabecera y el estado de cada equipo.
 
 El presentador elige en su panel qué pruebas se juegan antes de empezar. Si un equipo presiona y falla, el otro puede intentarlo.
 
@@ -132,7 +136,7 @@ Para jugar siempre hace falta un presentador, como en la tele. El presentador le
 
 La tele y el panel muestran el **nombre de quien presionó**, y en su celular aparece «¡Fuiste tú!».
 
-**Revancha.** Al terminar, **«⚔️ Revancha»** vuelve a la sala de espera con los mismos equipos y nombres, y lleva el **marcador de la noche** (partidas ganadas por cada equipo). «Nueva partida» empieza de cero: borra los nombres de los equipos y el marcador.
+**Revancha.** Al terminar, **«⚔️ Revancha»** vuelve a la sala de espera con los mismos equipos, nombres y colores, y lleva el **marcador de la noche** (partidas ganadas por cada equipo). «Nueva partida» empieza de cero: borra los nombres de los equipos y el marcador.
 
 **El final.** La tele destaca a quien más acertó, el acierto más rápido (en las pruebas con «¡Lo sé!») y la mejor prueba de cada equipo. En el celular, **«📤 Compartir resultado»** crea una imagen para mandar por WhatsApp; si se juega por la red de la casa (sin `https`), la imagen se muestra para guardarla.
 
@@ -191,7 +195,11 @@ Si el juego no reconoce una respuesta válida (un sinónimo, por ejemplo), el pr
 | `contenido-pasapalabra3.js` | Tercera tanda para las pruebas del Pasapalabra chileno, con niveles nuevos: Pistas que despistan y Quitaletras Kids, y tableros de Chile Difícil |
 | `contenido-canciones3.js` | Más canciones para La pista musical y Todos contra todos (general, Chile, Kids y películas o series) |
 | `contenido-ruedas3.js` | 21 ruedas finales más, escritas letra por letra |
-| `public/tv.html` | Pantalla de la tele |
+| `public/tv.html`, `tv.css` | Pantalla de la tele |
 | `public/audio/` | Música y efectos de sonido (`efectos/`). Los efectos se generan con `npm run efectos` (requiere ffmpeg) |
-| `public/play.html` | Control del celular |
-| `public/host.html` | Panel del presentador |
+| `public/play.html`, `play.css` | Control del celular |
+| `public/host.html`, `host.css` | Panel del presentador |
+| `public/style.css` | Colores de los equipos, tipografías y piezas comunes de las tres pantallas |
+| `public/colores.js` | Colores que pueden usar los equipos |
+| `public/iconos.js` | Íconos (de [Lucide](https://lucide.dev), licencia ISC): cambia los emoji de la interfaz por dibujos que se ven igual en cualquier tele o celular |
+| `public/fuentes/` | Tipografías Titan One y Nunito (licencia OFL), incluidas para que funcionen sin internet |

@@ -4,7 +4,7 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0d0b1f">
+<meta name="theme-color" content="#6231e6">
 <meta name="description" content="Juego de fiesta por equipos: la partida se ve en la tele y cada jugador usa su celular como control. Escanea el QR y a jugar, sin instalar nada.">
 <link rel="canonical" href="__BASE__/">
 <meta property="og:type" content="website">
@@ -25,7 +25,19 @@
 <meta name="twitter:image" content="__BASE__/og-image.jpg">
 <meta name="twitter:image:alt" content="Letramanía: rueda de letras y el lema «la tele como tablero y tu celular como control»">
 <title>Letramanía</title><link rel="stylesheet" href="/style.css">
-<style>.w{max-width:480px;margin:0 auto;padding:40px 16px;display:flex;flex-direction:column;gap:14px;text-align:center}
-a{display:block;padding:18px;border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:800;font-size:20px}</style>
-</head><body><div class="w"><h1>Letra<span style="color:var(--B)">manía</span></h1>
-<a href="/play">📱 Jugar (celular)</a><a href="/tv">📺 Pantalla de la tele</a><a href="/host">🎙️ Presentador</a></div></body></html>
+<style>
+body{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(100deg,var(--A) 0 50%,var(--B) 50.1%) fixed}
+main{width:100%;max-width:460px;background:#fff;border-radius:28px;padding:32px 22px 24px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 10px 0 rgba(29,15,58,.28)}
+h1{margin:0;font-size:clamp(40px,13vw,58px);font-weight:400}h1 span{color:var(--A)}
+p{margin:0 0 10px;font-size:19px;font-weight:700;line-height:1.35;color:var(--muted);text-wrap:balance}
+a{display:flex;align-items:center;gap:14px;padding:12px;border-radius:18px;background:var(--papel);color:var(--tinta);text-decoration:none;font-weight:900;font-size:21px;text-align:left;line-height:1.15}
+a small{display:block;font-size:16px;font-weight:700;color:var(--muted);margin-top:2px}
+a i{flex:none;width:52px;height:52px;border-radius:14px;background:var(--tinta);color:#fff;display:grid;place-items:center;font-size:30px}
+a:hover{background:var(--linea)}a:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+</style>
+</head><body><main><h1 class="logo">Letra<span>manía</span></h1>
+<p>Dos equipos, la tele como tablero y tu celular como control</p>
+<a href="/tv"><i>📺</i><span>Abrir en la tele<small>Crea la sala y muestra el QR</small></span></a>
+<a href="/play"><i>📱</i><span>Jugar<small>Entra desde tu celular</small></span></a>
+<a href="/host"><i>🎙️</i><span>Presentar<small>Lee las preguntas y maneja la partida</small></span></a></main>
+<script src="/iconos.js"></script><script>document.querySelectorAll('i').forEach((i) => { i.innerHTML = conIconos(i.textContent); });</script></body></html>
