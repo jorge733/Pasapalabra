@@ -691,7 +691,7 @@ function render() {
     const n = T.letras.length, R = 44;
     const letras = T.letras.map((l, k) => {
       const a = -Math.PI / 2 + (2 * Math.PI * k) / n;
-      return `<div id="l-${t}-${k}" class="l ${l.estado} ${k === T.idx && r.stage === 'play' ? 'cur' : ''}" style="--d:${k * 35};left:${50 + R * Math.cos(a)}%;top:${50 + R * Math.sin(a)}%">${l.letra}</div>`;
+      return `<div id="l-${t}-${k}" class="l ${l.estado} ${l.pasada ? 'pasada' : ''} ${k === T.idx && r.stage === 'play' ? 'cur' : ''}" style="--d:${k * 35};left:${50 + R * Math.cos(a)}%;top:${50 + R * Math.sin(a)}%">${l.letra}</div>`;
     }).join('');
     const c = r.actual;
     const pend = T.letras.filter((l) => l.estado === 'pendiente').length;
@@ -704,14 +704,14 @@ function render() {
       return `<div class="lado ${x} ${on ? 'on' : ''}"><div class="nom">${esc(S.teams[x].name)}</div>${on && r.stage === 'play' ? '<div class="juega">▶ Juega</div>' : on && r.stage === 'listo' ? '<div class="juega">⏸ Se prepara</div>' : ''}
         <div class="circulo ${x} ${on && sg <= 10 && r.stage === 'play' ? 'bajo' : ''}" style="--p:${Math.round((100 * E.tiempo) / total)}">${sg}</div>
         <div class="statsT"><span class="ok">✔ ${ac}</span><span class="ko">✘ ${fa}</span></div>
-        <div class="mini">${E.letras.map((l) => `<b class="${l.estado}">${l.letra}</b>`).join('')}</div></div>`;
+        <div class="mini">${E.letras.map((l) => `<b class="${l.estado}${l.pasada ? ' pasada' : ''}">${l.letra}</b>`).join('')}</div></div>`;
     };
     let flash = '';
     const u = r.ultimo;
     if (u && Date.now() < flashHasta) {
       if (u.tipo === 'acierto') flash = `<div class="flash" style="--c:var(--ok)">✔ ¡Correcto!</div>`;
       else if (u.tipo === 'fallo') flash = `<div class="flash" style="--c:var(--ko)">✘ Incorrecto<small>Era: ${esc(u.correcta.toUpperCase())}</small></div>`;
-      else if (u.tipo === 'paso') flash = `<div class="flash" style="--c:var(--paso)">⏭ ¡Pasapalabra!</div>`;
+      else if (u.tipo === 'paso') flash = `<div class="flash" style="--c:var(--pasada);color:var(--tinta)">⏭ ¡Pasapalabra!</div>`;
       else if (u.tipo === 'tiempo') flash = `<div class="flash" style="--c:var(--ko)">⏰ ¡Se acabó el tiempo!</div>`;
     }
     if (r.stage === 'resumen' && r.resumen) {

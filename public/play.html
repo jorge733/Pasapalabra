@@ -297,7 +297,7 @@ function vista() {
     case 'rueda': {
       const r = S.rueda, total = (S.tiempoBase + S.teams[mt].bonus) * 1000, E = r.eq[mt];
       const cuenta = (est) => E.letras.filter((l) => l.estado === est).length;
-      const miniR = `<div class="miniR">${E.letras.map((l) => `<b class="${l.estado}">${l.letra}</b>`).join('')}</div>`;
+      const miniR = `<div class="miniR">${E.letras.map((l) => `<b class="${l.estado}${l.pasada ? ' pasada' : ''}">${l.letra}</b>`).join('')}</div>`;
       const cab = cabM('rueda', 'La Rueda Final', 0, 0, `✔ ${cuenta('acierto')} · ✘ ${cuenta('fallo')}`);
       if (r.stage === 'resumen' && r.resumen) {
         const R = r.resumen, mio = R.team === mt;

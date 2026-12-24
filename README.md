@@ -99,7 +99,7 @@ Para jugar **una sola persona con el presentador**, elige **«👤 Solitario»**
 - Si el jugador falla, la pregunta se pierde (no hay rebote al otro equipo).
 - En las pruebas por turnos juega un solo turno.
 - **Adivina la cifra:** exacto 12 s; a menos de un 10 % 8 s; a menos de un 25 % 5 s.
-- **La Rueda Final:** una sola rueda con 100 s más lo ganado. Si falla o pasa, sigue con la siguiente letra pendiente; se gana completando la rueda entera sin fallos (el «bote»).
+- **La Rueda Final:** una sola rueda con 100 s más lo ganado. Si falla o pasa, sigue con la siguiente letra pendiente (las pasadas quedan en amarillo hasta responderlas); se gana completando la rueda entera sin fallos (el «bote»).
 
 ## Qué necesitas
 
