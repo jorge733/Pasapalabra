@@ -5,7 +5,7 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0d0b1f">
+<meta name="theme-color" content="#6231e6">
 <meta name="description" content="Abre esta página en la pantalla que vas a transmitir al Chromecast: ahí se ve la partida y el QR para que entren los jugadores.">
 <link rel="canonical" href="__BASE__/tv">
 <meta property="og:type" content="website">
@@ -29,472 +29,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-<style>
-  body{overflow:hidden;font-size:2.2vmin}
-  #app{position:fixed;inset:0;display:flex;flex-direction:column}
-  header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:2vmin 4vmin}
-  header .score{justify-self:end}
-  #reloj{display:flex;align-items:center;gap:1.5vmin;background:var(--panel);border-radius:999px;padding:.8vmin 3vmin;font-weight:900;font-size:5.5vmin;min-width:20vmin;justify-content:center;border:.5vmin solid var(--pend);transition:background .3s,border-color .3s}
-  #reloj:empty{visibility:hidden}
-  #reloj.bajo{background:var(--ko);border-color:#fff;animation:latido 1s infinite}
-  #reloj.parado{opacity:.55}
-  #reloj small{font-size:2vmin;color:var(--muted);font-weight:800}
-  @keyframes latido{50%{transform:scale(1.08)}}
-  .logo{font-weight:900;font-size:4.2vmin;letter-spacing:.02em}
-  .logo span{color:var(--B)}
-  .presenta{font-size:2.8vmin;font-weight:800;color:var(--muted);margin-top:.3vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
-  .presenta b{color:var(--ink)}
-  .presenta:empty{display:none}
-  .score{display:flex;gap:2vmin}
-  .score .t{background:var(--panel);border-left:1vmin solid var(--team);border-radius:1.5vmin;padding:1vmin 2.2vmin;min-width:22vmin}
-  .score .n{font-size:2vmin;color:var(--muted);font-weight:800}
-  .score .v{font-size:4vmin;font-weight:900}
-  main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 4vmin 4vmin;position:relative;min-height:0}
-  .big{font-size:6vmin;font-weight:900;text-align:center;line-height:1.15}
-  .sub{font-size:3vmin;color:var(--muted);text-align:center;max-width:70vw;margin:2vmin auto 0;line-height:1.4}
-
-  /* lobby */
-  .lobby{display:grid;grid-template-columns:auto 1fr;gap:6vmin;align-items:center}
-  .qr{background:#fff;padding:2vmin;border-radius:2vmin;width:42vmin}
-  .qr img{width:100%;display:block}
-  .url{font-size:2.6vmin;color:var(--muted);margin-top:1.5vmin;text-align:center;max-width:46vmin;margin-inline:auto;overflow-wrap:anywhere}
-  .codigoSala{font-size:3.4vmin;font-weight:800;text-align:center;margin-top:2vmin;color:var(--muted)}
-  .codigoSala b{color:var(--ink);font-size:6vmin;letter-spacing:1.2vmin;margin-left:1vmin}
-  .equipos{display:grid;grid-template-columns:1fr 1fr;gap:3vmin;margin-top:4vmin}
-  .equipo{background:var(--panel);border-top:1vmin solid var(--team);border-radius:2vmin;padding:2vmin 3vmin;min-height:24vmin}
-  .equipo h3{margin:0 0 1vmin;font-size:3.2vmin;color:var(--team)}
-  .equipo li{font-size:3vmin;font-weight:800;list-style:none;margin:.5vmin 0}
-  .equipo ul{padding:0;margin:0}
-
-  /* quiz */
-  .q{width:min(90vw,150vmin)}
-  .qtxt{font-size:5.4vmin;font-weight:900;text-align:center;margin-bottom:4vmin;line-height:1.2}
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:2.5vmin}
-  .opt{padding:3vmin;border-radius:2vmin;font-size:4vmin;font-weight:900;display:flex;gap:2vmin;align-items:center;transition:opacity .3s,transform .3s}
-  .opt .k{width:6vmin;height:6vmin;border-radius:50%;background:rgba(0,0,0,.25);display:grid;place-items:center;flex:none}
-  .opt.dim{opacity:.25}.opt.win{transform:scale(1.04);outline:.6vmin solid #fff}
-  .o0{background:var(--o0)}.o1{background:var(--o1)}.o2{background:var(--o2)}.o3{background:var(--o3)}
-  .bar{height:1.4vmin;background:var(--pend);border-radius:1vmin;overflow:hidden;margin-top:4vmin}
-  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--B),var(--ko));transition:width .5s linear}
-  .estado{display:flex;justify-content:center;gap:3vmin;margin-top:3vmin;font-size:3vmin;font-weight:800}
-  .estado .chip{opacity:.35}.estado .chip.on{opacity:1}
-
-  /* oculta */
-  .pista{font-size:3.4vmin;color:var(--muted);text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:.2em}
-  .tiles{display:flex;gap:1.2vmin;justify-content:center;margin:4vmin 0;flex-wrap:wrap}
-  .tile{width:9vmin;height:11vmin;border-radius:1.4vmin;background:var(--panel);border:.4vmin solid var(--pend);display:grid;place-items:center;font-size:7vmin;font-weight:900}
-  .tile.on{background:#fff;color:var(--bg);border-color:#fff;animation:pop .35s}
-  .tile.sp{background:none;border:0;width:4vmin}
-  /* La palabra vertical: la primera casilla de cada fila forma la palabra vertical */
-  .vgrid{display:flex;flex-direction:column;gap:.5vmin;align-items:flex-start;margin:1.2vmin auto;width:max-content;max-width:100%}
-  .vfila{display:flex;gap:.8vmin;align-items:center;border-radius:1.4vmin;padding:.4vmin;transition:background .3s}
-  .vfila .tile{width:5.6vmin;height:6.2vmin;font-size:4vmin;border-radius:1vmin}
-  .vfila .tile.ini{background:var(--o1);color:#fff;border-color:var(--o1)}
-  .vfila.cur{background:rgba(255,255,255,.12);box-shadow:0 0 0 .4vmin #fff}
-  .vfila.A .tile.on,.vfila.B .tile.on{background:var(--team);border-color:var(--team);color:#fff}
-  /* Bachillerato (Tuti Fruti): tablero con la letra, las categorías y una columna por equipo */
-  .bach{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4vmin;align-items:center;width:min(94vw,168vmin)}
-  .bletra{display:flex;flex-direction:column;align-items:center;gap:1.6vmin}
-  .bletra .tile{width:24vmin;height:27vmin;font-size:19vmin;border-radius:3.2vmin;box-shadow:0 0 0 .7vmin rgba(255,255,255,.18),0 2vmin 6vmin rgba(0,0,0,.45);flex:none}
-  .bletra small{font-size:2.3vmin;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.18em}
-  .bletra .rondas{display:flex;gap:1vmin}.bletra .rondas i{width:1.8vmin;height:1.8vmin;border-radius:50%;background:var(--pend)}
-  .bletra .rondas i.on{background:#fff}
-  .btab{display:grid;grid-template-columns:minmax(26vmin,auto) minmax(0,1fr) minmax(0,1fr);gap:1vmin 1.2vmin;align-items:stretch}
-  .btab .bh{display:flex;flex-direction:column;justify-content:flex-end;gap:.8vmin;padding:0 .4vmin .4vmin;font-weight:900;font-size:3vmin;color:var(--team);min-width:0}
-  .btab .bh .nb{display:flex;justify-content:space-between;align-items:baseline;gap:1vmin;white-space:nowrap;overflow:hidden}
-  .btab .bh .nb .cnt{color:var(--ink);font-size:2.4vmin}
-  .btab .bh .prog{height:1vmin;border-radius:1vmin;background:var(--pend);overflow:hidden}
-  .btab .bh .prog i{display:block;height:100%;background:var(--team);transition:width .4s}
-  .btab .bh.basta .nb .nom::after{content:' ✋'}
-  .bcat{display:flex;flex-direction:column;justify-content:center;background:rgba(255,255,255,.06);border-radius:1.4vmin;padding:1vmin 1.8vmin;min-height:8.4vmin}
-  .bcat b{font-size:3.2vmin;line-height:1.1}.bcat b .k{color:var(--muted);margin-right:1vmin}
-  .bcat small{font-size:2vmin;color:var(--muted);font-weight:800;margin-top:.4vmin}
-  .bcel{position:relative;display:flex;align-items:center;gap:1.2vmin;background:var(--panel);border-radius:1.4vmin;padding:1vmin 1.6vmin;min-height:8.4vmin;min-width:0;
-    border:.35vmin solid transparent;font-weight:900;font-size:3.3vmin;transition:background .3s,border-color .3s}
-  .bcel .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .bcel .ic{flex:none;width:4.4vmin;height:4.4vmin;border-radius:50%;display:grid;place-items:center;font-size:2.6vmin;color:#fff;background:var(--pend)}
-  .bcel .pt{flex:none;font-size:2.8vmin;padding:.2vmin 1.3vmin;border-radius:999px;background:var(--ok);color:#06240f;animation:pop .35s}
-  .bcel.pend{background:none;border:.35vmin dashed var(--pend);color:var(--muted);font-size:2.6vmin;justify-content:center}
-  .bcel.lista{background:color-mix(in srgb,var(--team) 22%,var(--panel));border-color:var(--team);color:var(--ink);font-size:2.6vmin;justify-content:center;animation:pop .35s}
-  .bcel.ok .ic,.bcel.si .ic{background:var(--ok)}
-  .bcel.duda .ic{background:#0ea5e9}
-  .bcel.mal,.bcel.no{color:var(--muted)}.bcel.mal .txt,.bcel.no .txt{text-decoration:line-through}.bcel.mal .ic,.bcel.no .ic{background:var(--ko)}
-  .bcel.vacia{color:var(--muted);background:rgba(34,29,77,.5)}
-  .bcel.gana{border-color:var(--ok);box-shadow:0 0 2.5vmin rgba(34,197,94,.35)}
-  .btot{display:flex;align-items:center;justify-content:center;gap:1vmin;font-size:5vmin;font-weight:900;color:var(--team);padding-top:.6vmin}
-  .btot.top{text-shadow:0 0 3vmin var(--team);animation:latido 1.4s ease-in-out 2}
-  .bley{display:flex;flex-wrap:wrap;justify-content:center;gap:1vmin 2.4vmin;margin-top:2.4vmin;font-size:2.2vmin;color:var(--muted);font-weight:800}
-  .bley span{display:inline-flex;align-items:center;gap:.8vmin}
-  .bley .ic{width:3vmin;height:3vmin;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:1.8vmin}
-  .bbanner{text-align:center;font-size:4.2vmin;font-weight:900;min-height:6vmin;margin-bottom:1.6vmin}
-  .bbanner .basta{display:inline-block;background:var(--team);color:#140f2e;padding:.6vmin 3vmin;border-radius:999px;animation:latido 1s infinite}
-  /* La Memoria: tablero de 3 × 3 casillas */
-  .mgrid{display:grid;grid-template-columns:repeat(3,22vmin);gap:1.6vmin;justify-content:center;margin:2vmin auto}
-  .mcel{height:15vmin;border-radius:2vmin;background:var(--panel);border:.5vmin solid var(--pend);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900}
-  .mcel .e{font-size:7.5vmin;line-height:1}.mcel .t{font-size:2.3vmin;margin-top:.6vmin;text-transform:uppercase}
-  .mcel .num{font-size:6vmin;color:var(--muted)}
-  .mcel.ver{background:#fff;color:var(--bg);border-color:#fff;animation:voltear .5s ease both}
-  .mcel.A,.mcel.B{border-color:var(--team);box-shadow:inset 0 0 0 .5vmin var(--team)}
-  .mcel.cur{border-color:#fff;box-shadow:0 0 0 .5vmin #fff,0 0 4vmin var(--o1);background:var(--o1);animation:latido 1.2s infinite}
-  .mcel.cur .num{color:#fff}
-  .tile .ord{position:absolute;top:.3vmin;left:.7vmin;font-size:2.2vmin;color:var(--B);font-weight:900}
-  .tile.on .ord{color:var(--o1)}
-  /* pruebas por turnos */
-  .letrasG{display:flex;gap:1.5vmin;justify-content:center;align-items:center;margin:1vmin 0 2vmin;font-size:3vmin;color:var(--muted);font-weight:900}
-  .letrasG .tile{width:10vmin;height:11vmin;font-size:7vmin}
-  .cols{display:grid;grid-template-columns:repeat(2,minmax(22vmin,30vmin));gap:.7vmin 5vmin;justify-content:center;margin:1.2vmin auto}
-  .cols div{background:var(--panel);border:.4vmin solid var(--pend);border-radius:1.2vmin;padding:.4vmin 2vmin;font-size:3vmin;font-weight:900;text-align:center}
-  .cols div.ok{background:var(--ok);border-color:var(--ok);color:#fff;opacity:.55}
-  /* La Memoria (como en el programa): columna de 9 barras que se llena de abajo hacia arriba */
-  .mcol{display:flex;flex-direction:column;gap:.7vmin;width:56vmin;margin:1.2vmin auto}
-  .mbar{height:4.8vmin;border-radius:1.2vmin;background:#6d4fd8;color:#fff;font-weight:900;font-size:3.2vmin;display:grid;place-items:center;letter-spacing:.04em;position:relative}
-  .mbar.vacia{background:none;border:.3vmin dashed var(--pend);color:var(--muted)}
-  .mbar .nb{position:absolute;left:1.4vmin;font-size:2vmin;opacity:.6}
-  .mbar.cur{background:var(--o1);box-shadow:0 0 0 .5vmin #fff;animation:latido 1.2s infinite}
-  .mbar.ver{animation:voltear .45s ease both}.mbar.A,.mbar.B{box-shadow:inset 0 0 0 .5vmin var(--team)}
-  /* pruebas por turnos: panel lateral del equipo que juega, con su reloj circular */
-  .tlayout{display:grid;grid-template-columns:30vmin minmax(0,1fr);gap:3vmin;width:min(92vw,170vmin);align-items:center}
-  .tlayout.der{grid-template-columns:minmax(0,1fr) 30vmin}.tlayout.der .tlado{order:2}
-  .tlado{background:var(--panel);border-radius:2vmin;border-top:1vmin solid var(--team);padding:2.5vmin 2vmin;text-align:center;display:flex;flex-direction:column;gap:1.6vmin;align-items:center;animation:resaltar 2s ease-in-out infinite}
-  .tnom{font-weight:900;font-size:3.6vmin;color:var(--team);line-height:1.1}
-  .tjug{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5vmin;font-size:2.4vmin;color:var(--muted);font-weight:800}
-  .tgana{font-size:2.6vmin;font-weight:900}
-  .tlayout .tcont{min-width:0;width:auto}
-  #reloj.oculto{visibility:hidden}
-  /* reloj circular (Letramanía): el aro se vacía a medida que pasa el tiempo */
-  .circulo{--p:100;width:20vmin;height:20vmin;border-radius:50%;display:grid;place-items:center;font-size:8vmin;font-weight:900;color:var(--ink);
-    background:radial-gradient(closest-side,var(--bg2) 76%,transparent 78% 100%),conic-gradient(var(--team) calc(var(--p) * 1%),var(--pend) 0)}
-  .circulo.bajo{animation:latido 1s infinite;color:var(--ko)}
-  .circulo.valor{--team:var(--o1);width:15vmin;height:15vmin;font-size:7.5vmin;margin:0 auto 1.5vmin}
-  /* La pista musical: la pareja que se enfrenta en cada canción */
-  .duelo{display:flex;align-items:center;justify-content:center;gap:2vmin;font-size:3.4vmin;font-weight:900}
-  .duelo b{color:var(--muted);font-size:2.8vmin}
-  /* La pista musical: notas que se mueven mientras suena la canción */
-  .notas{text-align:center;font-size:14vmin;margin:1vmin 0;opacity:.35;transition:opacity .4s}
-  .notas.on{opacity:1}
-  .notas span{display:inline-block}
-  .notas.on span{animation:bailar .6s ease-in-out infinite alternate}
-  @keyframes bailar{from{transform:translateY(-1.5vmin) rotate(-8deg)}to{transform:translateY(1.5vmin) rotate(8deg)}}
-  @media (prefers-reduced-motion: reduce){.notas.on span{animation:none}}
-  /* Pistas que despistan: la pista va en una barra con el marcador de cada equipo a los lados */
-  .barraPista{display:grid;grid-template-columns:15vmin 1fr 15vmin;background:var(--panel);border-radius:2vmin;overflow:hidden;margin:2.5vmin auto 1vmin;max-width:150vmin;box-shadow:0 1vmin 3vmin rgba(0,0,0,.35)}
-  .barraPista .mk{background:var(--team);color:#111;font-weight:900;font-size:6vmin;display:grid;place-items:center}
-  .barraPista .txt{padding:2.5vmin 3vmin;font-size:4.4vmin;font-weight:900;text-align:center;line-height:1.2;animation:pop .35s}
-  .pprev{font-size:2.8vmin;color:var(--muted);text-align:center;line-height:1.5;font-weight:800}
-  /* tabla de tiempo acumulado (antes de la Rueda Final) */
-  .acu{margin:2vmin auto 0;border-collapse:separate;border-spacing:.7vmin;font-weight:900}
-  .acu td,.acu th{padding:.5vmin 2vmin;border-radius:1vmin;font-size:2.6vmin}
-  .acu .A,.acu .B{background:var(--team);color:#111;min-width:11vmin;text-align:center}
-  .acu td.nom{background:var(--panel);min-width:52vmin;text-align:center}
-  .acu th.nom{color:var(--muted);letter-spacing:.15em;text-transform:uppercase;font-size:2.2vmin}
-  .acu tr.tot td{font-size:3.4vmin;padding:.8vmin 2vmin}.acu tr.tot td.nom{background:#6d28d9}
-  /* palabras ya acertadas, apiladas */
-  .actorT{display:flex;flex-direction:column;align-items:center;gap:1vmin}.actorT .ic{font-size:14vmin;line-height:1.1;animation:actuar 1.6s ease-in-out infinite}
-  @keyframes actuar{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg) translateY(-1vmin)}}
-  .apiladas{display:flex;flex-wrap:wrap;gap:.8vmin;justify-content:center;max-width:150vmin;margin:1vmin auto 0}
-  .apiladas span{background:#6d4fd8;color:#fff;border-radius:1vmin;padding:.3vmin 1.4vmin;font-weight:900;font-size:2.6vmin;letter-spacing:.05em}
-  .flashT{display:inline-block;padding:.6vmin 3vmin;border-radius:999px;color:#fff;animation:pop .35s}
-  .vfila.nadie .tile.on{background:var(--pend);border-color:var(--pend);color:var(--muted)}
-  @keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
-  .aviso{font-size:4.4vmin;font-weight:900;text-align:center;min-height:6vmin}
-
-  /* rueda */
-  .rueda-wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vmin;width:100%}
-  .rueda{position:relative;width:78vmin;height:78vmin}
-  .rueda .l{position:absolute;width:6.6vmin;height:6.6vmin;margin:-3.3vmin;border-radius:50%;display:grid;place-items:center;
-    font-weight:900;font-size:3.4vmin;background:var(--team);color:#111;transition:background .3s,transform .3s}
-  .rueda .l.acierto{background:var(--ok);color:#fff}
-  .rueda .l.fallo{background:var(--ko);color:#fff}
-  .rueda .l.cur{transform:scale(1.35);box-shadow:0 0 0 .5vmin #fff,0 0 4vmin var(--team)}
-  .centro{position:absolute;inset:14vmin;border-radius:50%;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vmin}
-  .centro .tipo{font-size:2.6vmin;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.1em}
-  .centro .letra{font-size:12vmin;font-weight:900;line-height:1;color:var(--team)}
-  .centro .def{font-size:3.2vmin;font-weight:800;line-height:1.25;margin-top:1.5vmin}
-  .lado{background:var(--panel);border-radius:2vmin;padding:2.5vmin;border-top:1vmin solid var(--team);text-align:center;opacity:.5;transition:opacity .3s}
-  .lado.on{opacity:1}
-  .lado .nom{font-weight:900;font-size:3vmin;color:var(--team)}
-  .lado .reloj{font-size:9vmin;font-weight:900}
-  .lado .cnt{font-size:2.8vmin;font-weight:800;color:var(--muted)}
-  .mini{display:flex;flex-wrap:wrap;gap:.5vmin;justify-content:center;margin-top:1.5vmin}
-  .mini b{width:2.6vmin;height:2.6vmin;border-radius:50%;background:var(--team);font-size:1.4vmin;display:grid;place-items:center;color:#111}
-  .mini b.acierto{background:var(--ok)}.mini b.fallo{background:var(--ko)}
-  .flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:9vmin;font-weight:900;padding:2vmin 6vmin;border-radius:3vmin;
-    background:var(--c);color:#fff;box-shadow:0 2vmin 8vmin rgba(0,0,0,.6);text-align:center;animation:popc .3s;z-index:5}
-  @keyframes popc{from{transform:translate(-50%,-50%) scale(.6)}to{transform:translate(-50%,-50%) scale(1)}}
-  .flash small{display:block;font-size:3.6vmin;font-weight:800;margin-top:1vmin}
-
-  /* resumen de la rueda: palabras que faltaron a un equipo */
-  .resumenR{width:min(94vw,160vmin);margin:0 auto;text-align:center}
-  .resumenR .big{color:var(--team)}
-  .resumenR .motivo{font-size:3.2vmin;font-weight:800;color:var(--muted);margin:1vmin 0 2.5vmin}
-  .resumenR h4{font-size:2.8vmin;margin:2vmin 0 1vmin;text-align:left;text-transform:uppercase;letter-spacing:.08em}
-  .resumenR h4.ko{color:var(--ko)}.resumenR h4.pe{color:#94a3b8}
-  .resumenR .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(36vmin,1fr));gap:1vmin}
-  .resumenR .pal{display:flex;align-items:center;gap:1.5vmin;background:var(--panel);border-radius:1.5vmin;padding:1vmin 1.5vmin;text-align:left;animation:popc2 .35s both;animation-delay:calc(var(--d) * 60ms)}
-  .resumenR .pal i{flex:none;width:5vmin;height:5vmin;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:2.8vmin;color:#fff;background:var(--c)}
-  .resumenR .pal b{font-size:3vmin;font-weight:900;letter-spacing:.03em}
-  .resumenR .pal small{display:block;font-size:1.8vmin;color:var(--muted);font-weight:700}
-  @keyframes popc2{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
-
-  .pausa{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;font-size:8vmin;font-weight:900;z-index:9}
-  .nuevaSala{display:block;margin:1.2vmin auto 0;background:var(--panel);color:var(--muted);font-size:2vmin;font-weight:800;padding:.8vmin 2vmin;border-radius:99px}
-  .nuevaSala.seguro{background:var(--ko);color:#fff}
-  .nuevaSala small{display:block;font-size:1.7vmin;font-weight:600}
-  #sonido{position:fixed;bottom:2vmin;right:2vmin;background:var(--panel);padding:1.5vmin 2.5vmin;font-size:2.2vmin;z-index:10}
-
-  /* ================= ANIMACIONES ================= */
-  /* fondo animado */
-  .fondo{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;
-    background:radial-gradient(circle at 20% 30%,rgba(139,92,246,.22),transparent 28%),radial-gradient(circle at 80% 70%,rgba(245,158,11,.16),transparent 30%),radial-gradient(circle at 60% 15%,rgba(37,99,235,.14),transparent 25%);
-    animation:deriva 22s ease-in-out infinite alternate}
-  @keyframes deriva{to{transform:translate(6vmax,-4vmax) rotate(8deg)}}
-  body{background:var(--bg)}
-  /* cada pantalla nueva (pregunta, prueba, turno) entra con movimiento */
-  .vista{animation:entrar .55s cubic-bezier(.2,.9,.3,1.2) both;width:100%;display:flex;justify-content:center}
-  @keyframes entrar{from{opacity:0;transform:translateY(4vmin) scale(.97)}to{opacity:1;transform:none}}
-  .vista .pista{animation:bajar .5s both}
-  .vista .qtxt{animation:subir .55s .1s both}
-  .vista .opt{animation:subir .5s both}
-  .vista .opt:nth-child(1){animation-delay:.2s}.vista .opt:nth-child(2){animation-delay:.3s}
-  .vista .opt:nth-child(3){animation-delay:.4s}.vista .opt:nth-child(4){animation-delay:.5s}
-  .vista .estado{animation:subir .5s .5s both}
-  @keyframes subir{from{opacity:0;transform:translateY(3vmin)}to{opacity:1;transform:none}}
-  @keyframes bajar{from{opacity:0;transform:translateY(-2vmin)}to{opacity:1;transform:none}}
-  .opt.win{animation:ganadora .7s ease both}
-  @keyframes ganadora{0%{transform:scale(1)}40%{transform:scale(1.1);box-shadow:0 0 6vmin rgba(255,255,255,.6)}100%{transform:scale(1.04)}}
-  /* fichas que se dan vuelta */
-  .tile.on{animation:voltear .5s ease both}
-  @keyframes voltear{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
-  .tile:not(.on){animation:latidoSuave 2.4s ease-in-out infinite}
-  @keyframes latidoSuave{50%{border-color:var(--muted)}}
-  /* intro de cada prueba */
-  .intro-icono{font-size:16vmin;line-height:1;animation:girarEntrar .8s cubic-bezier(.2,.9,.3,1.4) both}
-  @keyframes girarEntrar{from{opacity:0;transform:scale(.2) rotate(-200deg)}to{opacity:1;transform:none}}
-  .intro-titulo{animation:zoom .6s .15s cubic-bezier(.2,.9,.3,1.3) both}
-  @keyframes zoom{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
-  .intro-texto{animation:subir .6s .45s both}
-  .intro-cuenta{animation:latido 1s infinite}
-  /* rueda */
-  .rueda .l{animation:aparecer .45s calc(var(--d) * 1ms) cubic-bezier(.2,.9,.3,1.5) both}
-  @keyframes aparecer{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
-  .rueda .l.cur{animation:brillo 1.2s ease-in-out infinite}
-  @keyframes brillo{0%,100%{transform:scale(1.3);box-shadow:0 0 0 .5vmin #fff,0 0 3vmin var(--team)}50%{transform:scale(1.45);box-shadow:0 0 0 .7vmin #fff,0 0 7vmin var(--team)}}
-  .rueda .l.acierto,.rueda .l.fallo{animation:sello .6s ease both}
-  @keyframes sello{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(20deg)}100%{transform:none}}
-  .centro{animation:centroEntra .6s .2s both}
-  @keyframes centroEntra{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-  .centro .letra{animation:zoom .45s cubic-bezier(.2,.9,.3,1.4) both}
-  .lado.on{animation:resaltar 2s ease-in-out infinite}
-  @keyframes resaltar{50%{box-shadow:0 0 4vmin var(--team)}}
-  /* marcador */
-  .score .t.bump{animation:bump .7s ease}
-  @keyframes bump{30%{transform:scale(1.18);box-shadow:0 0 4vmin var(--team)}}
-  .flotante{position:fixed;z-index:20;font-weight:900;font-size:5vmin;color:var(--ok);text-shadow:0 .4vmin 1.5vmin rgba(0,0,0,.6);pointer-events:none;animation:flotar 1.6s ease-out forwards}
-  @keyframes flotar{from{opacity:0;transform:translateY(2vmin) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.2)}to{opacity:0;transform:translateY(-12vmin) scale(1)}}
-  /* destello de color al presionar «¡Lo sé!» y temblor al fallar */
-  .destello{position:fixed;inset:0;z-index:15;pointer-events:none;background:radial-gradient(circle,var(--c) 0%,transparent 70%);animation:destello .7s ease-out forwards}
-  @keyframes destello{from{opacity:.75}to{opacity:0}}
-  #app.temblor{animation:temblor .45s}
-  @keyframes temblor{20%{transform:translateX(-1.5vmin)}40%{transform:translateX(1.5vmin)}60%{transform:translateX(-1vmin)}80%{transform:translateX(1vmin)}}
-  /* lobby */
-  .qr{animation:flotarQR 4s ease-in-out infinite}
-  @keyframes flotarQR{50%{transform:translateY(-1.5vmin) rotate(-1deg)}}
-  .equipo li{animation:subir .4s both}
-  /* final */
-  .fin-titulo{animation:rebote 1s cubic-bezier(.2,.9,.3,1.6) both}
-  @keyframes rebote{from{opacity:0;transform:scale(.3) translateY(-10vmin)}to{opacity:1;transform:none}}
-  .trofeo{margin-bottom:2vmin;font-size:16vmin;animation:girarEntrar 1s both,flotarQR 3s 1s ease-in-out infinite}
-  #confeti{position:fixed;inset:0;z-index:30;pointer-events:none}
-  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  /* ================= SISTEMA COMÚN DE LAS PRUEBAS ================= */
-  .prueba .opts{width:100%}
-  .prueba{width:min(94vw,166vmin);display:flex;flex-direction:column;align-items:center;gap:2.2vmin}
-  .cabP{display:flex;align-items:center;justify-content:center;gap:1.4vmin 2.4vmin;flex-wrap:wrap}
-  .badgeP{display:inline-flex;align-items:center;gap:1.2vmin;background:var(--panel);border:.3vmin solid rgba(255,255,255,.12);border-radius:999px;padding:.6vmin 2.6vmin .6vmin .7vmin;font-weight:900;font-size:2.6vmin;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-  .badgeP i{font-style:normal;width:4.8vmin;height:4.8vmin;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:2.8vmin;letter-spacing:0}
-  .dotsP{display:inline-flex;gap:.8vmin;align-items:center}
-  .dotsP i{width:1.6vmin;height:1.6vmin;border-radius:1vmin;background:var(--pend);transition:width .3s,background .3s}
-  .dotsP i.on{background:var(--muted)}.dotsP i.cur{background:#fff;width:4.4vmin}
-  .dotsP i.h.A{background:var(--A)}.dotsP i.h.B{background:var(--B)}.dotsP i.h.nadie{background:#5b5694}
-  .dotsP i.h.AB{background:linear-gradient(90deg,var(--A) 50%,var(--B) 50%)}
-  .nP{font-size:2.3vmin;color:var(--muted);font-weight:900;margin-left:.6vmin;white-space:nowrap}
-  .valP{background:linear-gradient(135deg,#15803d,#22c55e);color:#04210d;border-radius:999px;padding:.5vmin 2.2vmin;font-weight:800;font-size:2.4vmin;white-space:nowrap}
-  .valP b{font-weight:900;font-size:2.9vmin}
-  .escP{display:inline-flex;gap:.6vmin;background:rgba(0,0,0,.25);border-radius:999px;padding:.5vmin}
-  .escP span{padding:.4vmin 1.6vmin;border-radius:999px;font-weight:900;font-size:2.4vmin;color:var(--muted)}
-  .escP span.pas{text-decoration:line-through;opacity:.45}
-  .escP span.cur{background:linear-gradient(135deg,#15803d,#22c55e);color:#04210d;font-size:2.9vmin;animation:pop .35s}
-  .subP{font-size:2.6vmin;color:var(--muted);font-weight:800;text-align:center}
-  .tarjeta{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:.3vmin solid rgba(255,255,255,.1);border-radius:3vmin;padding:3vmin 4vmin;box-shadow:0 2vmin 6vmin rgba(0,0,0,.35);width:100%}
-  .enun{font-size:5.4vmin;font-weight:900;text-align:center;line-height:1.18;text-wrap:balance}
-  .enun.m{font-size:4.4vmin}.enun.s{font-size:3.6vmin}
-  .tarjeta.cita{position:relative;padding:4vmin 8vmin}
-  .tarjeta.cita::before,.tarjeta.cita::after{position:absolute;font-size:16vmin;line-height:1;color:var(--A);opacity:.55;font-family:Georgia,serif}
-  .tarjeta.cita::before{content:'“';left:2vmin;top:0}.tarjeta.cita::after{content:'”';right:2vmin;bottom:-6vmin}
-  .pistaP{display:inline-flex;align-items:baseline;gap:1.4vmin;background:var(--panel);border-radius:999px;padding:1vmin 3.2vmin;font-size:3.4vmin;font-weight:900;max-width:100%;text-align:center}
-  .pistaP small{font-size:2.1vmin;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
-  .pistaP.modo{background:color-mix(in srgb,var(--B) 25%,var(--panel));color:#fde68a}
-  .revP{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:.6vmin 2vmin;background:color-mix(in srgb,var(--ok) 16%,var(--panel));border:.5vmin solid var(--ok);border-radius:2.4vmin;padding:1.4vmin 4vmin;font-weight:900;box-shadow:0 0 5vmin rgba(34,197,94,.3);animation:revelar .55s cubic-bezier(.2,.9,.3,1.4) both;max-width:100%}
-  .revP small{font-size:2.3vmin;color:#86efac;text-transform:uppercase;letter-spacing:.14em}
-  .revP b{font-size:5.2vmin;text-align:center}.revP .uni{font-size:3.4vmin;color:#86efac}
-  @keyframes revelar{from{opacity:0;transform:scale(.7) translateY(2vmin)}to{opacity:1;transform:none}}
-  .avisoP{min-height:7vmin;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1vmin}
-  .pill{display:inline-flex;align-items:center;gap:1.2vmin;padding:1vmin 3.4vmin;border-radius:999px;font-size:3.6vmin;font-weight:900;background:var(--team,var(--panel));color:#140f2e;animation:pop .35s;text-align:center}
-  .pill.buzz{animation:pop .35s,latido 1s .35s infinite}
-  .pill.gris{background:var(--panel);color:var(--muted);font-size:3vmin}
-  .pill.ok{background:var(--ok);color:#04210d}.pill.ko{background:var(--ko);color:#fff}
-  .pensarP{display:flex;flex-direction:column;align-items:center;gap:1.2vmin;color:var(--muted);font-weight:900;font-size:3vmin}
-  .barrita{width:44vmin;height:1.2vmin;border-radius:1vmin;background:var(--pend);overflow:hidden}
-  .barrita i{display:block;height:100%;background:var(--B);transition:width .5s linear}
-  /* tarjetas de equipo */
-  .eqsP{display:grid;grid-template-columns:repeat(2,minmax(0,50vmin));gap:3vmin;justify-content:center;width:100%}
-  .eqsP.uno{grid-template-columns:minmax(0,56vmin)}
-  .eqP{display:flex;align-items:center;gap:1.6vmin;background:var(--panel);border-radius:2vmin;padding:1.1vmin 1.8vmin;border-left:1vmin solid var(--team);min-height:8vmin;min-width:0;transition:opacity .3s,box-shadow .3s,transform .3s}
-  .eqP .ic{width:5vmin;height:5vmin;border-radius:50%;display:grid;place-items:center;font-size:2.7vmin;background:color-mix(in srgb,var(--team) 28%,transparent);flex:none;font-weight:900}
-  .eqP .tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
-  .eqP .tx b{font-size:2.9vmin;color:var(--team);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .eqP .tx span{font-size:2.3vmin;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .eqP .pt{flex:none;font-size:3vmin;font-weight:900;padding:.3vmin 1.6vmin;border-radius:999px;background:var(--ok);color:#04210d;animation:pop .4s}
-  .eqP .seg{flex:none;font-size:6vmin;font-weight:900}
-  .eqP.grande{min-height:12vmin;padding:2vmin 3vmin}.eqP.grande .tx b{font-size:3.6vmin}
-  .eqP.listo .ic{background:var(--team);color:#140f2e}
-  .eqP.resp .ic{background:var(--team);color:#140f2e}.eqP.resp{box-shadow:inset 0 0 0 .3vmin var(--team)}
-  .eqP.apag{opacity:.55}
-  .eqP.bloq{opacity:.45;filter:saturate(.4)}.eqP.bloq .ic{background:var(--ko);color:#fff}
-  .eqP.buzz{box-shadow:0 0 0 .5vmin var(--team),0 0 5vmin var(--team);transform:scale(1.05)}.eqP.buzz .ic{background:var(--team);animation:latido .8s infinite}
-  .eqP.gana{box-shadow:0 0 0 .5vmin var(--ok),0 0 4vmin rgba(34,197,94,.45)}.eqP.gana .ic{background:var(--ok);color:#04210d}
-  /* fichas */
-  .tiles .tile{width:var(--tw,9vmin);height:calc(var(--tw,9vmin) * 1.2);font-size:calc(var(--tw,9vmin) * .72);border-radius:calc(var(--tw,9vmin) * .16)}
-  .tiles .tile.sp{width:calc(var(--tw,9vmin) * .4)}
-  .tiles{margin:1vmin 0;gap:calc(var(--tw,9vmin) * .13)}
-  .tile.okT{background:var(--ok);color:#fff;border-color:var(--ok)}
-  .tile.on.okT{animation:voltear .5s ease both}
-  .tile.sobra{background:var(--ko);color:#fff;border-color:var(--ko);position:relative;animation:caer .7s .4s cubic-bezier(.3,1.5,.5,1) both}
-  .tile.sobra small{position:absolute;top:100%;margin-top:.8vmin;font-size:2vmin;color:#fca5a5;letter-spacing:.1em;text-transform:uppercase}
-  @keyframes caer{from{opacity:0;transform:translateY(-8vmin) rotate(-25deg)}to{opacity:1;transform:rotate(-8deg)}}
-  .medidor{display:flex;align-items:center;gap:1.4vmin;font-weight:900;color:var(--muted);font-size:2.2vmin}
-  .barraV{width:44vmin;height:1.4vmin;border-radius:1vmin;background:var(--pend);overflow:hidden}
-  .barraV i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width .6s}
-  /* Siglas: la palabra de cada letra */
-  .siglaP{display:flex;gap:2vmin;justify-content:center;margin:1vmin 0}
-  .siglaP .sc{display:flex;flex-direction:column;align-items:center;gap:1.2vmin}
-  .siglaP .tile{width:var(--tw);height:calc(var(--tw) * 1.15);font-size:calc(var(--tw) * .7);border-radius:2vmin}
-  .siglaP .pal{font-size:2.6vmin;font-weight:900;color:#86efac;max-width:calc(var(--tw) + 6vmin);text-align:center;line-height:1.1;animation:subir .5s both}
-  /* Verdadero o falso / ¿Qué fue antes? */
-  .vfP{display:grid;grid-template-columns:1fr 1fr;gap:3vmin;width:100%}
-  .vfP.antes{grid-template-columns:1fr auto 1fr;align-items:stretch}
-  .vfC{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vmin;border-radius:2.6vmin;padding:2.6vmin 3vmin;min-height:20vmin;text-align:center;transition:opacity .4s,transform .4s,filter .4s}
-  .vfC.v{background:linear-gradient(160deg,#16a34a,#15803d)}.vfC.f{background:linear-gradient(160deg,#dc2626,#b91c1c)}
-  .vfC.o1{background:linear-gradient(160deg,#2563eb,#1d4ed8)}.vfC.o2{background:linear-gradient(160deg,#16a34a,#15803d)}
-  .vfC b{font-size:5.6vmin;font-weight:900;line-height:1.1}.vfP.antes .vfC b{font-size:4.2vmin}
-  .vfC .ic{width:7vmin;height:7vmin;border-radius:50%;background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:4vmin;font-weight:900}
-  .vfC .anio{font-size:4.4vmin;font-weight:900;background:rgba(0,0,0,.3);border-radius:1.4vmin;padding:.2vmin 2vmin;animation:pop .45s}
-  .vfC .quien{display:flex;gap:1vmin;flex-wrap:wrap;justify-content:center;min-height:0}.vfC .quien .chip{font-size:2.4vmin;animation:pop .4s}
-  .vfC.win{transform:scale(1.04);box-shadow:0 0 0 .7vmin #fff,0 0 6vmin rgba(255,255,255,.45)}
-  .vfC.dim{opacity:.3;filter:saturate(.4)}
-  .vs{align-self:center;font-size:5vmin;font-weight:900;color:var(--muted);background:var(--panel);border-radius:50%;width:11vmin;height:11vmin;display:grid;place-items:center;box-shadow:0 0 0 .5vmin var(--pend)}
-  /* Adivina la cifra: recta numérica */
-  .recta{position:relative;width:90%;height:17vmin;margin:0 auto}
-  .recta .linea{position:absolute;left:0;right:0;top:50%;height:.8vmin;border-radius:1vmin;background:linear-gradient(90deg,var(--pend),#5b5694,var(--pend))}
-  .recta .mk{position:absolute;top:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;animation:pop .5s both}
-  .recta .mk i{width:3.6vmin;height:3.6vmin;border-radius:50%;background:var(--team);margin-top:-1.8vmin;box-shadow:0 0 0 .5vmin var(--bg)}
-  .recta .mk span{font-size:2.6vmin;font-weight:900;white-space:nowrap;background:var(--panel);border-radius:1vmin;padding:.2vmin 1.2vmin;margin-top:.8vmin;color:var(--team)}
-  .recta .mk.ok i{background:var(--ok);width:4.6vmin;height:4.6vmin;margin-top:-2.3vmin}.recta .mk.ok span{color:#04210d;background:var(--ok)}
-  .recta .mk.ok{z-index:2}
-  .recta .mk.arriba{flex-direction:column-reverse;top:auto;bottom:50%}.recta .mk.arriba i{margin:0 0 -1.8vmin}.recta .mk.arriba span{margin:0 0 .8vmin}
-  .recta .mk.abajo span{margin-top:6vmin}
-  /* ¿Quién soy? y las pruebas con pistas: tarjetas que se destapan */
-  .pistasP{display:flex;flex-direction:column;gap:1.2vmin;width:100%;max-width:140vmin}
-  .pc{display:flex;align-items:center;gap:2vmin;background:var(--panel);border-radius:2vmin;padding:1.4vmin 2.4vmin;font-size:3.6vmin;font-weight:900;line-height:1.2;animation:voltearX .55s ease both;transition:opacity .3s}
-  .pc .n{flex:none;width:5.4vmin;height:5.4vmin;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:3vmin}
-  .pc .t{flex:1;min-width:0}
-  .pc.cur{background:linear-gradient(90deg,color-mix(in srgb,var(--B) 30%,var(--panel)),var(--panel));box-shadow:0 0 0 .4vmin var(--B);font-size:4.2vmin}
-  .pc.cur .n{background:var(--B);color:#140f2e}
-  .pc:not(.cur):not(.tapada){opacity:.8}
-  .pc.tapada{background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2vmin,transparent 2vmin 4vmin);border:.3vmin dashed var(--pend);color:var(--muted);animation:none}
-  .pistasP.compacta .pc{font-size:3vmin;padding:1vmin 2vmin}.pistasP.compacta .pc.cur{font-size:3.8vmin}
-  @keyframes voltearX{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
-  /* ecualizador de las pruebas musicales */
-  .eqz{display:flex;gap:1vmin;align-items:flex-end;height:11vmin}
-  .eqz i{width:2.4vmin;height:30%;border-radius:1vmin;background:linear-gradient(0deg,var(--A),var(--B));opacity:.35}
-  .eqz.on i{opacity:1;animation:eqz .9s ease-in-out calc(var(--k) * -.17s) infinite alternate}
-  @keyframes eqz{0%{height:20%}50%{height:100%}100%{height:45%}}
-  /* Completa el refrán */
-  .refranP .rayas{color:var(--muted);letter-spacing:.2em}
-  .refranP .fin{color:var(--ok);animation:revelar .55s both}
-  /* La palabra vertical */
-  .vfila .vn{width:4vmin;text-align:center;font-weight:900;color:var(--muted);font-size:2.4vmin}
-  .vfila .tile.ini{background:var(--B);color:#140f2e;border-color:var(--B)}
-  /* pruebas por turnos */
-  .progT{display:flex;gap:.8vmin;align-items:center;justify-content:center;flex-wrap:wrap}
-  .progT i{width:2.6vmin;height:2.6vmin;border-radius:.7vmin;background:var(--pend);transition:background .3s}
-  .progT i.ok{background:var(--ok)}.progT i.ko{background:var(--ko)}.progT i.paso{background:#6366f1}
-  .progT i.cur{box-shadow:0 0 0 .4vmin #fff}
-  .progT .grp{display:inline-flex;gap:.6vmin;align-items:center;background:rgba(255,255,255,.05);border-radius:1.4vmin;padding:.6vmin 1.2vmin;margin:0 .6vmin}
-  .progT .grp b{font-size:2.6vmin;margin-right:.4vmin}
-  .statsT{display:flex;gap:1.4vmin;justify-content:center;font-weight:900;font-size:2.8vmin}
-  .statsT span{background:rgba(0,0,0,.25);border-radius:999px;padding:.2vmin 1.6vmin}
-  .statsT .ok{color:var(--ok)}.statsT .ko{color:#fca5a5}.statsT .pt{background:var(--ok);color:#04210d}
-  .finT{display:flex;align-items:baseline;gap:2vmin;font-weight:900;font-size:4.4vmin}
-  .numG{font-size:14vmin;font-weight:900;line-height:1;color:var(--team,var(--ink))}
-  .finT .pt{background:var(--ok);color:#04210d;border-radius:999px;padding:.4vmin 2.4vmin;font-size:4.4vmin;align-self:center}
-  .cols div{padding:.2vmin 2vmin;font-size:2.8vmin}
-  .cols .ch{font-size:2vmin;color:var(--muted);text-transform:uppercase;letter-spacing:.18em;text-align:center;font-weight:900}
-  .barrasP{display:flex;flex-direction:column;gap:2.4vmin;width:min(100%,120vmin);margin:2vmin 0}
-  .bfila{display:grid;grid-template-columns:30vmin 1fr auto;grid-template-rows:auto auto;align-items:center;gap:.6vmin 2vmin;background:var(--panel);border-radius:2vmin;padding:2vmin 3vmin;border-left:1vmin solid var(--team)}
-  .bfila .bn{font-size:3.6vmin;font-weight:900;color:var(--team);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bfila .bv{font-size:5vmin;font-weight:900}
-  .bfila small{grid-column:2/4;font-size:2.4vmin;color:var(--muted);font-weight:800}
-  .bbar{height:3vmin;border-radius:2vmin;background:var(--pend);overflow:hidden}
-  .bbar i{display:block;height:100%;background:var(--team);border-radius:2vmin;animation:crecer 1s cubic-bezier(.2,.9,.3,1) both}
-  @keyframes crecer{from{width:0}}
-  .bfila.top{box-shadow:0 0 0 .5vmin var(--team),0 0 5vmin color-mix(in srgb,var(--team) 50%,transparent)}
-  /* presentación de cada prueba y final */
-  .introP{display:flex;flex-direction:column;align-items:center;gap:2.2vmin;text-align:center;width:min(92vw,140vmin)}
-  .introP .reglas{font-size:3.4vmin;font-weight:800;line-height:1.4;color:var(--ink)}
-  .premioP{display:inline-block;margin-top:2vmin;background:linear-gradient(135deg,#15803d,#22c55e);color:#04210d;border-radius:999px;padding:.8vmin 3vmin;font-weight:900;font-size:3vmin}
-  .introCuenta{display:flex;align-items:center;gap:1.4vmin;color:var(--muted);font-weight:900;font-size:2.6vmin}
-  .circulo.mini{width:6vmin;height:6vmin;font-size:2.6vmin;--team:var(--B)}
-  .intro-num{animation:bajar .5s both}
-  .noche{display:flex;flex-direction:column;align-items:center;gap:.6vmin;margin-top:2.5vmin;font-weight:900}
-  .noche small{color:var(--muted);font-size:2.2vmin;text-transform:uppercase;letter-spacing:.12em}
-  .noche div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2vmin;font-size:3vmin;background:var(--panel);border-radius:2vmin;padding:1vmin 2.5vmin}
-  .noche span{color:var(--team);overflow-wrap:anywhere}.noche span.A{text-align:right}.noche b{font-size:4.6vmin;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .destac{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6vmin;width:min(94vw,160vmin);margin-top:1.5vmin}
-  .destac>div{flex:1 1 32vmin;max-width:40vmin;min-width:0;background:var(--panel);border-radius:2vmin;border-bottom:.7vmin solid var(--team);padding:1.4vmin 1.8vmin;display:flex;flex-direction:column;gap:.3vmin;animation:subir .6s both}
-  .destac small{color:var(--muted);font-weight:800;font-size:2vmin;overflow-wrap:anywhere}.destac b{font-size:3.2vmin;line-height:1.15;color:var(--team);overflow-wrap:anywhere}.destac span{font-size:2.3vmin;font-weight:800}
-  .fin .trofeo{font-size:10vmin;margin-bottom:0}.fin .pod{padding:2vmin 3vmin;gap:.8vmin}
-  /* reacciones de los jugadores: suben por los bordes, cada equipo por su lado, para no tapar la partida */
-  #reacciones{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
-  .rx{position:absolute;bottom:2vmin;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:8vmin;line-height:1;animation:rxSube 3.4s ease-out both}
-  .rx span{margin-top:.6vmin;font-size:2vmin;font-weight:900;background:var(--team);color:#140f2e;border-radius:999px;padding:.4vmin 1.2vmin;white-space:nowrap}
-  @keyframes rxSube{0%{opacity:0;transform:translate(-50%,6vmin) scale(.4)}12%{opacity:1;transform:translate(-50%,0) scale(1.15)}20%{transform:translate(-50%,-5vh) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-65vh)}}
-  .podioP{display:grid;grid-template-columns:1fr 1fr;gap:4vmin;width:min(100%,110vmin);margin-top:2vmin}
-  .podioP.uno{grid-template-columns:minmax(0,60vmin);justify-content:center}
-  .pod{position:relative;background:var(--panel);border-radius:2.6vmin;padding:3vmin;border-top:1.2vmin solid var(--team);display:flex;flex-direction:column;gap:1.2vmin;align-items:center;animation:subir .6s .3s both}
-  .pod h3{margin:0;font-size:3.6vmin;color:var(--team)}
-  .pod .bbar{width:100%}
-  .pod.gana{box-shadow:0 0 0 .5vmin var(--team),0 0 6vmin color-mix(in srgb,var(--team) 55%,transparent);transform:scale(1.04)}
-  .corona{position:absolute;top:-6vmin;font-size:8vmin;animation:girarEntrar .8s .8s both}
-  /* Rueda: quién juega */
-  .lado .juega{display:inline-block;background:var(--team);color:#140f2e;border-radius:999px;padding:.2vmin 1.6vmin;font-weight:900;font-size:2.2vmin;margin-top:.6vmin}
-  .lado .circulo{width:22vmin;height:22vmin;font-size:9vmin}
-  .lado .statsT{margin-top:.4vmin}
-  .vista .tarjeta{animation:subir .55s .1s both}
-  .vista .eqP{animation:subir .5s .35s backwards}
-  .vista .vfC{animation:subir .5s .2s backwards}.vista .vfC:nth-child(2){animation-delay:.3s}.vista .vfC:nth-child(3){animation-delay:.4s}
-</style>
+<link rel="stylesheet" href="/tv.css">
 </head><body>
-<div class="fondo"></div>
+<div class="fondo" aria-hidden="true"><i style="left:-6vmin;top:-14vmin;rotate:-12deg">L</i><i style="left:24vmin;top:44vmin;rotate:9deg">E</i><i style="left:52vmin;top:-22vmin;rotate:14deg">T</i><i style="right:46vmin;top:46vmin;rotate:-10deg">R</i><i style="right:22vmin;top:-20vmin;rotate:8deg">A</i><i style="right:-8vmin;top:42vmin;rotate:-14deg">Ñ</i></div>
 <div id="reacciones"></div>
 <canvas id="confeti"></canvas>
 <div id="app">
-  <header><div class="marca"><div class="logo">Letra<span>manía</span></div><div class="presenta" id="presenta"></div></div><div id="reloj"></div><div class="score" id="score"></div></header>
+  <header><div class="marca"><div class="logo">Letra<span>manía</span></div></div><div id="reloj"></div><div class="score" id="score"></div></header>
   <main id="main"></main>
+  <div class="presenta" id="presenta"></div><div class="logo mosca">Letramanía</div>
 </div>
-<button id="sonido">🔊 Presiona para activar el sonido</button>
+<button id="sonido"></button>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/vendor/idiomorph.js"></script>
+<script src="/iconos.js"></script>
+<script src="/colores.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -508,6 +57,7 @@ const EFECTOS = ['ok', 'acierto', 'fail', 'tiempo', 'paso', 'buzzA', 'buzzB', 'r
 const descargas = Object.fromEntries(EFECTOS.map((n) => [n, fetch(`/audio/efectos/${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)]));
 const muestras = {};
 let ac = null;
+$('#sonido').innerHTML = conIconos('🔊 Presiona para activar el sonido');
 $('#sonido').onclick = () => {
   ac = new (window.AudioContext || window.webkitAudioContext)();
   ac.resume(); $('#sonido').remove(); activarPistas(); controlarBucle();
@@ -675,7 +225,7 @@ sock.on('reaccion', ({ emoji, team, nombre }) => {
 });
 
 // ---------- efectos ----------
-const COLOR = { A: '#8b5cf6', B: '#f59e0b' };
+const color = (t) => COLORES[S.teams[t].color].fondo;
 let bonusPrevio = null;
 function animarBonus() {
   if (!S || S.phase === 'lobby') { bonusPrevio = null; return; }
@@ -700,10 +250,10 @@ function temblor() { const a = $('#app'); a.classList.remove('temblor'); void a.
 function efectos(ev) {
   if (!ev || !S) return;
   const dato = S.quiz || S.oculta || S.p;
-  if (ev === 'buzz' && dato && dato.buzz) destello(COLOR[dato.buzz.team]);
+  if (ev === 'buzz' && dato && dato.buzz) destello(color(dato.buzz.team));
   if (ev === 'ok') confeti(S.phase === 'rueda' ? 40 : 70);
   if (ev === 'fail' || ev === 'tiempo') temblor();
-  if (ev === 'turno' && S.rueda) destello(COLOR[S.rueda.turno]);
+  if (ev === 'turno' && S.rueda) destello(color(S.rueda.turno));
   if (ev === 'fin') { confeti(250); setTimeout(() => confeti(200), 900); setTimeout(() => confeti(200), 1800); }
 }
 
@@ -713,7 +263,7 @@ let piezas = [], animando = false;
 function confeti(n) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ['#8b5cf6', '#f59e0b', '#22c55e', '#ef4444', '#2563eb', '#ffffff'];
+  const cols = [color('A'), color('B'), color('A'), color('B'), '#1d0f3a', '#ffffff'];
   for (let i = 0; i < n; i++) piezas.push({
     x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .3, y: innerHeight * .35,
     vx: (Math.random() - .5) * 16, vy: -Math.random() * 16 - 6, g: .35 + Math.random() * .2,
@@ -740,14 +290,15 @@ function score() {
 let claveAnterior = null;
 function pintarReloj() {
   const el = $('#reloj'), r = S && S.reloj;
+  $('#app').classList.toggle('conReloj', !!r && !S.turnos); // el reloj ocupa el lugar del logo
   if (!r) {
     el.innerHTML = ''; el.className = '';
     ticFinal(S && S.rueda && S.rueda.stage === 'play' ? seg(S.rueda.eq[S.rueda.turno].tiempo) : null); // en la Rueda Final cada equipo tiene su reloj
     return;
   }
   const n = seg(r.rem);
-  if (r.pensar) { el.innerHTML = `🤔 ${n} <small>PIENSEN</small>`; el.className = ''; ticFinal(null); return; }
-  el.innerHTML = `⏱ ${n}${r.parado ? ' <small>EN PAUSA</small>' : ''}`;
+  if (r.pensar) { el.innerHTML = conIconos(`🤔 ${n} <small>Piensen</small>`); el.className = ''; ticFinal(null); return; }
+  el.innerHTML = conIconos(`${r.parado ? '⏸ ' : ''}${n}`);
   el.className = (n <= 5 && !r.parado ? 'bajo' : '') + (r.parado ? ' parado' : '');
   if (!r.parado) ticFinal(S.turnos && S.turnos.memorizar ? null : n); // sin tic mientras memorizan una palabra
 }
@@ -770,7 +321,7 @@ const MUSICA = ['musical', 'todos'];
 // tamaño del enunciado según su largo, para que no se salga de la tele
 const tam = (t) => { const n = String(t || '').length; return n > 150 ? 's' : n > 80 ? 'm' : ''; };
 // pantalla de una prueba: cabecera, cuerpo, aviso y tarjetas de los equipos
-const marco = (cab, cuerpo, aviso, eqs) => `<div class="prueba">${cab}${cuerpo}<div class="avisoP">${aviso || ''}</div>${eqs}</div>`;
+const marco = (cab, cuerpo, aviso, eqs) => `<div class="prueba"><div class="tablero">${cab}${cuerpo}<div class="avisoP">${aviso || ''}</div></div>${eqs}</div>`;
 // puntitos de avance: los jugados llevan el color de quien ganó (gris si nadie, mitad y mitad si ambos)
 function puntos(n, total, hist) {
   if (!n || !total) return '';
@@ -831,7 +382,7 @@ function avisoPulsador(d, nadie = 'Nadie lo acertó') {
 }
 // fila de fichas que se achican según el largo de la palabra
 function fichas(arr, f) {
-  const w = Math.min(11, 150 / Math.max(1, arr.length));
+  const w = Math.min(11, (S.turnos ? 108 : 128) / Math.max(1, arr.length)); // en las pruebas por turnos el tablero es más angosto
   return `<div class="tiles" style="--tw:${w.toFixed(2)}vmin">${arr.map(f).join('')}</div>`;
 }
 // barras que se mueven mientras suena la canción
@@ -875,29 +426,45 @@ function progresoT(u) {
   }
   return `<div class="progT">${u.estado.map(casilla).join('')}<span class="nP">${u.estado.filter((e) => e === 'ok').length} de ${u.estado.length}</span></div>`;
 }
+// A qué equipo pertenece la pantalla en este momento (su color avanza sobre el fondo): quien juega el turno, quien
+// presionó, quien acaba de acertar o quien ganó. Sin nadie, el fondo queda partido por la mitad.
+function dueño() {
+  if (S.solo) return 'solo';
+  const d = S.quiz || S.oculta || S.p, e = S.vf || S.cifra;
+  if (S.rueda) return S.rueda.stage === 'resumen' && S.rueda.resumen ? S.rueda.resumen.team : S.rueda.turno;
+  if (S.turnos) return S.turnos.stage === 'reveal' ? '' : S.turnos.turno;
+  if (S.tuti) return S.tuti.turno;
+  if (S.fin) return S.fin.ganador || '';
+  if (d && d.buzz) return d.buzz.team;
+  if (d && d.ganador) return d.ganador.team;
+  const g = (d && d.gana) || (e && e.stage === 'reveal' && e.gana);
+  return g && !!g.A !== !!g.B ? (g.A ? 'A' : 'B') : '';
+}
 function render() {
+  pintarColores(S.teams);
+  document.body.dataset.turno = dueño();
+  document.body.dataset.fase = S.phase;
   pintarReloj();
   const pres = S.presentador ? esc(S.presentador) : '';
-  $('#presenta').innerHTML = pres ? `🎙️ Presenta <b>${pres}</b>` : '';
-  const elPres = pres ? `<b style="color:var(--ink)">${pres}</b>` : 'el presentador';
+  $('#presenta').innerHTML = pres ? conIconos(`🎙️ Presenta <b>${pres}</b>`) : '';
+  const elPres = pres ? `<b>${pres}</b>` : 'el presentador';
   $('#reloj').classList.toggle('oculto', !!S.turnos); // en las pruebas por turnos el reloj va en el panel del equipo
   Idiomorph.morph($('#score'), S.phase === 'rueda' || S.phase === 'fin' ? '' : score(), { morphStyle: 'innerHTML' });
   animarBonus();
   const m = $('#main');
   let h = '';
   if (S.phase === 'lobby') {
-    const lista = (t) => S.players.filter((p) => p.team === t).map((p) => `<li id="pl-${t}-${encodeURIComponent(p.name).replace(/%/g, '')}">${esc(p.name)}</li>`).join('') || '<li style="color:var(--muted)">Esperando jugadores…</li>';
-    h = `<div class="lobby">
-      <div><div class="qr"><img src="/qr.svg?sala=${esc(S.sala)}" alt="QR"></div>
-        <div class="codigoSala">Sala <b>${esc(S.sala)}</b></div>
-        <button class="nuevaSala${confirmaSala ? ' seguro' : ''}" onclick="nuevaSala()">${confirmaSala ? '⚠️ Toca otra vez para cambiarlo<small>Todos tendrán que volver a entrar</small>' : '🔄 Cambiar código de sala'}</button>
-        <div class="url">${esc(S.base)}/play?sala=${esc(S.sala)}</div>
-        ${S.conPresentador ? '' : `<div class="url">🎙️ Presentador: ${esc(S.base)}/host?sala=${esc(S.sala)}</div>`}</div>
-      <div><div class="big" style="text-align:left">Escanea el QR<br>para jugar</div>
-        <div class="sub" style="text-align:left;margin:2vmin 0 0">${S.solo ? `👤 Modo solitario: un jugador contra el reloj. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estés listo.` : `Elige equipo en tu celular. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estén todos.`}</div>
-        <div class="equipos"${S.solo ? ' style="grid-template-columns:1fr"' : ''}>${EQ().map((t) => `<div class="equipo ${t}"><h3>${esc(S.teams[t].name)}</h3><ul>${lista(t)}</ul></div>`).join('')}</div>
+    const lista = (t) => S.players.filter((p) => p.team === t).map((p) => `<li id="pl-${t}-${encodeURIComponent(p.name).replace(/%/g, '')}">${esc(p.name)}</li>`).join('') || '<li class="nadie">Esperando jugadores…</li>';
+    const lado = (t) => { const n = S.players.filter((p) => p.team === t).length;
+      return `<div class="equipo ${t}"><h3>${esc(S.teams[t].name)}</h3><ul class="${n > 6 ? 'muchos' : ''}">${lista(t)}</ul></div>`; };
+    h = `<div class="lobby">${lado('A')}
+      <div class="centroL"><div class="big">Escanea y juega</div>
+        <div class="qr"><img src="/qr.svg?sala=${esc(S.sala)}" alt="QR"></div>
+        <div class="codigoSala"><span>Sala</span>${[...S.sala].map((l) => `<i class="tile on" style="font-style:normal">${esc(l)}</i>`).join('')}</div>
+        <div class="url">${esc(S.base)}/play?sala=${esc(S.sala)}${S.conPresentador ? '' : `<br>🎙️ <b>Presentador:</b> ${esc(S.base)}/host?sala=${esc(S.sala)}`}</div>
         ${marcadorNoche()}
-      </div></div>`;
+        <button class="nuevaSala${confirmaSala ? ' seguro' : ''}" onclick="nuevaSala()">${confirmaSala ? '⚠️ Toca otra vez para cambiarlo<small>Todos tendrán que volver a entrar</small>' : '🔄 Cambiar código de sala'}</button></div>
+      ${S.solo ? `<div class="A"><div class="sub">Un jugador contra el reloj. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estés listo.</div></div>` : lado('B')}</div>`;
   } else if (S.intro) {
     const acu = S.acumulado || [], conTabla = S.intro.prueba === 'rueda' && acu.length > 0;
     const partes = S.intro.titulo.split(' · '), titulo = partes.length > 1 ? partes.slice(1).join(' · ') : S.intro.titulo, num = partes.length > 1 ? partes[0] : '';
@@ -914,7 +481,7 @@ function render() {
     const premio = (S.solo && PREMIO_SOLO[S.intro.prueba]) || PREMIO_TXT[S.intro.prueba];
     const cuenta = `<div class="introCuenta"><span class="circulo mini" style="--p:${Math.round((100 * S.rem) / 16000)}">${seg(S.rem)}</span> Empieza en ${seg(S.rem)} s</div>`;
     h = conTabla
-      ? `<div class="introP"><div class="big intro-titulo" style="font-size:5vmin">${esc(titulo)}</div>${extra}${cuenta}</div>`
+      ? `<div class="introP"><div class="big" style="font-size:7vmin">${esc(titulo)}</div>${extra}${cuenta}</div>`
       : `<div class="introP">${num ? `<span class="badgeP intro-num">${esc(num)}</span>` : ''}<div class="intro-icono">${ICONOS[S.intro.prueba] || '🎲'}</div>
         <div class="big intro-titulo">${esc(titulo)}</div>
         <div class="tarjeta intro-texto"><div class="reglas">${esc(S.intro.texto)}</div>${premio ? `<div class="premioP">🏆 ${esc(premio)}</div>` : ''}</div>${extra}${cuenta}</div>`;
@@ -941,9 +508,9 @@ function render() {
       ? `<div class="vfC o${k + 1} ${rev ? (k === v.correcta ? 'win' : 'dim') : ''}"><span class="ic">${rev && k === v.correcta ? '✔' : 'AB'[k]}</span><b>${esc(v.opciones[k])}</b>${rev && v.anios ? `<span class="anio">${esc(v.anios[k])}</span>` : ''}<div class="quien">${quienes(k)}</div></div>`
       : `<div class="vfC ${k ? 'f' : 'v'} ${rev ? (k === v.correcta ? 'win' : 'dim') : ''}"><span class="ic">${k ? '✘' : '✔'}</span><b>${k ? 'FALSO' : 'VERDADERO'}</b><div class="quien">${quienes(k)}</div></div>`;
     const cuerpo = `${antes ? '' : `<div class="tarjeta"><div class="enun ${tam(v.texto)}">${esc(v.texto)}</div></div>`}
-      ${antes ? `<div class="enun m" style="margin-bottom:-1vmin">${esc(v.texto)}</div>` : ''}
+      ${antes ? `<div class="enun m">${esc(v.texto)}</div>` : ''}
       <div class="vfP ${antes ? 'antes' : ''}">${carta(0)}${antes ? '<div class="vs">VS</div>' : ''}${carta(1)}</div>
-      ${rev ? '' : `<div class="bar" style="width:100%;margin-top:0"><i style="width:${(100 * v.rem / v.total_ms).toFixed(1)}%"></i></div>`}`;
+      ${rev ? '' : `<div class="bar" style="width:100%"><i style="width:${(100 * v.rem / v.total_ms).toFixed(1)}%"></i></div>`}`;
     const eq = (t) => rev
       ? (v.gana[t] ? eqCard(t, '✔', '¡Acertó!', 'gana', v.gana[t]) : v.resp[t] === null ? eqCard(t, '—', 'Sin respuesta', 'apag') : eqCard(t, '✘', 'Falló', 'apag'))
       : v.respondido[t] ? eqCard(t, '✓', 'Ya respondió', 'resp') : eqCard(t, '📱', 'Eligiendo…', 'listo');
@@ -953,14 +520,14 @@ function render() {
     const u = S.turnos, nom = (t) => esc(S.teams[t].name), R = u.resumen[u.turno];
     let cuerpo = '', aviso = '';
     const ul = u.ultimo && Date.now() - u.ultimo.t < 1600 ? u.ultimo : null;
-    if (ul) aviso = { acierto: '<span class="pill ok">✔ ¡Correcto!</span>', paso: '<span class="pill" style="background:#6366f1;color:#fff">⏭ ¡Pasapalabra!</span>',
+    if (ul) aviso = { acierto: '<span class="pill ok">✔ ¡Correcto!</span>', paso: '<span class="pill" style="background:var(--paso);color:#fff">⏭ ¡Pasapalabra!</span>',
       fallo: `<span class="pill ko">✘ Incorrecto${ul.correcta ? ' · era ' + esc(ul.correcta) : ''}</span>` }[ul.tipo] || '';
     if (u.stage === 'elegir') {
-      cuerpo = `<div class="big">Turno de <span class="${u.turno}" style="color:var(--team)">${nom(u.turno)}</span></div><div class="pistaP">📱 Elijan un tema en el celular</div>
-        <div class="opts" style="width:100%;max-width:120vmin">${u.temas.map((t, k) => `<div class="opt o${k + 1}"><span class="k">${k + 1}</span><span style="flex:1">${esc(t)}</span></div>`).join('')}</div>`;
+      cuerpo = `<div class="big">Turno de <span class="${u.turno}" style="color:var(--tt)">${nom(u.turno)}</span></div><div class="subP">📱 Elijan un tema en el celular</div>
+        <div class="opts" >${u.temas.map((t, k) => `<div class="opt tema o${k + 1}"><span class="k">${k + 1}</span><span style="flex:1">${esc(t)}</span></div>`).join('')}</div>`;
     } else if (u.stage === 'preparar') {
       const quien = u.actor ? esc(u.actor.nombre) : nom(u.turno);
-      cuerpo = `<div class="actorT"><div class="ic">🤸</div><div class="big">¡Actúa <span class="${u.turno}" style="color:var(--team)">${quien}</span>!</div></div>
+      cuerpo = `<div class="actorT"><div class="ic">🤸</div><div class="big">¡Actúa <span class="${u.turno}" style="color:var(--tt)">${quien}</span>!</div></div>
         <div class="pistaP">📱 Ponte frente a todos y toca «Empezar» en tu celular</div><div class="subP">${nom(u.turno)}: griten todas las respuestas que se les ocurran</div>`;
     } else if (u.stage === 'reveal') {
       const max = Math.max(1, ...u.orden.map((t) => (u.resumen[t] || {}).gana || 0));
@@ -974,38 +541,38 @@ function render() {
         + (u.kind === 'memoria' && u.celdas ? columnaMemoria(u) : '')
         + (u.kind === 'mimica' ? `${u.perdida ? `<div class="pistaP"><small>Quedó a medias</small>${esc(u.perdida)}</div>` : ''}${apiladas(u)}` : '');
     } else if (u.kind === 'mimica') {
-      cuerpo = `<div class="actorT"><div class="ic">🤸</div><div class="big">Actúa <span class="${u.turno}" style="color:var(--team)">${u.actor ? esc(u.actor.nombre) : nom(u.turno)}</span></div></div>
+      cuerpo = `<div class="actorT"><div class="ic">🤸</div><div class="big">Actúa <span class="${u.turno}" style="color:var(--tt)">${u.actor ? esc(u.actor.nombre) : nom(u.turno)}</span></div></div>
         ${u.categoria ? `<div class="tarjeta" style="padding:2.4vmin 4vmin"><div class="enun">${esc(u.categoria)} · ${u.numPalabras} ${u.numPalabras === 1 ? 'palabra' : 'palabras'}</div></div>` : ''}
         ${u.actor && !u.actor.conectado ? '<div class="subP">📡 Se desconectó: un compañero puede seguir actuando desde su celular</div>' : '<div class="subP">Griten todas las respuestas que se les ocurran</div>'}${apiladas(u)}`;
     } else if (u.kind === 'letraaletra') {
       cuerpo = `<div class="letrasG">Todas contienen ${[...u.letras].map((l) => `<div class="tile on">${l}</div>`).join('')}</div>
-        ${u.pista ? `<div class="tarjeta" style="padding:2vmin 3vmin"><div class="enun m">${esc(u.pista)}</div></div>${fichas(u.molde, (ch) => ch === ' ' ? '<div class="tile sp"></div>' : `<div class="tile ${ch ? 'on' : ''}">${esc(ch)}</div>`)}` : ''}
+        ${u.pista ? `<div class="tarjeta"><div class="enun m">${esc(u.pista)}</div></div>${fichas(u.molde, (ch) => ch === ' ' ? '<div class="tile sp"></div>' : `<div class="tile ${ch ? 'on' : ''}">${esc(ch)}</div>`)}` : ''}
         ${progresoT(u)}${apiladas(u)}`;
     } else if (u.kind === 'cruzadas') {
       const col = (xs) => xs.map((x) => `<div class="${x.ok ? 'ok' : ''}">${esc(x.t)}</div>`);
       const iz = col(u.izq), de = col(u.der);
       cuerpo = `<div class="pistaP"><small>Tema</small>${esc(u.tema)}</div>
-        ${u.pista ? `<div class="tarjeta" style="padding:1.6vmin 3vmin"><div class="enun m">${esc(u.pista)}</div></div>` : ''}
+        ${u.pista ? `<div class="tarjeta"><div class="enun m">${esc(u.pista)}</div></div>` : ''}
         <div class="cols"><span class="ch">Inicio</span><span class="ch">Final</span>${iz.map((x, k) => x + de[k]).join('')}</div>${apiladas(u)}`;
     } else if (u.kind === 'memoria') {
       cuerpo = `<div class="pistaP">${u.memorizar ? `🧠 ¡Recuerden la palabra ${u.celdas.findIndex((c) => c.nombre) + 1}! <small style="margin-left:1vmin">Tema</small>${esc(u.tema)}`
-        : `<small>Tema</small>${esc(u.tema)} · repitan desde la primera: <b style="color:var(--B)">${u.actual + 1}</b> de ${u.nivel}`}</div>
+        : `<small>Tema</small>${esc(u.tema)} · repitan desde la primera: <b>${u.actual + 1}</b> de ${u.nivel}`}</div>
         ${columnaMemoria(u)}${u.reinicios ? `<div class="subP">↺ Repitieron la serie ${u.reinicios} ${u.reinicios === 1 ? 'vez' : 'veces'}</div>` : ''}`;
     } else if (u.kind === 'deletrea') {
       const MODO = { normal: '🔤 Deletreo normal', reves: '🔁 Al revés: desde la última letra' };
       // cada letra que el presentador marca como correcta aparece en su casilla
       cuerpo = u.modo ? `<div class="pistaP modo">${MODO[u.modo]}</div>
-        <div class="tarjeta" style="padding:2vmin 3vmin"><div class="enun m">🎙️ Escuchen la palabra</div></div>
+        <div class="tarjeta"><div class="enun m">🎙️ Escuchen la palabra</div></div>
         ${fichas(u.molde, (ch, k) => ch === ' ' ? '<div class="tile sp"></div>'
           : `<div class="tile ${ch ? 'on okT' : ''}" style="position:relative">${u.numeros && u.numeros[k] ? `<small class="ord">${u.numeros[k]}</small>` : ''}${esc(ch)}</div>`)}
         ${progresoT(u)}<div class="subP">Un error y se deletrea desde el inicio</div>` : '';
     } else if (u.kind === 'unade4' && u.opciones) {
-      cuerpo = `<div class="tarjeta" style="padding:2vmin 3vmin"><div class="enun ${tam(u.pista)}">${esc(u.pista)}</div></div>
+      cuerpo = `<div class="tarjeta"><div class="enun ${tam(u.pista)}">${esc(u.pista)}</div></div>
         <div class="opts" style="width:100%">${u.opciones.map((o, k) => `<div class="opt o${k}"><span class="k">${LETRAS_OPC[k]}</span><span style="flex:1">${esc(o)}</span></div>`).join('')}</div>
         <div class="statsT"><span class="ok">✔ ${R.aciertos}</span><span class="ko">✘ ${R.fallos}</span></div>`;
     }
     const enPanel = ['play', 'memorizar', 'finTurno'].includes(u.stage); // el nombre del equipo ya va en su panel lateral
-    const extra = `${u.orden.length > 1 && u.stage !== 'reveal' ? `<span class="subP">turno ${u.n} de ${u.orden.length}</span>` : ''}${u.stage === 'reveal' ? '<span class="subP">· resultado</span>' : ''}${u.kind === 'unade4' && u.tema && u.stage === 'play' ? `<span class="subP">· ${esc(u.tema)}</span>` : ''}`;
+    const extra = `${u.orden.length > 1 && u.stage !== 'reveal' ? `<span class="subP">turno ${u.n} de ${u.orden.length}</span>` : ''}${u.stage === 'reveal' ? '<span class="subP">resultado</span>' : ''}${u.kind === 'unade4' && u.tema && u.stage === 'play' ? `<span class="subP">· ${esc(u.tema)}</span>` : ''}`;
     const cab = cabP(u.kind, u.titulo, 0, 0, { extra, valor: PREMIO_CORTO[u.kind] });
     if (enPanel) {
       // como en la tele: el panel del equipo que juega va a su lado, con sus jugadores y un reloj circular
@@ -1013,10 +580,10 @@ function render() {
       const jug = S.players.filter((p) => p.team === t).map((p) => `<li>${esc(p.name)}</li>`).join('');
       const otro = t === 'A' ? 'B' : 'A', xo = u.resumen[otro];
       const lado = `<aside class="tlado ${t}"><div class="tnom">${nom(t)}</div>${jug ? `<ul class="tjug">${jug}</ul>` : ''}
-        ${rj ? `<div class="circulo ${t} ${n <= 5 && u.stage === 'play' ? 'bajo' : ''}" style="--p:${pct}">${n}</div>` : `<div class="tgana" style="font-size:5vmin">+${R.gana} s</div>`}
+        ${rj ? `<div class="circulo ${t} ${n <= 5 && u.stage === 'play' ? 'bajo' : ''}" style="--p:${pct}">${n}</div>` : `<div class="tgana g">+${R.gana} s</div>`}
         <div class="statsT"><span class="ok">✔ ${R.aciertos}</span>${u.stage === 'play' && R.gana ? `<span class="pt">+${R.gana} s</span>` : ''}</div>
-        ${S.solo ? '' : `<div class="tgana ${otro}" style="color:var(--team);opacity:.85">${nom(otro)}: ${xo && xo.jugado ? '+' + xo.gana + ' s' : 'después'}</div>`}</aside>`;
-      h = `<div class="tlayout ${t === 'B' ? 'der' : ''}">${lado}<section class="tcont prueba">${cab}${cuerpo}<div class="avisoP">${aviso}</div></section></div>`;
+        ${S.solo ? '' : `<div class="tgana">${nom(otro)}: ${xo && xo.jugado ? '+' + xo.gana + ' s' : 'después'}</div>`}</aside>`;
+      h = `<div class="tlayout ${t === 'B' ? 'der' : ''}">${lado}<section class="tcont prueba"><div class="tablero">${cab}${cuerpo}<div class="avisoP">${aviso}</div></div></section></div>`;
     } else {
       const eq = (t) => { const x = u.resumen[t];
         return x && x.jugado ? eqCard(t, '✔', `${x.aciertos} ${x.aciertos === 1 ? 'acierto' : 'aciertos'}`, u.stage === 'reveal' ? 'gana' : 'resp', x.gana) : t === u.turno ? eqCard(t, '▶', 'Juega ahora', 'buzz') : eqCard(t, '⏳', 'Espera su turno', 'apag'); };
@@ -1041,17 +608,17 @@ function render() {
     const total = rev ? `<div></div><div class="btot ${t} ${u.gana ? 'top' : ''}">+${u.gana} s</div>` : '';
     const etapa = ask ? '' : rev ? 'resultado' : 'revisando respuestas';
     let banner;
-    if (ask) banner = `<span class="${t}" style="color:var(--team)">Turno de ${esc(S.teams[t].name)}</span> · escriban una palabra por categoría y griten «¡Basta!»`;
-    else if (rev) banner = u.gana ? `<span class="${t}" style="color:var(--team)">¡+${u.gana} s para ${esc(S.teams[t].name)}!</span>` : 'Sin segundos en esta letra';
+    if (ask) banner = `<span class="${t}" style="color:var(--tt)">Turno de ${esc(S.teams[t].name)}</span> · escriban una palabra por categoría y griten «¡Basta!»`;
+    else if (rev) banner = u.gana ? `<span class="${t}" style="color:var(--tt)">¡+${u.gana} s para ${esc(S.teams[t].name)}!</span>` : 'Sin segundos en esta letra';
     else banner = `${u.basta ? `<span class="basta ${t}">✋ ¡Basta! gritó ${esc(S.teams[t].name)}</span> ` : ''}<span style="color:var(--muted)">🔎 El presentador revisa las respuestas…</span>`;
-    const tot = S.solo ? '' : `<span>${EQ().map((x) => `<b class="${x}" style="color:var(--team)">${esc(S.teams[x].name)}: +${u.totales ? u.totales[x] : 0} s</b>`).join(' · ')}</span>`;
-    const ley = `<span>Cada respuesta válida: <b style="color:var(--ink)">2 s</b></span>${ask ? '' : '<span><i class="ic" style="background:#0ea5e9">?</i> fuera de la lista: vale salvo que el presentador la rechace</span>'}${tot}`;
-    h = `<div class="q" style="width:auto"><div style="margin-bottom:1.6vmin">${cabP('tutifruti', 'Bachillerato', u.n, u.total, { extra: `<span class="subP">turno de ${esc(S.teams[t].name)}${etapa ? ' · ' + etapa : ''}</span>` })}</div>
+    const tot = S.solo ? '' : `<span>${EQ().map((x) => `<b class="${x}" style="color:var(--tt)">${esc(S.teams[x].name)}: +${u.totales ? u.totales[x] : 0} s</b>`).join(' · ')}</span>`;
+    const ley = `<span>Cada respuesta válida: <b style="color:var(--ink)">2 s</b></span>${ask ? '' : '<span><i class="ic" style="background:var(--c1)">?</i> fuera de la lista: vale salvo que el presentador la rechace</span>'}${tot}`;
+    h = `<div class="prueba"><div class="tablero">${cabP('tutifruti', 'Bachillerato', u.n, u.total, { extra: `<span class="subP">turno de ${esc(S.teams[t].name)}${etapa ? ' · ' + etapa : ''}</span>` })}
       <div class="bbanner">${banner}</div>
       <div class="bach"><div class="bletra"><div class="tile on">${esc(u.letra)}</div><small>Letra</small>
         <div class="rondas">${Array.from({ length: u.total }, (_, k) => `<i class="${k < u.n ? 'on' : ''}"></i>`).join('')}</div></div>
         <div class="btab" style="grid-template-columns:minmax(26vmin,auto) minmax(0,1fr)"><div></div>${cab}${filas}${total}</div></div>
-      <div class="bley">${ley}</div></div>`;
+      <div class="bley">${ley}</div></div></div>`;
   } else if (S.phase === 'cifra') {
     const c = S.cifra, rev = c.stage === 'reveal';
     const num = (x) => (c.unidad ? Number(x).toLocaleString('es-CL') : String(x)); // años sin punto de miles
@@ -1119,7 +686,7 @@ function render() {
       }).join('');
       cuerpo = `<div class="pistaP"><small>Concepto</small>${esc(tb.concepto)}</div>
         <div class="vgrid">${filas}</div>
-        ${tb.pista ? `<div class="tarjeta" style="padding:1.6vmin 3vmin"><div class="enun m"><span class="subP">Fila ${tb.actual + 1} ·</span> ${esc(tb.pista)}</div></div>` : rev ? '' : '<div class="pistaP">🎙️ Escuchen la pista</div>'}`;
+        ${tb.pista ? `<div class="tarjeta"><div class="enun m"><span class="subP">Fila ${tb.actual + 1} ·</span> ${esc(tb.pista)}</div></div>` : rev ? '' : '<div class="pistaP">🎙️ Escuchen la pista</div>'}`;
     } else {
       // Completa el refrán: el comienzo y unas rayas donde va el final
       const fin = rev && p.respuesta ? p.respuesta.slice(p.inicio ? p.inicio.replace(/…$/, '').length : 0).trim() : '';
@@ -1143,14 +710,14 @@ function render() {
     }).join('');
     const c = r.actual;
     const pend = T.letras.filter((l) => l.estado === 'pendiente').length;
-    const centro = c ? `<div class="tipo">${c.tipo === 'empieza' ? 'Empieza por' : 'Contiene la'}</div><div class="letra" id="letra-${t}-${c.letra}" style="font-size:20vmin">${c.letra}</div><div class="tipo" style="margin-top:1vmin">quedan ${pend}</div>`
-                     : r.stage === 'listo' ? `<div class="tipo">Prepárense</div><div class="def" style="font-size:4vmin;color:var(--team)">${esc(S.teams[t].name)}</div>`
-                     : `<div class="tipo">Turno de</div><div class="def" style="font-size:4vmin;color:var(--team)">${esc(S.teams[t].name)}</div>`;
+    const centro = c ? `<div class="tipo">${c.tipo === 'empieza' ? 'Empieza por' : 'Contiene la'}</div><div class="letra" id="letra-${t}-${c.letra}">${c.letra}</div><div class="tipo">quedan ${pend}</div>`
+                     : r.stage === 'listo' ? `<div class="tipo">Prepárense</div><div class="def" style="color:var(--tt)">${esc(S.teams[t].name)}</div>`
+                     : `<div class="tipo">Turno de</div><div class="def" style="color:var(--tt)">${esc(S.teams[t].name)}</div>`;
     const lado = (x) => {
       const E = r.eq[x], ac = E.letras.filter((l) => l.estado === 'acierto').length, fa = E.letras.filter((l) => l.estado === 'fallo').length;
       const total = (S.tiempoBase + S.teams[x].bonus) * 1000, sg = seg(E.tiempo), on = x === t;
       return `<div class="lado ${x} ${on ? 'on' : ''}"><div class="nom">${esc(S.teams[x].name)}</div>${on && r.stage === 'play' ? '<div class="juega">▶ Juega</div>' : on && r.stage === 'listo' ? '<div class="juega">⏸ Se prepara</div>' : ''}
-        <div class="circulo ${x} ${on && sg <= 10 && r.stage === 'play' ? 'bajo' : ''}" style="--p:${Math.round((100 * E.tiempo) / total)};margin:1.5vmin auto">${sg}</div>
+        <div class="circulo ${x} ${on && sg <= 10 && r.stage === 'play' ? 'bajo' : ''}" style="--p:${Math.round((100 * E.tiempo) / total)}">${sg}</div>
         <div class="statsT"><span class="ok">✔ ${ac}</span><span class="ko">✘ ${fa}</span></div>
         <div class="mini">${E.letras.map((l) => `<b class="${l.estado}">${l.letra}</b>`).join('')}</div></div>`;
     };
@@ -1159,7 +726,7 @@ function render() {
     if (u && Date.now() < flashHasta) {
       if (u.tipo === 'acierto') flash = `<div class="flash" style="--c:var(--ok)">✔ ¡Correcto!</div>`;
       else if (u.tipo === 'fallo') flash = `<div class="flash" style="--c:var(--ko)">✘ Incorrecto<small>Era: ${esc(u.correcta.toUpperCase())}</small></div>`;
-      else if (u.tipo === 'paso') flash = `<div class="flash" style="--c:#6366f1">⏭ ¡Pasapalabra!</div>`;
+      else if (u.tipo === 'paso') flash = `<div class="flash" style="--c:var(--paso)">⏭ ¡Pasapalabra!</div>`;
       else if (u.tipo === 'tiempo') flash = `<div class="flash" style="--c:var(--ko)">⏰ ¡Se acabó el tiempo!</div>`;
     }
     if (r.stage === 'resumen' && r.resumen) {
@@ -1170,14 +737,14 @@ function render() {
       const bloque = (lista, cls, tit, c) => (lista.length ? `<h4 class="${cls}">${tit} (${lista.length})</h4><div class="pals">${lista.map((l) => pal(l, c)).join('')}</div>` : '');
       const nada = !R.fallos.length && !R.pendientes.length;
       h = `<div class="resumenR ${x}"><div class="big">${esc(S.teams[x].name)}</div><div class="motivo">${titulo} · ${nada ? '¡No le faltó ninguna palabra!' : 'Estas eran las palabras que faltaron'}</div>
-        ${bloque(R.fallos, 'ko', '✘ Incorrectas', 'var(--ko)')}${bloque(R.pendientes, 'pe', '⏳ Sin responder', '#64748b')}</div>`;
+        ${bloque(R.fallos, 'ko', '✘ Incorrectas', 'var(--ko)')}${bloque(R.pendientes, 'pe', '⏳ Sin responder', 'var(--muted)')}</div>`;
     } else h = `<div class="rueda-wrap">${lado('A')}<div class="rueda ${t}">${letras}<div class="centro">${centro}</div>${flash}</div>${S.solo ? '<div></div>' : lado('B')}</div>`;
   } else if (S.phase === 'fin') {
     const f = S.fin, total = f.total || 25;
-    const tituloFin = f.solo ? (f.ganador ? `<span class="A" style="color:var(--team)">¡Rueda completa!</span>` : `${f.res[0].aciertos} de ${f.total} letras`) : null;
+    const tituloFin = f.solo ? (f.ganador ? `<span class="A" style="color:var(--tt)">¡Rueda completa!</span>` : `${f.res[0].aciertos} de ${f.total} letras`) : null;
     const orden = f.solo ? f.res : ['A', 'B'].map((t) => f.res.find((x) => x.team === t));
     const des = destacados(f);
-    h = `<div class="introP${des.length ? ' fin' : ''}"><div class="trofeo">${f.solo && !f.ganador ? '🎡' : '🏆'}</div><div class="big fin-titulo">${tituloFin ? tituloFin : f.ganador ? `<span class="${f.ganador}" style="color:var(--team)">¡Gana ${esc(S.teams[f.ganador].name)}!</span>` : '¡Empate!'}</div>
+    h = `<div class="introP${des.length ? ' fin' : ''}"><div class="trofeo">${f.solo && !f.ganador ? '🎡' : '🏆'}</div><div class="big fin-titulo">${tituloFin ? tituloFin : f.ganador ? `<span class="${f.ganador}" style="color:var(--tt)">¡Gana ${esc(S.teams[f.ganador].name)}!</span>` : '¡Empate!'}</div>
       <div class="podioP${f.solo ? ' uno' : ''}">${orden.map((x) => `<div class="pod ${x.team} ${f.ganador === x.team ? 'gana' : ''}">
         ${f.ganador === x.team ? '<span class="corona">👑</span>' : ''}<h3>${esc(S.teams[x.team].name)}</h3>
         <div class="numG">${x.aciertos}</div><div class="subP">${x.aciertos === 1 ? 'acierto' : 'aciertos'} de ${total}</div>
@@ -1189,6 +756,7 @@ function render() {
   const clave = S.phase + '-' + (S.intro ? S.intro.prueba : '') + (dato ? dato.n + (dato.kind || '') : '') + (S.p && (S.p.tablero || S.p.memoria) ? 't' + (S.p.tablero || S.p.memoria).num + (S.p.memoria && S.p.memoria.memorizar ? 'm' : '') : '') + (S.rueda ? S.rueda.turno + (S.rueda.resumen ? 'res' + S.rueda.resumen.team : '') : '');
   h = `<div class="vista" id="v-${clave.replace(/[^\w-]/g, '')}">${h}</div>`;
   if (S.paused) h += '<div class="pausa">⏸ Pausa</div>';
+  h = conIconos(h);
   // pantalla nueva → se reemplaza entera (y se anima su entrada); misma pantalla → solo se actualiza lo que cambió
   if (clave !== claveAnterior) { m.innerHTML = h; claveAnterior = clave; }
   else Idiomorph.morph(m, h, { morphStyle: 'innerHTML' });

@@ -5,7 +5,7 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0d0b1f">
+<meta name="theme-color" content="#170b30">
 <meta name="description" content="Panel para dirigir la partida de Letramanía: elige pruebas, marca respuestas y lleva el ritmo del juego.">
 <link rel="canonical" href="__BASE__/host">
 <meta property="og:type" content="website">
@@ -29,218 +29,20 @@
 <title>Letramanía · Presentador</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-<style>
-  body{font-size:17px}
-  h1,h2,h3{margin:0}
-  a{color:var(--B)}
-  code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:.9em;word-break:break-all}
-  button:disabled{opacity:.35;cursor:default}
-  button:not(:disabled):active{transform:scale(.97)}
-  button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-  .hint{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
-  .meta{color:var(--muted);font-weight:800}
-
-  /* ---- barra superior fija: fase, reloj, marcador y pausa ---- */
-  .top{position:sticky;top:0;z-index:20;background:rgba(13,11,31,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--pend)}
-  .topIn{max-width:1240px;margin:0 auto;padding:10px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:10px 16px;align-items:center}
-  .brand{font-weight:900;font-size:20px;white-space:nowrap}
-  .brand small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
-  .fase{min-width:0}
-  .fase b{display:block;font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fase span{display:block;color:var(--muted);font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .topBtns{display:flex;gap:8px;align-items:center}
-  .reloj{font-variant-numeric:tabular-nums;font-weight:900;font-size:22px;padding:6px 12px;border-radius:12px;background:var(--panel);min-width:72px;text-align:center}
-  .reloj.urge{background:#7f1d1d}.reloj.pensar{background:#78350f}.reloj.parado{opacity:.6}
-  #bPausa{padding:10px 16px;font-weight:900;background:#4f46e5;white-space:nowrap}
-  #bPausa.on{background:#15803d}
-  #bDeshacer{padding:10px 14px;font-weight:900;background:#334155;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
-  #bDeshacer small{font-weight:700;opacity:.8;margin-left:4px}
-  .toastH{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0f172a;border:2px solid #64748b;color:var(--ink);padding:12px 18px;border-radius:12px;font-weight:800;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
-  .marcador{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .eq{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-radius:12px;background:var(--panel);border-left:6px solid var(--team);min-width:0}
-  .eq.B{border-left:0;border-right:6px solid var(--team);flex-direction:row-reverse;text-align:right}
-  .eq .nom{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .eq .val{font-weight:900;font-size:20px;color:var(--team);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .eq .sub{display:block;font-size:12px;color:var(--muted);font-weight:800}
-  .eq.turno{background:color-mix(in srgb,var(--team) 22%,var(--panel));box-shadow:0 0 0 2px var(--team)}
-  .barra{grid-column:1/-1;height:5px;border-radius:9px;background:var(--pend);overflow:hidden;margin-top:-2px}
-  .barra i{display:block;height:100%;width:0;background:var(--ok);transition:width .45s linear}
-  .barra.urge i{background:var(--ko)}.barra.pensar i{background:var(--B)}
-  .pausaAviso{grid-column:1/-1;text-align:center;font-weight:900;background:#78350f;border-radius:10px;padding:4px}
-
-  /* ---- distribución ---- */
-  .layout{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr}
-  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
-  @media (min-width:1000px){ .layout{grid-template-columns:minmax(0,1fr) 360px;align-items:start} .side{position:sticky;top:calc(var(--topH,70px) + 16px)} }
-  .card{background:var(--panel);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .card h3{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.12em;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-  .card h3 em{font-style:normal;letter-spacing:0;text-transform:none;font-size:14px;color:var(--ink)}
-  .paso{display:flex;gap:10px;align-items:center}
-  .paso .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--B);color:#111;font-weight:900}
-  .paso h2{font-size:20px;font-weight:900}
-
-  /* controles segmentados (dificultad, temática) */
-  .seg{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:4px;background:var(--bg);padding:4px;border-radius:14px}
-  .seg button{padding:12px 6px;font-weight:900;background:transparent;color:var(--muted);border-radius:10px}
-  .seg button.sel{background:#7c3aed;color:#fff;box-shadow:0 2px 10px rgba(124,58,237,.45)}
-  .ajuste{display:flex;flex-direction:column;gap:6px}
-  .nPres{padding:10px;border-radius:10px;border:3px solid var(--B);background:var(--bg);color:var(--ink);width:100%;font-weight:800;font-size:16px}
-
-  /* pruebas: interruptores */
-  .rondas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-  .rondas button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;background:var(--bg);color:var(--muted);font-weight:800;border:2px solid var(--pend)}
-  .rondas button .chk{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--pend);display:grid;place-items:center;font-size:14px;color:transparent}
-  .rondas button.sel{color:var(--ink);border-color:#7c3aed;background:rgba(124,58,237,.18)}
-  .rondas button.sel .chk{background:#7c3aed;border-color:#7c3aed;color:#fff}
-  .rondas button .cl{margin-left:auto}
-  .presets{display:flex;flex-wrap:wrap;gap:8px}
-  .presets button{padding:8px 12px;font-weight:800;font-size:14px;background:var(--pend)}
-
-  /* equipos y jugadores */
-  .equipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .equipo{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .equipo input{padding:10px;border-radius:10px;border:3px solid var(--team);background:var(--bg);color:var(--ink);width:100%;font-weight:800}
-  .jugs{display:flex;flex-wrap:wrap;gap:6px}
-  .jugs span{background:var(--bg);border-left:4px solid var(--team);border-radius:8px;padding:3px 8px;font-weight:800;font-size:14px}
-  .vacio{color:var(--muted);font-size:14px;font-style:italic}
-
-  /* conexión */
-  .qr{display:flex;gap:14px;align-items:center}
-  .qr img{width:120px;height:120px;background:#fff;border-radius:10px;padding:6px;flex:none}
-  .links{display:flex;flex-direction:column;gap:6px;font-size:15px;min-width:0}
-  .salaInfo{font-size:17px}
-  .salaInfo b{letter-spacing:2px}
-  .copiar{padding:4px 10px;font-size:13px;font-weight:800;background:var(--pend);margin-left:6px}
-
-  /* controles en partida */
-  .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .ctrl button{padding:12px 8px;font-weight:900;background:#4338ca}
-  .peligro{padding:10px;font-weight:900;background:transparent;border:2px solid #b91c1c;color:#fca5a5}
-
-  /* recorrido de pruebas */
-  .ruta{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto}
-  .ruta li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;color:var(--muted);font-weight:800;font-size:15px}
-  .ruta li .dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--bg);color:var(--muted)}
-  .ruta li.hecha .dot{background:#14532d;color:var(--ok)}
-  .ruta li.actual{background:rgba(245,158,11,.15);color:var(--ink)}
-  .ruta li.actual .dot{background:var(--B);color:#111}
-  .ruta li .gan{margin-left:auto;font-size:13px;white-space:nowrap}
-  .ruta li .gan b.A{color:var(--A)}.ruta li .gan b.B{color:var(--B)}
-
-  /* botón de empezar fijo abajo en la sala de espera */
-  .arranque{position:sticky;bottom:0;z-index:15;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(13,11,31,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--pend)}
-  .arranque div{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center}
-  #bEmpezar{flex:1;padding:18px;font-size:20px;font-weight:900;background:#15803d;box-shadow:0 6px 24px rgba(21,128,61,.45)}
-  .arranque .resumen{color:var(--muted);font-weight:800;font-size:14px;max-width:260px}
-
-  /* tarjeta "ahora" (cuando no hay nada que leer) */
-  #ahora .grande{font-size:26px;font-weight:900;line-height:1.25}
-  #ahora .texto{font-size:20px;font-weight:700;line-height:1.4;background:var(--bg);border-radius:12px;padding:12px 14px}
-  .podio{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .podio div{background:var(--bg);border-radius:12px;padding:12px;border-top:5px solid var(--team)}
-  .podio b{font-size:20px}
-
-  /* tarjeta de lectura */
-  #lectura{border:3px solid var(--B);box-shadow:0 0 0 6px rgba(245,158,11,.08)}
-  #lectura > h3{color:var(--B)}
-  .leer{font-size:30px;font-weight:900;line-height:1.25}
-  .letraG{font-size:64px;font-weight:900;line-height:1;color:var(--team)}
-  .resp{font-size:22px;font-weight:900;color:var(--ok);background:rgba(34,197,94,.1);border-left:5px solid var(--ok);border-radius:10px;padding:8px 12px}
-  .ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .ops div{background:var(--bg);border-radius:10px;padding:10px 12px;font-weight:800;font-size:19px}
-  .ops div.ok{background:#14532d;outline:2px solid var(--ok)}
-  /* Deletrea: letras del deletreo pedido (verdes las ya confirmadas, marcada la siguiente) */
-  .deletreoH{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-  .deletreoH span{min-width:38px;padding:6px 8px;text-align:center;border-radius:8px;background:var(--panel);font-size:24px;font-weight:900;color:var(--muted)}
-  .deletreoH span.ok{background:#14532d;color:#fff}
-  .deletreoH span.cur{outline:3px solid var(--ok);color:var(--ink)}
-  .estadoL{font-size:20px;font-weight:900;padding:10px 14px;border-radius:10px;background:var(--bg)}
-  #lecturaBody{display:flex;flex-direction:column;gap:10px}
-  /* cabecera de la prueba y estado de los equipos */
-  #cabH{display:flex;flex-direction:column;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--pend)}
-  .cabH{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:-2px}
-  .cabH .ico{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:18px}
-  .cabH b{font-size:17px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
-  .dotsH{display:inline-flex;gap:5px;align-items:center}
-  .dotsH i{width:10px;height:10px;border-radius:6px;background:var(--pend)}.dotsH i.on{background:var(--muted)}.dotsH i.cur{background:#fff;width:24px}
-  .dotsH i.h.A{background:var(--A)}.dotsH i.h.B{background:var(--B)}.dotsH i.h.nadie{background:#5b5694}.dotsH i.h.AB{background:linear-gradient(90deg,var(--A) 50%,var(--B) 50%)}
-  .dotsH em{font-style:normal;color:var(--muted);font-weight:900;font-size:14px;margin-left:4px}
-  .valH{margin-left:auto;background:linear-gradient(135deg,#15803d,#22c55e);color:#04210d;border-radius:999px;padding:3px 12px;font-weight:900;font-size:14px}
-  .eqsH{display:grid;grid-template-columns:1fr 1fr;gap:8px}.eqsH.uno{grid-template-columns:1fr}
-  .eqsH:empty{display:none}
-  .eqH{display:flex;align-items:center;gap:8px;min-width:0;background:var(--bg);border-radius:10px;padding:6px 10px;border-left:5px solid var(--team);font-weight:800;font-size:15px}
-  .eqH .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:color-mix(in srgb,var(--team) 30%,transparent)}
-  .eqH b{color:var(--team);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .eqH span:last-child{margin-left:auto;color:var(--muted);white-space:nowrap}
-  .eqH.buzz{box-shadow:0 0 0 2px var(--team)}.eqH.buzz .ic{background:var(--team);color:#111}
-  .eqH.gana .ic{background:var(--ok);color:#04210d}.eqH.gana span:last-child{color:var(--ok)}
-  .eqH.apag{opacity:.6}
-  @media (max-width:640px){ .eqH{font-size:13px;padding:5px 8px}.eqH .ic{width:22px;height:22px} .valH{margin-left:0} }
-  /* Bachillerato */
-  .tfCab{display:flex;align-items:center;gap:14px}
-  .tfCab .lt{flex:none;width:68px;height:76px;border-radius:14px;background:#fff;color:var(--bg);display:grid;place-items:center;font-size:52px;font-weight:900}
-  .tfCab .tx{font-size:20px;font-weight:900;line-height:1.25}
-  .tfProg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .tfProg > div{min-width:0;background:var(--bg);border-radius:10px;padding:8px 10px;font-weight:900;border-left:5px solid var(--team);display:flex;flex-direction:column;gap:6px}
-  .tfProg span span:first-child{color:var(--team)}
-  .tfProg span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}
-  .tfProg i{display:block;height:6px;border-radius:6px;background:var(--pend);overflow:hidden}.tfProg i b{display:block;height:100%;background:var(--team)}
-  .tfCat{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-  .tfCat .nc{font-weight:900;font-size:18px}.tfCat .ej{color:var(--muted);font-weight:700;font-size:14px}
-  .tfR{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:var(--panel);color:var(--ink);border-left:6px solid var(--team);font-weight:900;font-size:19px}
-  .tfR .eqn{display:block;font-size:12px;color:var(--team);font-weight:900;text-transform:uppercase;letter-spacing:.06em}
-  .tfR .t{flex:1 1 5em;min-width:0;overflow-wrap:break-word}
-  .tfR .m{flex:none;font-size:13px;font-weight:900;padding:4px 9px;border-radius:999px;background:var(--pend);white-space:nowrap}
-  .tfR .pt{flex:none;padding:2px 9px;border-radius:999px;background:var(--ok);color:#06240f;font-size:15px}
-  .tfR.ok .m,.tfR.si .m{background:#15803d}.tfR.mal .m,.tfR.no .m{background:#b91c1c}
-  .tfR.mal .v,.tfR.no .v{text-decoration:line-through;color:var(--muted)}
-  .tfR.duda.rv{box-shadow:inset 0 0 0 2px #0ea5e9}.tfR.duda .m{background:#0369a1}.tfR.duda:not(.rv) .m{background:#15803d}
-  .tfR.vacia{color:var(--muted);font-weight:800}
-  button.tfR:active{transform:scale(.98)}
-  .tfTot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .tfTot div{background:var(--bg);border-radius:10px;padding:10px;text-align:center;font-weight:900;font-size:22px;color:var(--team);border-top:4px solid var(--team)}
-  .tfTot small{display:block;font-size:13px;color:var(--muted)}
-  .juicio{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-  .juicio:empty{display:none}
-  /* los botones para juzgar quedan siempre a mano aunque la pregunta sea larga */
-  #lectura .juicio:not(.sec){position:sticky;bottom:0;z-index:5;background:var(--panel);padding:10px 0 calc(4px + env(safe-area-inset-bottom));margin-bottom:-6px}
-  .juicio button{padding:20px 10px;font-size:22px;font-weight:900}
-  .bOk{background:#15803d}.bKo{background:#b91c1c}.bPaso{background:#4f46e5}.bNadie{background:#475569}
-  kbd{background:rgba(0,0,0,.35);border-radius:6px;padding:1px 6px;font-size:13px;margin-left:6px;font-family:inherit}
-  @media (hover:none){ kbd{display:none} }
-  .atajos{font-size:13px}
-
-  @media (max-width:640px){
-    .topIn{grid-template-columns:1fr auto;padding:8px 12px}
-    .brand{display:none}
-    .fase b{font-size:16px}
-    .reloj{font-size:18px;min-width:56px;padding:5px 8px}
-    #bPausa{padding:9px 12px}
-    #bDeshacer{padding:9px 12px}
-    #bDeshacer small{display:none}
-    .eq{padding:5px 10px}.eq .val{font-size:16px}.eq .sub{display:none}
-    .ruta{max-height:200px}
-    .layout{padding:12px}
-    .leer{font-size:25px}
-    .ops{grid-template-columns:1fr}
-    .juicio button{padding:16px 8px;font-size:20px}
-    .qr img{width:96px;height:96px}
-    .arranque .resumen{display:none}
-  }
-</style>
+<link rel="stylesheet" href="/host.css">
 </head><body>
-<div id="claveBox" class="hidden" style="position:fixed;inset:0;z-index:50;background:rgba(13,11,31,.96);display:grid;place-items:center;padding:16px">
-  <form onsubmit="event.preventDefault();enviarClave()" style="background:var(--panel);border-radius:16px;padding:24px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px">
-    <h2 style="margin:0" id="claveTit">🔒 Panel del presentador</h2>
-    <p id="claveMsg" style="margin:0;color:var(--muted)"></p>
-    <input id="claveIn" type="password" autocomplete="current-password" placeholder="Clave" style="padding:14px;border-radius:10px;border:3px solid var(--pend);background:var(--bg);color:var(--ink);font-size:20px">
-    <button style="padding:14px;font-weight:900;background:#15803d;font-size:18px">Entrar</button>
+<div id="claveBox" class="hidden">
+  <form onsubmit="event.preventDefault();enviarClave()">
+    <h2 id="claveTit">🔒 Panel del presentador</h2>
+    <p id="claveMsg"></p>
+    <input id="claveIn" type="password" autocomplete="current-password" placeholder="Clave">
+    <button>Entrar</button>
   </form>
 </div>
 
 <header class="top">
   <div class="topIn">
-    <div class="brand">Letra<span style="color:var(--B)">manía</span><small>Presentador</small></div>
+    <div class="brand">Letra<span style="color:var(--marca)">manía</span><small>Presentador</small></div>
     <div class="fase"><b id="estado">Conectando…</b><span id="estadoSub"></span></div>
     <div class="topBtns">
       <div class="reloj hidden" id="reloj"></div>
@@ -256,7 +58,7 @@
 <main class="layout">
   <div class="col main">
     <!-- en partida -->
-    <div class="card hidden" id="lectura"><div id="cabH"></div><h3 id="lecturaTit">🎙️ Para leer en voz alta</h3><div id="pensarH" class="estadoL hidden" style="background:#78350f"></div><div id="lecturaBody"></div></div>
+    <div class="card hidden" id="lectura"><div id="cabH"></div><h3 id="lecturaTit">🎙️ Para leer en voz alta</h3><div id="pensarH" class="estadoL hidden"></div><div id="lecturaBody"></div></div>
     <div class="card hidden" id="ahora"></div>
 
     <!-- sala de espera -->
@@ -322,9 +124,10 @@
 
     <div class="card" id="equiposCard"><h3 id="equiposTit">Equipos <em id="nJug"></em></h3>
       <div class="equipos">
-        <div class="equipo A"><input id="nA" aria-label="Nombre del equipo 1" onchange="h('nombre',{team:'A',name:this.value})"><div class="jugs" id="jA"></div></div>
-        <div class="equipo B"><input id="nB" aria-label="Nombre del equipo 2" onchange="h('nombre',{team:'B',name:this.value})"><div class="jugs" id="jB"></div></div>
+        <div class="equipo A"><input id="nA" aria-label="Nombre del equipo 1" onchange="h('nombre',{team:'A',name:this.value})"><div class="colores A" id="cA" role="group" aria-label="Color del equipo 1"></div><div class="jugs" id="jA"></div></div>
+        <div class="equipo B"><input id="nB" aria-label="Nombre del equipo 2" onchange="h('nombre',{team:'B',name:this.value})"><div class="colores B" id="cB" role="group" aria-label="Color del equipo 2"></div><div class="jugs" id="jB"></div></div>
       </div>
+      <p class="hint" id="colNota">Elige el nombre y el color de cada equipo. Los colores con ✘ se confunden con los del otro equipo.</p>
       <div id="noche"></div>
     </div>
 
@@ -339,6 +142,9 @@
   <button id="bEmpezar" onclick="h('empezar')">▶ Empezar partida</button>
 </div></div>
 
+<script src="/iconos.js"></script>
+<script src="/colores.js"></script>
+<script>for (const e of document.querySelectorAll('.top,.layout,#claveBox')) e.innerHTML = conIconos(e.innerHTML); // antes de usar cualquier elemento</script>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -363,14 +169,14 @@ sock.on('disconnect', () => { $('#estado').textContent = 'Sin conexión…'; $('
 function pedirAcceso(modo, msg) {
   modoAcceso = modo;
   $('#claveBox').classList.remove('hidden');
-  $('#claveTit').textContent = modo === 'sala' ? '🎙️ Panel del presentador' : '🔒 Panel del presentador';
+  $('#claveTit').innerHTML = conIconos(modo === 'sala' ? '🎙️ Panel del presentador' : '🔒 Panel del presentador');
   $('#claveMsg').innerHTML = msg;
   const inp = $('#claveIn');
   inp.value = modo === 'sala' ? SALA : '';
   inp.type = modo === 'clave' ? 'password' : 'text';
   inp.inputMode = modo === 'pin' ? 'numeric' : 'text';
   inp.maxLength = modo === 'clave' ? 100 : 4;
-  inp.placeholder = modo === 'sala' ? 'Código de la sala (4 letras)' : modo === 'pin' ? 'PIN (4 números)' : 'Clave';
+  inp.placeholder = modo === 'sala' ? 'Código (4 letras)' : modo === 'pin' ? 'PIN (4 números)' : 'Clave';
   inp.style.textTransform = modo === 'sala' ? 'uppercase' : '';
   inp.focus();
 }
@@ -407,22 +213,22 @@ function pintarDeshacer() {
   b.classList.toggle('hidden', !infoDes || !S || S.phase === 'lobby');
   if (!infoDes) return;
   const html = `↶ <span class="txt">Deshacer</span><small>${esc(infoDes.desc)}</small>`;
-  if (b.innerHTML !== html) b.innerHTML = html;
-  b.title = `Deshacer: ${infoDes.desc} (tecla Z)`;
+  pon('#bDeshacer', html);
+  b.ariaLabel = b.title = `Deshacer: ${infoDes.desc} (tecla Z)`;
 }
 function deshacer() {
   if (!infoDes) return;
   const d = infoDes.desc;
   h('deshacer');
   const t = document.createElement('div');
-  t.className = 'toastH'; t.textContent = `↶ Deshecho: ${d}. La partida quedó en pausa: toca Reanudar para seguir.`;
+  t.className = 'toastH'; t.innerHTML = conIconos(`↶ Deshecho: ${esc(d)}. La partida quedó en pausa: toca Reanudar para seguir.`);
   document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
 }
 function cambiarSala() { pedirAcceso('sala', 'Escribe el código de la sala que quieres manejar (sale en la tele, junto al QR).'); }
 const FASES = { mimica: 'Mímica', lobby: 'Sala de espera', intro: 'Presentación de la prueba', quiz: 'Respuesta rápida', vf: 'Verdadero o falso', antes: '¿Qué fue antes?', cifra: 'Adivina la cifra', adivinanza: 'Adivinanzas', siglas: 'Siglas', anagrama: 'Letras revueltas', oculta: 'Palabra oculta', quiensoy: '¿Quién soy?', refran: 'Completa el refrán', unade4: 'Una de cuatro', deletrea: 'Deletrea', tutifruti: 'Bachillerato', quitaletras: 'El Quitaletras', vertical: 'La palabra vertical', memoria: 'La Memoria', letraaletra: 'Letra a letra', pistas: 'Pistas que despistan', musical: 'La pista musical', todos: 'Todos contra todos', cruzadas: 'Palabras cruzadas', rueda: 'Rueda final', fin: 'Partida terminada' };
 let S = null, X = null, ultimaLectura = '';
 const cache = {}; // evita redibujar (y perder clics) si el HTML no cambió
-const pon = (sel, html) => { if (cache[sel] !== html) { cache[sel] = html; $(sel).innerHTML = html; } };
+const pon = (sel, html) => { if (cache[sel] !== html) { cache[sel] = html; $(sel).innerHTML = conIconos(html); } };
 
 // Si el servidor se actualizó (se publicó una versión nueva), recarga la página para usar el código nuevo
 let versionInicial = null;
@@ -449,18 +255,19 @@ function detalleFase(s) {
 }
 
 function render() {
+  pintarColores(S.teams);
   const s = S, lobby = s.phase === 'lobby', jugando = !lobby && s.phase !== 'fin';
 
   // --- barra superior ---
   const prueba = s.secuencia && s.paso >= 0 && s.paso < s.secuencia.length - 1 ? `Prueba ${s.paso + 1} de ${s.secuencia.length - 1}` : '';
-  $('#estado').textContent = s.phase === 'intro' ? (s.intro.prueba === 'rueda' ? '🔤 Rueda final' : (FASES[s.intro.prueba] || s.intro.titulo)) : (FASES[s.phase] || s.phase);
+  $('#estado').textContent = s.phase === 'intro' ? (s.intro.prueba === 'rueda' ? 'Rueda final' : (FASES[s.intro.prueba] || s.intro.titulo)) : (FASES[s.phase] || s.phase);
   $('#estadoSub').textContent = lobby ? `${s.players.length} jugador${s.players.length === 1 ? '' : 'es'} conectado${s.players.length === 1 ? '' : 's'}`
     : s.phase === 'intro' ? (s.intro.prueba === 'rueda' ? 'Presentación' : `${prueba} · presentación`) : [prueba, detalleFase(s)].filter(Boolean).join(' · ');
   const rl = s.reloj, rel = $('#reloj'), barra = $('#barra');
   rel.classList.toggle('hidden', !rl); barra.classList.toggle('hidden', !rl);
   if (rl) {
     const sg = seg(rl.rem), urge = !rl.pensar && sg <= 5;
-    rel.textContent = (rl.pensar ? '🤔 ' : '') + sg + ' s';
+    rel.innerHTML = conIconos((rl.pensar ? '🤔 ' : '') + sg);
     rel.className = 'reloj' + (rl.pensar ? ' pensar' : urge ? ' urge' : '') + (rl.parado ? ' parado' : '');
     rel.title = rl.pensar ? 'Tiempo para pensar' : rl.parado ? 'Reloj detenido mientras responden' : 'Tiempo restante';
     barra.className = 'barra' + (rl.pensar ? ' pensar' : urge ? ' urge' : '');
@@ -470,7 +277,7 @@ function render() {
   const bp = $('#bPausa');
   bp.classList.toggle('hidden', !jugando);
   bp.classList.toggle('on', !!s.paused);
-  bp.innerHTML = s.paused ? '▶ <span class="txt">Reanudar</span>' : '❚❚ <span class="txt">Pausa</span>';
+  pon('#bPausa', s.paused ? '▶ <span class="txt">Reanudar</span>' : '❚❚ <span class="txt">Pausa</span>');
   $('#pausaAviso').classList.toggle('hidden', !s.paused || !jugando);
   $('#marcador').classList.toggle('hidden', lobby);
   pon('#marcador', EQ().map((t) => {
@@ -493,8 +300,8 @@ function render() {
   // --- qué se ve según la fase ---
   for (const id of ['#cfgModo', '#cfgRondas', '#arranque', '#conexion']) $(id).classList.toggle('hidden', !lobby);
   $('#controles').classList.toggle('hidden', lobby);
-  $('#bReac').textContent = s.reacciones ? '👏 Reacciones en la tele: Sí' : '🚫 Reacciones en la tele: No';
-  $('#bMusica').textContent = s.musicaFondo ? '🎵 Música de fondo: Sí' : '🔇 Música de fondo: No';
+  pon('#bReac', s.reacciones ? '🙂 Reacciones en la tele: Sí' : '🚫 Reacciones en la tele: No');
+  pon('#bMusica', s.musicaFondo ? '🎵 Música de fondo: Sí' : '🔇 Música de fondo: No');
 
   // ajustes
   document.querySelectorAll('#modos button').forEach((b) => b.classList.toggle('sel', (b.dataset.m === 'solo') === !!s.solo));
@@ -512,14 +319,22 @@ function render() {
   const nR = s.catalogo.filter((c) => s.rondas.includes(c.id) && !(s.solo && c.sinSolo)).length;
   $('#resumen').textContent = `${nR} prueba${nR === 1 ? '' : 's'} + Rueda · ${{ kids: 'kids', normal: 'normal', dificil: 'difícil' }[s.dificultad] || ''}`;
   $('#bEmpezar').disabled = !lobby;
-  $('#bEmpezar').textContent = s.players.length ? '▶ Empezar partida' : '▶ Empezar partida (aún no hay jugadores)';
+  pon('#bEmpezar', s.players.length ? '▶ Empezar partida' : '▶ Empezar (aún no hay jugadores)');
 
   if (document.activeElement !== $('#nPres')) $('#nPres').value = s.presentador || '';
   // equipos y jugadores
   for (const t of ['A', 'B']) {
     if (document.activeElement !== $('#n' + t)) $('#n' + t).value = s.teams[t].name;
+    // colores: solo antes de empezar; los del rival y los que se le parecen salen tachados
+    const mio = s.teams[t].color, rival = s.teams[t === 'A' ? 'B' : 'A'].color;
+    $('#c' + t).classList.toggle('hidden', !lobby);
+    $('#colNota').classList.toggle('hidden', !lobby || s.solo);
+    pon('#c' + t, Object.entries(COLORES).map(([id, c]) => {
+      const no = !s.solo && chocan(id, rival);
+      return `<button style="--c:${c.fondo};--co:${c.on}" class="${id === mio ? 'sel' : ''}" aria-pressed="${id === mio}" aria-label="${c.nombre}" title="${no ? `${c.nombre}: se confunde con el otro equipo` : c.nombre}" ${no ? 'disabled' : ''} onclick="h('color',{team:'${t}',color:'${id}'})">${id === mio ? '✔' : no ? '✘' : ''}</button>`;
+    }).join(''));
     const js = s.players.filter((p) => p.team === t);
-    pon('#j' + t, js.length ? js.map((p) => `<span class="${t}">${esc(p.name)}</span>`).join('') : '<span class="vacio" style="border:0;background:none;padding:0">Sin jugadores</span>');
+    pon('#j' + t, js.length ? js.map((p) => `<span class="${t}">${esc(p.name)}</span>`).join('') : '<span class="vacio" style="background:none;padding:0">Sin jugadores</span>');
   }
   $('#nJug').textContent = `${s.players.length} jugador${s.players.length === 1 ? '' : 'es'}`;
   const q = '?sala=' + encodeURIComponent(s.sala);
@@ -570,7 +385,7 @@ function destacadosH(f) {
   return li.length ? `<p class="hint">${li.join('<br>')}</p>` : '';
 }
 function partidaNueva() {
-  if (confirm(`¿Empezar una partida nueva desde cero? ${S.phase === 'fin' ? 'Se borran los nombres de los equipos y el marcador.' : 'Se pierde la actual, los nombres de los equipos y el marcador.'}`)) h('nueva');
+  if (confirm(`¿Empezar una partida nueva desde cero? ${S.phase === 'fin' ? 'Se borran los nombres y colores de los equipos y el marcador.' : 'Se pierde la actual, los nombres y colores de los equipos y el marcador.'}`)) h('nueva');
 }
 function renderAhora() {
   const s = S, card = $('#ahora');
@@ -586,8 +401,8 @@ function renderAhora() {
       <div class="podio">${EQ().map((t) => { const r = s.fin.res.find((x) => x.team === t); return `<div class="${t}"><b>${esc(s.teams[t].name)}</b><div class="meta">✔ ${r.aciertos} aciertos · ✘ ${r.fallos} fallos · ⏱ ${seg(r.tiempo)} s</div></div>`; }).join('')}</div>
       ${destacadosH(s.fin)}
       ${textoMarcador() ? `<p class="hint">Marcador de la noche: <b>${textoMarcador()}</b></p>` : ''}
-      <button class="peligro" style="border-color:#15803d;color:#86efac" onclick="h('revancha')">${s.solo ? '↺ Jugar otra vez' : '⚔️ Revancha'}</button>
-      <p class="hint">${s.solo ? 'Sigue el mismo jugador.' : 'Siguen los mismos equipos, con sus nombres, y se suma al marcador.'} Vuelves a la sala de espera, donde puedes cambiar las pruebas antes de empezar. Para partir de cero, usa «Nueva partida» en Controles.</p>`;
+      <button class="revancha" onclick="h('revancha')">${s.solo ? '↺ Jugar otra vez' : '⚔️ Revancha'}</button>
+      <p class="hint">${s.solo ? 'Sigue el mismo jugador.' : 'Siguen los mismos equipos, con sus nombres y colores, y se suma al marcador.'} Vuelves a la sala de espera, donde puedes cambiar las pruebas antes de empezar. Para partir de cero, usa «Nueva partida» en Controles.</p>`;
   } else if (!lecturaVisible && s.phase !== 'lobby') {
     html = `<h3>📺 Mira la tele</h3><div class="grande">${esc(FASES[s.phase] || s.phase)}</div>
       <p class="hint">Espera un momento…</p>`;
@@ -749,7 +564,7 @@ function renderLectura() {
       estado = (X.bloqueado.A || X.bloqueado.B ? '▶ Vuelve a poner la música. ' : '') + 'Las pistas salen solas en la tele (o presiona «Otra pista»).';
       botones = (X.numPistas < X.item.pistas.length ? btn('bPaso', 'pista', 'Otra pista', 'P') : '') + btn('bNadie', 'nadie', 'Nadie la sabe →', 'N');
     }
-    const pareja = X.duelo ? `<div class="estadoL">🎤 Se enfrentan: ${EQ().map((t) => `<b class="${t}" style="color:var(--team)">${X.duelo[t] ? esc(X.duelo[t]) : 'cualquiera'}</b> <span class="meta">(${esc(S.teams[t].name)})</span>`).join(' vs ')}</div>` : '';
+    const pareja = X.duelo ? `<div class="estadoL">🎤 Se enfrentan: ${EQ().map((t) => `<b class="${t}" style="color:var(--tt)">${X.duelo[t] ? esc(X.duelo[t]) : 'cualquiera'}</b> <span class="meta">(${esc(S.teams[t].name)})</span>`).join(' vs ')}</div>` : '';
     html = `<div class="meta">${esc(X.titulo)} · canción ${X.n} de ${X.total}</div>${pareja}
       <div class="leer">🎵 ${esc(X.item.titulo)}</div><div class="meta" style="font-size:18px">${esc(X.item.artista || '')}</div>
       ${todos ? `<div class="resp">${X.item.obra ? '🎬 Película o serie' : '🎤 Intérprete'}: ${esc(X.item.obra || X.item.artista)}</div>` : ''}
@@ -784,12 +599,12 @@ function renderLectura() {
     else if (X.stage === 'preparar') html = `${head}<div class="leer">🤸 Actúa ${X.actor ? esc(X.actor.nombre) : '… (nadie del equipo está conectado)'}</div>
       <p class="hint">Que se ponga frente a todos. Cuando esté lista esa persona, toca «Empezar» en su celular, o empieza tú desde aquí. ${X.actor ? '' : 'Sin celulares conectados, muéstrale tú la palabra. '}Quien actúa no puede hablar ni hacer sonidos.</p>
       <div class="juicio">${btn('bOk', 'listo', '▶ Empezar', 'L')}${btn('bPaso', 'cambiar', '⇄ Que actúe otro', 'P')}</div>`;
-    else if (X.stage === 'memorizar') html = `${head}<div class="ops" style="grid-template-columns:1fr 1fr 1fr">${X.elementos.map((e, k) => `<div class="${k === X.muestra ? 'ok' : ''}" style="opacity:${k < X.nivel ? 1 : .35}">${k + 1}. ${esc(e)}</div>`).join('')}</div>
+    else if (X.stage === 'memorizar') html = `${head}<div class="ops tres">${X.elementos.map((e, k) => `<div class="${k === X.muestra ? 'ok' : ''}" style="opacity:${k < X.nivel ? 1 : .35}">${k + 1}. ${esc(e)}</div>`).join('')}</div>
       <div class="estadoL">En la tele se ve la palabra ${X.muestra + 1}: «${esc(X.elementos[X.muestra])}». Enseguida se tapa…</div><div class="juicio">${btn('bNadie', 'nadie', 'Tapar la palabra ya →', 'N')}</div>`;
     else if (X.stage === 'play' && X.item) {
       let leer = '';
       if (X.kind === 'memoria') leer = `<div class="leer">Repiten desde la primera: palabra ${X.pos + 1} de ${X.nivel}</div>
-        <div class="ops" style="grid-template-columns:1fr 1fr 1fr">${X.elementos.map((e, k) => `<div class="${k === X.pos ? 'ok' : ''}" style="opacity:${k < X.nivel ? 1 : .35}">${k + 1}. ${esc(e)}</div>`).join('')}</div>
+        <div class="ops tres">${X.elementos.map((e, k) => `<div class="${k === X.pos ? 'ok' : ''}" style="opacity:${k < X.nivel ? 1 : .35}">${k + 1}. ${esc(e)}</div>`).join('')}</div>
         <p class="hint">Marca «Correcto» por cada palabra, o «Serie completa» (tecla S) si dijeron toda la serie bien. Al completarla sale una palabra nueva. Con un error o un pase, se vuelve a ver la palabra que faltó y repiten la serie desde la primera.</p>`;
       else if (X.kind === 'unade4') leer = `<div class="leer">${esc(X.item.pista)}</div><div class="ops">${X.item.opciones.map((o, k) => `<div class="${k === X.item.correcta ? 'ok' : ''}">${'ABCD'[k]}) ${esc(o)}${k === X.item.correcta ? ' ✔' : ''}</div>`).join('')}</div>`;
       else if (X.kind === 'deletrea') {
@@ -801,26 +616,26 @@ function renderLectura() {
         <div class="estadoL">${hechas < sec.length ? `Siguiente letra: <b style="font-size:28px">${esc(sec[hechas])}</b> (${hechas + 1} de ${sec.length})` : ''}</div>
         <p class="hint">Marca «Correcto» por cada letra bien dicha: aparece en la tele. Con un error, se deletrea la palabra desde el inicio. No se puede pasar.</p>`;
       }
-      else if (X.kind === 'mimica') leer = `<div class="meta">Actúa ${X.actor ? `<b>${esc(X.actor.nombre)}</b>` : team(X.turno)} · ${esc(X.item.categoria)}</div><p class="hint">🤫 No la leas en voz alta. Marca «Correcto» cuando su equipo la diga, o «Habló» si quien actúa habla o hace trampa: esa palabra se pierde.</p>`;
+      else if (X.kind === 'mimica') leer = `<div class="meta">Actúa ${X.actor ? `<b>${esc(X.actor.nombre)}</b>` : team(X.turno)} · ${esc(X.item.categoria)}</div><p class="hint">🔒 No la leas en voz alta. Marca «Correcto» cuando su equipo la diga, o «Habló» si quien actúa habla o hace trampa: esa palabra se pierde.</p>`;
       else leer = `<div class="leer">${esc(X.item.pista)}</div>${X.item.partes ? `<div class="meta">En la tele: ${esc(X.item.partes.join(' + '))}</div>` : ''}`;
       const otras = X.item.respuestas.slice(1);
       html = `${head}<div class="meta">⏱ <span id="relojH"></span> s · quedan ${X.pendientes}</div>${leer}
         ${X.kind === 'deletrea' ? '' : `<div class="resp">${X.kind === 'mimica' ? 'Palabra secreta' : 'Respuesta'}: ${esc(X.kind === 'unade4' ? X.item.opciones[X.item.correcta] : X.item.respuestas[0])}${otras.length && X.kind !== 'unade4' ? ` <span class="meta">(también: ${otras.map(esc).join(', ')})</span>` : ''}</div>`}
-        <div class="juicio">${btn('bOk', 'ok', X.kind === 'deletrea' ? '✔ Letra correcta' : '✔ Correcto', 'C')}${btn('bKo', 'ko', X.kind === 'mimica' ? '🤐 Habló' : '✘ Incorrecto', 'X')}${X.kind === 'deletrea' ? '' : btn('bPaso', 'paso', '⏭ Pasapalabra', 'P')}</div>
+        <div class="juicio">${btn('bOk', 'ok', X.kind === 'deletrea' ? '✔ Letra correcta' : '✔ Correcto', 'C')}${btn('bKo', 'ko', X.kind === 'mimica' ? '🚫 Habló' : '✘ Incorrecto', 'X')}${X.kind === 'deletrea' ? '' : btn('bPaso', 'paso', '⏭ Pasapalabra', 'P')}</div>
         <div class="juicio sec">${X.kind === 'memoria' ? btn('bOk', 'serie', '✔✔ Serie completa', 'S') : ''}${btn('bNadie', 'nadie', 'Terminar el turno →', 'N')}</div>`;
     } else html = `${head}<div class="estadoL">${X.stage === 'reveal' ? 'Mostrando el resultado en la tele…' : 'Fin del turno…'}</div>`;
   } else if (X.tipo === 'rueda') {
     if (X.stage === 'resumen' && X.resumen) {
       const R = X.resumen;
       const motivo = { tiempo: '⏰ Se le acabó el tiempo', perdio: '🚫 Ya no puede alcanzar al rival: su rosco termina aquí', completo: '🎡 Respondió todas las letras' }[R.motivo] || '';
-      const lista = (l) => `<li style="margin-bottom:8px"><b>${l.tipo === 'empieza' ? 'Con la' : 'Contiene la'} ${l.letra}:</b> ${esc(l.pista || '')}<br><b style="color:var(--ok)">→ ${esc(l.respuesta.toUpperCase())}</b></li>`;
+      const lista = (l) => `<li style="margin-bottom:8px"><b>${l.tipo === 'empieza' ? 'Con la' : 'Contiene la'} ${l.letra}:</b> ${esc(l.pista || '')}<br><b style="color:var(--ok-t)">→ ${esc(l.respuesta.toUpperCase())}</b></li>`;
       const nada = !R.fallos.length && !R.pendientes.length;
       const leer = nada ? `¡${esc(S.teams[R.team].name)} no dejó ninguna palabra sin acertar!`
         : `Veamos las palabras que le faltaron a ${esc(S.teams[R.team].name)}…`;
       html = `<div class="meta">Resumen de ${team(R.team)}</div><div class="estadoL">${motivo}</div>
         <div class="leer">🎙️ «${leer}»</div>
-        ${R.fallos.length ? `<h4 style="margin:12px 0 4px;color:var(--ko,#ef4444)">✘ Incorrectas (${R.fallos.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.45">${R.fallos.map(lista).join('')}</ul>` : ''}
-        ${R.pendientes.length ? `<h4 style="margin:12px 0 4px;color:#94a3b8">⏳ No alcanzó a responder (${R.pendientes.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.45">${R.pendientes.map(lista).join('')}</ul>` : ''}
+        ${R.fallos.length ? `<h4 style="margin:12px 0 4px;color:var(--ko)">✘ Incorrectas (${R.fallos.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.45">${R.fallos.map(lista).join('')}</ul>` : ''}
+        ${R.pendientes.length ? `<h4 style="margin:12px 0 4px;color:var(--muted)">⏳ No alcanzó a responder (${R.pendientes.length})</h4><ul style="margin:0;padding-left:20px;line-height:1.45">${R.pendientes.map(lista).join('')}</ul>` : ''}
         <p class="hint">Las palabras también se ven en la tele. Cuando termines de leerlas, pulsa «Continuar».</p>
         <div class="juicio">${btn('bOk', 'continuar', 'Continuar →', 'Enter')}</div>`;
     } else if (X.stage === 'listo') {
@@ -841,11 +656,11 @@ function renderLectura() {
     }
   }
   // Redibuja solo si cambia (evita parpadeos y clics perdidos); el reloj de la rueda se actualiza igual
-  $('#lecturaTit').textContent = S.phase === 'mimica' ? '🤫 Solo para ti: no lo digas' : '🎙️ Para leer en voz alta';
-  if (html !== ultimaLectura) { ultimaLectura = html; $('#lecturaBody').innerHTML = html; }
+  $('#lecturaTit').innerHTML = conIconos(S.phase === 'mimica' ? '🔒 Solo para ti: no lo digas' : '🎙️ Para leer en voz alta');
+  if (html !== ultimaLectura) { ultimaLectura = html; $('#lecturaBody').innerHTML = conIconos(html); }
   const ph = $('#pensarH'), dato = S.quiz || S.oculta || S.p, esp = dato && dato.espera > 0 ? dato.espera : 0;
   ph.classList.toggle('hidden', !esp);
-  if (esp) ph.textContent = `🤔 Tiempo para pensar: el botón «¡Lo sé!» se activa en ${seg(esp)} s`;
+  if (esp) pon('#pensarH', `🤔 Tiempo para pensar: el botón «¡Lo sé!» se activa en ${seg(esp)} s`);
   const rh = $('#relojH'); if (rh && X.tiempo != null) rh.textContent = seg(X.tiempo);
 }
 

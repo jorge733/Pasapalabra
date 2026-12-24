@@ -305,16 +305,17 @@ const ELECCION = ['vf', 'antes']; // pruebas en que ambos equipos eligen una opc
 // Cada sala tiene su propia partida (G) y sus jugadores. Las funciones del juego usan G y players:
 // antes de atender un evento o un tic del reloj se cargan los de la sala que corresponde (ver enSala).
 let players = {}; // socket.id -> { name, team } (de la sala actual)
-const NOMBRE_A = 'Equipo Violeta';
+const { COLORES, chocan } = require('./public/colores.js');
+const nombreColor = (color) => 'Equipo ' + COLORES[color].nombre; // nombre de un equipo mientras nadie le ponga otro
 let G;
 let SALA = null; // sala actual
 const marcadorVacio = () => ({ A: 0, B: 0, empates: 0 });
-// revancha = true: mismos equipos (con sus nombres) y sigue el marcador; si no, todo parte de cero
+// revancha = true: mismos equipos (con sus nombres y colores) y sigue el marcador; si no, todo parte de cero
 function nuevaPartida(revancha = false) {
-  const equipo = (t, name) => (revancha ? { ...G.teams[t], bonus: 0 } : { name, bonus: 0 });
+  const equipo = (t, color) => (revancha ? { ...G.teams[t], bonus: 0 } : { name: nombreColor(color), color, bonus: 0 });
   G = {
     phase: 'lobby', paused: false, rem: 0,
-    teams: { A: equipo('A', NOMBRE_A), B: equipo('B', 'Equipo Ámbar') },
+    teams: { A: equipo('A', 'violeta'), B: equipo('B', 'ambar') },
     marcador: revancha ? G.marcador : marcadorVacio(), // partidas ganadas por cada equipo entre revanchas
     r: null,
     tema: G ? G.tema : 'mixto',
@@ -338,14 +339,26 @@ const respondieronTodos = (resp) => EQUIPOS().every((t) => resp[t] !== null);
 function nombreSolo() {
   if (!G.solo) return;
   const p = Object.values(players)[0];
-  if (p && (G.teams.A.name === NOMBRE_A || G.teams.A.auto)) { G.teams.A.name = p.name; G.teams.A.auto = true; }
+  if (p && (G.teams.A.name === nombreColor(G.teams.A.color) || G.teams.A.auto)) { G.teams.A.name = p.name; G.teams.A.auto = true; }
 }
 function cambiarSolo(on) {
   G.solo = !!on;
   if (G.solo) {
     for (const [id, p] of Object.entries(players)) { if (p.team !== 'A') { p.team = 'A'; io.to(id).emit('me', p); } }
     nombreSolo();
-  } else if (G.teams.A.auto) { G.teams.A.name = NOMBRE_A; G.teams.A.auto = false; }
+  } else if (G.teams.A.auto) { G.teams.A.name = nombreColor(G.teams.A.color); G.teams.A.auto = false; }
+}
+// Color de un equipo: no puede ser el del rival ni uno muy parecido. Si el equipo no tiene nombre propio, lo toma del color
+function cambiarColor(t, color) {
+  const E = G.teams[t], rival = t === 'A' ? 'B' : 'A';
+  if (!E || !Object.hasOwn(COLORES, color)) return;
+  if (chocan(color, G.teams[rival].color)) {
+    if (!G.solo) return;
+    // en el modo solitario el rival no se ve: se le da otro color, por si después se vuelve a jugar en equipos
+    cambiarColor(rival, Object.keys(COLORES).find((c) => !chocan(c, color) && !chocan(c, E.color)));
+  }
+  if (E.name === nombreColor(E.color)) E.name = nombreColor(color);
+  E.color = color;
 }
 
 // Elige el contenido según el tema: 'general', 'chile' o 'mixto'
@@ -1698,7 +1711,7 @@ io.on('connection', (conexion) => {
       G.rondas = arg === 'chilenas' ? [...CHILENAS] : arg === 'clasicas' ? [...CLASICAS] : [...ORDEN];
       emitir();
     }
-    else if (cmd === 'juzgar') { const t = tituloFase(G.phase); conDeshacer(`${G.phase === 'mimica' && { ko: '🤐 Habló', cambiar: 'Que actúe otro', listo: 'Empezar' }[arg] || NOMBRE_ACCION[arg] || arg}${t ? ' · ' + t : ''}`, () => juzgar(arg)); }
+    else if (cmd === 'juzgar') { const t = tituloFase(G.phase); conDeshacer(`${G.phase === 'mimica' && { ko: '🚫 Habló', cambiar: 'Que actúe otro', listo: 'Empezar' }[arg] || NOMBRE_ACCION[arg] || arg}${t ? ' · ' + t : ''}`, () => juzgar(arg)); }
     else if (cmd === 'deshacer') deshacer();
     else if (cmd === 'tema' && TURNOS.includes(G.phase) && G.r.stage === 'elegir') elegirTema(G.r.turno, Number(arg));
     else if (cmd === 'tutiMarca' && arg) conDeshacer('Revisión del Bachillerato', () => marcarTuti(Number(arg.k)));
@@ -1708,7 +1721,8 @@ io.on('connection', (conexion) => {
     });
     // nombre del presentador: se muestra en la tele y en los celulares (queda guardado en la sala entre partidas)
     else if (cmd === 'presentador') { SALA.presentador = String(arg || '').replace(/\s+/g, ' ').trim().slice(0, 30); emitir(); }
-    else if (cmd === 'nombre' && arg && G.teams[arg.team]) { G.teams[arg.team].name = String(arg.name).slice(0, 20); G.teams[arg.team].auto = false; emitir(); }
+    else if (cmd === 'nombre' && arg && G.teams[arg.team]) { G.teams[arg.team].name = String(arg.name || '').trim().slice(0, 20) || nombreColor(G.teams[arg.team].color); G.teams[arg.team].auto = false; emitir(); }
+    else if (cmd === 'color' && arg && G.phase === 'lobby') { cambiarColor(arg.team === 'B' ? 'B' : 'A', arg.color); emitir(); }
   });
 });
 

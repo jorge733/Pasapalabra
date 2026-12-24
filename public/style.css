@@ -1,14 +1,23 @@
+/* Base común de la tele, los celulares y el panel del presentador */
+@font-face{font-family:"Titan One";src:url(/fuentes/titan-one.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Nunito";src:url(/fuentes/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 :root{
-  --bg:#0d0b1f; --bg2:#1a1640; --panel:#221d4d; --ink:#f4f2ff; --muted:#a9a3d6;
-  --A:#8b5cf6; --B:#f59e0b; --ok:#22c55e; --ko:#ef4444; --pend:#3b3577;
-  --o0:#e11d48; --o1:#2563eb; --o2:#16a34a; --o3:#d97706;
+  --marca:#ffae12; /* la segunda mitad del logo, siempre igual */
+  /* equipos (colores iniciales; pintarColores(), en colores.js, pone los elegidos): --team es el color de fondo, --on lo que se escribe encima y --tt el mismo color para texto sobre blanco */
+  --A:#6231e6; --A-on:#fff; --A-tt:#5526d4; --A-cl:#ece5ff; --A-os:#b8a1ff; --A-letras:.07;
+  --B:#ffae12; --B-on:#1d0f3a; --B-tt:#955000; --B-cl:#fff0cc; --B-os:#ffc14d; --B-letras:.2;
+  --tinta:#1d0f3a; --ink:var(--tinta); --muted:#64587f; --papel:#f3effa; --linea:#dcd3ec;
+  --ok:#088549; --ok-cl:#dcf5e7; --ko:#d42a39; --ko-cl:#fde4e6; --paso:#2f56dc; --c1:#2456e6; --c2:#cf2069;
+  --display:"Titan One","Nunito",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(ellipse at top,var(--bg2),var(--bg) 70%);color:var(--ink);
-  font-family:"Nunito","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px;color:#fff}
+body{color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;color:inherit}
 input{font:inherit}
-.A{--team:var(--A)} .B{--team:var(--B)}
-.chip{display:inline-block;padding:.25em .8em;border-radius:999px;background:var(--team);color:#111;font-weight:800}
+.A{--team:var(--A);--on:var(--A-on);--tt:var(--A-tt);--cl:var(--A-cl)}
+.B{--team:var(--B);--on:var(--B-on);--tt:var(--B-tt);--cl:var(--B-cl)}
+.chip{display:inline-block;padding:.2em .8em;border-radius:999px;background:var(--team);color:var(--on);font-weight:900}
 .hidden{display:none!important}
+.ico-svg{width:1em;height:1em;display:inline-block;vertical-align:-.125em;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.logo{font-family:var(--display);font-weight:400;letter-spacing:.01em;line-height:1;white-space:nowrap}
