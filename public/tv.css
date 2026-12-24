@@ -2,13 +2,17 @@
    Cuando un equipo juega o presiona, su color avanza sobre el del otro (body[data-turno]).
    Todo lo que hay que leer va en el tablero blanco; lo que va sobre el fondo usa --on. */
 body{overflow:hidden;font-size:2.2vmin;background:var(--A)}
-#app{position:fixed;inset:0;display:flex;flex-direction:column}
+/* margen de seguridad: muchas teles recortan los bordes de la imagen, así que todo menos el fondo se achica hacia el centro */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;transform:scale(.94)}
 
 /* ---- escenario ---- */
 .fondo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--B)}
 .fondo::before{content:'';position:absolute;inset:0;background:var(--A);clip-path:polygon(0 0,55% 0,45% 100%,0 100%);transition:clip-path .7s cubic-bezier(.65,0,.2,1)}
 [data-turno=A] .fondo::before{clip-path:polygon(0 0,80% 0,70% 100%,0 100%)}
 [data-turno=B] .fondo::before{clip-path:polygon(0 0,30% 0,20% 100%,0 100%)}
+/* en la Rueda, la división pasa entre las letras y el panel del otro equipo */
+[data-fase=rueda][data-turno=A] .fondo::before{clip-path:polygon(0 0,77% 0,67% 100%,0 100%)}
+[data-fase=rueda][data-turno=B] .fondo::before{clip-path:polygon(0 0,33% 0,23% 100%,0 100%)}
 [data-turno=solo] .fondo::before{clip-path:polygon(0 0,115% 0,105% 100%,0 100%)}
 .fondo i{position:absolute;font:400 62vmin/1 var(--display);color:#fff;opacity:var(--A-letras)}
 .fondo i:nth-child(n+4){opacity:var(--B-letras)}
@@ -44,6 +48,8 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .big{font-family:var(--display);font-size:8vmin;text-align:center;line-height:1.05;text-wrap:balance}
 .sub{font-size:3vmin;color:var(--muted);text-align:center;max-width:70vw;margin:2vmin auto 0;line-height:1.4}
 #main>.big,#main>.sub{background:#fff;padding:3vmin 5vmin}
+
+#sonido~main{padding-bottom:10.4vmin} /* espacio para el botón del sonido mientras está */
 
 /* ---- tablero ---- */
 .prueba{width:min(94vw,152vmin);display:flex;flex-direction:column;align-items:stretch;gap:2vmin}
@@ -341,7 +347,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .lado .nom{font:400 4.6vmin/1.05 var(--display);overflow-wrap:anywhere}
 .lado .juega{display:inline-flex;align-items:center;gap:.8vmin;background:var(--tinta);color:#fff;border-radius:1.4vmin;padding:.5vmin 2vmin;font-weight:900;font-size:2.8vmin}
 .lado:not(.on) .circulo{width:19vmin;height:19vmin;font-size:7.2vmin}
-.lado:not(.on) .nom{font-size:3.6vmin}
+.lado:not(.on) .nom{font-size:3.6vmin;max-width:30vmin}
 .mini{display:flex;flex-wrap:wrap;gap:.5vmin;justify-content:center;max-width:32vmin}
 .mini b{width:3.1vmin;height:3.1vmin;border-radius:50%;background:rgba(255,255,255,.35);color:var(--on);font-size:1.9vmin;font-weight:900;display:grid;place-items:center}
 .mini b.acierto{background:var(--ok);color:#fff}.mini b.fallo{background:var(--ko);color:#fff}
@@ -360,7 +366,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .resumenR .pal small{display:block;font-size:2vmin;color:var(--muted);font-weight:700}
 
 /* ---- avisos y capas ---- */
-.pausa{position:fixed;inset:0;background:rgba(29,15,58,.82);color:#fff;display:flex;align-items:center;justify-content:center;gap:3vmin;font:400 14vmin/1 var(--display);z-index:9}
+.pausa{position:fixed;inset:-4vmax;background:rgba(29,15,58,.82);color:#fff;display:flex;align-items:center;justify-content:center;gap:3vmin;font:400 14vmin/1 var(--display);z-index:9}
 #sonido{position:fixed;bottom:1.4vmin;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:1.1vmin 2.6vmin;font-size:2.4vmin;font-weight:800;border-radius:1.6vmin;z-index:10;display:flex;align-items:center;gap:1vmin}
 .score .t.bump .v{animation:bump .7s ease}
 @keyframes bump{30%{transform:scale(1.35)}}
