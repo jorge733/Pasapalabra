@@ -144,6 +144,8 @@
   .fbM{border-radius:14px;padding:10px 12px;font-weight:900;text-align:center;font-size:20px;animation:popM .4s both}
   .fbM.ok{background:var(--ok);color:#04210d}.fbM.ko{background:var(--ko);color:#fff}.fbM.paso{background:#6366f1;color:#fff}
   .pasoM{font-size:22px}
+  .secretaM{background:var(--team);color:#140f2e;border-radius:22px;padding:26px 16px;text-align:center;display:flex;flex-direction:column;gap:8px}
+  .secretaM small{font-size:16px;font-weight:900}.secretaM b{font-size:40px;line-height:1.1;font-weight:900;overflow-wrap:anywhere}
   .podioM{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .podioM div{background:var(--panel);border-radius:14px;padding:12px;border-top:5px solid var(--team);display:flex;flex-direction:column;align-items:center}
   .podioM b{color:var(--team)}.podioM span{font-size:44px;font-weight:900;line-height:1.1}.podioM small{color:var(--muted);font-weight:800}
@@ -261,6 +263,9 @@ sock.on('state', (s, ev) => {
   if (revisarVersion(s)) return;
   S = s;
   conexion(true);
+  if (!s.turnos || s.turnos.kind !== 'mimica' || s.turnos.stage !== 'play' || !s.turnos.actor || s.turnos.actor.id !== sock.id) secreta = null;
+  else if (ev === 'ok') vibra(60); // adivinaron: sale otra palabra
+  if (me && ev === 'turno' && s.turnos && s.turnos.stage === 'preparar' && s.turnos.actor && s.turnos.actor.id === sock.id) vibra([80, 60, 80]);
   if (me && ev === 'turno' && s.phase === 'rueda' && s.rueda.turno === me.team) vibra([80, 60, 80]);
   if (me && ev === 'listo') vibra(40); // el botón «¡Lo sé!» se acaba de activar
   render();
@@ -372,17 +377,19 @@ function vista() {
       return { key: 'pp' + k + (p.espera > 0) + (valor || ''), html: () => `${cab}${teToca}<p>${PREG[p.kind] || '🎙️ Escucha al presentador y mira la tele'}${valor ? ` · <b style="color:var(--ok)">ahora vale ${valor} s</b>` : ''}</p>
         ${botonLoSe(p.espera)}`, tick: () => tickLoSe(p.espera) };
     }
-    case 'letraaletra': case 'cruzadas': case 'memoria': case 'unade4': case 'deletrea': {
+    case 'letraaletra': case 'cruzadas': case 'memoria': case 'unade4': case 'deletrea': case 'mimica': {
       const u = S.turnos, mio = u.turno === mt, R = u.resumen[mt], cab = cabM(u.kind, u.titulo, 0, 0);
       if (u.stage === 'reveal') {
         const o = u.resumen[otro];
         return { key: 'tr' + u.kind, html: () => `${cab}<div class="grow"></div>${resM(R && R.gana, R && R.gana ? '¡Bien!' : 'Esta vez no', `${R ? R.aciertos + (R.aciertos === 1 ? ' acierto' : ' aciertos') : ''}${!S.solo && o ? `<br>${esc(equipoNombre(otro))}: ${o.aciertos} ✔ · +${o.gana} s` : ''}`)}<div class="grow"></div>` };
       }
+      if (!mio && u.kind === 'mimica') return { key: 'tw' + u.n + u.stage + (u.actor ? u.actor.id : ''), html: () => `${cab}<div class="grow"></div>${estadoM('🍿', `${u.actor ? `Actúa ${esc(u.actor.nombre)}` : `Turno de ${esc(equipoNombre(u.turno))}`}`, `${u.orden.slice(u.n).includes(mt) ? 'Ustedes juegan después. ' : ''}¡No soplen! Pueden mandar reacciones a la tele.`, 'otro ' + u.turno)}<div class="grow"></div>` };
+      if (u.kind === 'mimica' && u.stage !== 'finTurno') return vistaMimica(u, cab, R);
       if (!mio) return { key: 'tw' + u.n + u.stage, html: () => `${cab}<div class="grow"></div>${estadoM('⏳', `Turno de ${esc(equipoNombre(u.turno))}`, R && R.jugado ? `Ustedes ya jugaron: ${R.aciertos} ✔ · +${R.gana} s` : 'Ustedes juegan después. ¡Atentos a la tele!', 'otro ' + u.turno)}<div class="grow"></div>` };
       if (u.stage === 'elegir') return { key: 'te' + u.n, html: () => `${cab}<h1>¡Les toca!</h1><h2>Elijan un tema</h2>
         <div class="opts" style="grid-template-columns:1fr">${u.temas.map((t, k) => `<button class="o${k + 1}" onclick="enviar('tema',${k});vibra(40)"><span class="kM">${k + 1}</span>${esc(t)}</button>`).join('')}</div>` };
       if (u.stage === 'memorizar') return { key: 'tm' + u.n, html: () => `${cab}<div class="grow"></div>${estadoM('🧠', '¡Miren la tele!', 'Recuerden la palabra: enseguida se tapa y hay que repetir la serie desde la primera', 'mio pulso')}<div class="grow"></div>` };
-      if (u.stage === 'finTurno') return { key: 'tf' + u.n, html: () => `${cab}<div class="grow"></div>${resM(R.gana, `${R.aciertos} ${R.aciertos === 1 ? 'acierto' : 'aciertos'}`, 'Fin de su turno')}<div class="grow"></div>` };
+      if (u.stage === 'finTurno') return { key: 'tf' + u.n, html: () => `${cab}<div class="grow"></div>${resM(R.gana, `${R.aciertos} ${R.aciertos === 1 ? 'acierto' : 'aciertos'}`, u.kind === 'mimica' ? `${u.perdida ? `Quedó a medias: <b>${esc(u.perdida)}</b><br>` : ''}${u.orden.slice(u.n).includes(mt) ? 'Les queda otro turno' : 'Fin de su último turno'}` : 'Fin de su turno')}<div class="grow"></div>` };
       const reinicio = u.kind === 'memoria' ? ' · repitan la serie desde la palabra 1' : u.kind === 'deletrea' ? ' · deletreen desde el inicio' : '';
       const fb = (u.ultimo && Date.now() - u.ultimo.t < 4000 ? { acierto: '<div class="fbM ok">✔ ¡Correcto!</div>', letra: `<div class="fbM ok">✔ ¡Bien! ${u.letrasOk ? u.letrasOk + ' ' + (u.letrasOk === 1 ? 'letra' : 'letras') : ''}</div>`,
         fallo: `<div class="fbM ko">✘ Incorrecto${u.ultimo.correcta ? ' · era ' + esc(u.ultimo.correcta) : ''}${reinicio}</div>`,
@@ -470,9 +477,30 @@ function vista() {
   }
   return { key: '?', html: () => '' };
 }
+// ---------- Mímica ----------
+// La palabra llega aparte y solo a este celular si es el de quien actúa: los demás nunca la reciben
+let secreta = null;
+sock.on('palabra', (p) => { secreta = p; });
+function vistaMimica(u, cab, R) {
+  const soy = !!u.actor && u.actor.id === sock.id, quien = u.actor ? esc(u.actor.nombre) : 'Nadie';
+  const compas = S.players.filter((p) => p.team === me.team).length > 1;
+  if (u.stage === 'preparar') return soy
+    ? { key: 'mpa' + u.n + compas, html: () => `${cab}<div class="grow"></div>${estadoM('🤸', '¡Te toca actuar!', 'Ponte frente a todos. La palabra saldrá solo en este celular: que nadie la vea. No puedes hablar ni hacer sonidos.', 'mio pulso')}<div class="grow"></div>
+        <button class="btn" style="padding:26px" onclick="enviar('mimica','empezar');vibra(40)">▶ Empezar</button>${compas ? `<button class="btn sec" onclick="enviar('mimica','otro')">⇄ Que actúe otro</button>` : ''}` }
+    : { key: 'mpo' + u.n + (u.actor ? u.actor.id : ''), html: () => `${cab}<div class="grow"></div>${estadoM('🤸', `Actúa ${quien}`, 'Prepárense para adivinar: griten todas las respuestas que se les ocurran.', 'mio')}<div class="grow"></div>
+        <button class="btn sec" onclick="enviar('mimica','yo');vibra(30)">🙋 Yo actúo</button>` };
+  const reloj = () => tickAnillo(u.resumen[me.team].tiempo, S.reloj ? S.reloj.total : 1), t = u.ultimo ? u.ultimo.t : '';
+  const fila = `<div class="filaM">${anilloM()}<div class="statM"><b>✔ ${R.aciertos}</b>${R.gana ? `<span>+${R.gana} s</span>` : ''}</div></div>`;
+  if (soy) return { key: 'mja' + u.n + t + (secreta ? secreta.palabra : ''), html: () => `${cab}${fila}
+      <div class="grow"></div><div class="secretaM"><small>🤫 ${esc(secreta ? secreta.categoria : u.categoria)}</small><b>${secreta ? esc(secreta.palabra) : '…'}</b></div><p>Actúala sin hablar</p><div class="grow"></div>
+      <button class="btn sec pasoM" style="padding:22px" onclick="enviar('turno',{paso:true});vibra(30)">⏭ Pasar</button>`, tick: reloj };
+  const falta = u.actor && !u.actor.conectado || !u.actor;
+  return { key: 'mjo' + u.n + t + falta + u.categoria, html: () => `${cab}${fila}<div class="grow"></div>${estadoM('👀', falta ? `${quien} se desconectó` : `¡Mira a ${quien}!`, `<b style="color:var(--ink)">${esc(u.categoria)} · ${u.numPalabras} ${u.numPalabras === 1 ? 'palabra' : 'palabras'}</b><br>Grita todas las respuestas que se te ocurran`, 'mio')}<div class="grow"></div>
+      ${falta ? `<button class="btn" onclick="enviar('mimica','yo')">🙋 Sigo actuando yo</button>` : ''}`, tick: reloj };
+}
 // ---------- piezas comunes ----------
-const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
-const PREMIO_M = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 · 8 · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 · 3 · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por cada serie completa', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '2 s por respuesta válida', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
+const ICONOS = { mimica: '🤸', quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas: '🔤', oculta: '🕵️', cifra: '🔢', quiensoy: '🎭', adivinanza: '🧩', refran: '💬', unade4: '🎯', deletrea: '🔡', tutifruti: '🍓', quitaletras: '✂️', vertical: '⬇️', memoria: '🧠', letraaletra: '🔠', pistas: '🔍', musical: '🎵', todos: '🎤', cruzadas: '🔗', rueda: '🎡' };
+const PREMIO_M = { mimica: '3 s por acierto', quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 · 8 · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 · 3 · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por cada serie completa', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '2 s por respuesta válida', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
 const PREMIO_SOLO_M = { cifra: 'Exacto 12 s · cerca 8 s o 5 s', rueda: 'Completa la rueda sin fallos' };
 const PREMIO_PISTAS_M = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2] };
 // Lo destacado de la partida: [ícono, título, quién o qué, detalle, equipo]
@@ -576,7 +604,7 @@ function reaccionar(k) {
 // Solo se puede reaccionar cuando no hay nada que responder ni se está jugando el turno
 function puedeReaccionar() {
   if (!me || !S || sinSala || !S.reacciones) return false;
-  if (S.turnos && S.turnos.turno === me.team && ['elegir', 'memorizar', 'play'].includes(S.turnos.stage)) return false;
+  if (S.turnos && S.turnos.turno === me.team && ['elegir', 'memorizar', 'preparar', 'play'].includes(S.turnos.stage)) return false;
   if (S.rueda && S.rueda.turno === me.team && S.rueda.stage !== 'resumen') return false;
   const d = S.quiz || S.oculta || S.p;
   if (d && d.buzz && d.buzz.team === me.team) return false;

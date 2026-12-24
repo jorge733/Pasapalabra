@@ -64,6 +64,7 @@ Dos equipos compiten en varias pruebas cortas para ganar segundos. Después vien
 | **Adivina la cifra** | Cada equipo escribe un número; gana el más cercano | 8 s (exacto: 12 s; empate: 5 s cada uno) |
 | **¿Quién soy?** | Tres pistas, cada vez más fáciles | 12 / 8 / 5 s según las pistas usadas |
 | **Adivinanzas** | Adivinanzas tradicionales | 8 s |
+| **Mímica** 🤸 | Por turnos (60 s; 75 s en Kids): una persona actúa sin hablar la palabra que ve **solo en su celular** y su equipo la adivina a gritos. Cada equipo juega 2 turnos con actores distintos. Se puede pasar; si quien actúa habla, la palabra se pierde. Necesita al menos 2 personas por equipo, no sale en el modo solitario y viene desactivada | 3 s por acierto |
 | **Completa el refrán** | Decir cómo termina el refrán (incluye dichos chilenos) | 8 s |
 | 🇨🇱 **Letra a letra** | Por turnos: cada equipo juega solo contra el reloj (90 s) con 15 palabras que contienen dos letras dadas; una pista por palabra. Las acertadas se van apilando. Si falla o pasa, la palabra vuelve al final | 1 s por acierto |
 | 🇨🇱 **Pistas que despistan** | Duelo con pulsador: un personaje, objeto o concepto secreto y hasta 5 pistas, de la más difícil a la más fácil | 5 s con la 1.ª pista, 1 s menos por cada pista más |
@@ -191,6 +192,7 @@ Si el juego no reconoce una respuesta válida (un sinónimo, por ejemplo), el pr
 | `contenido-pasapalabra3.js` | Tercera tanda para las pruebas del Pasapalabra chileno, con niveles nuevos: Pistas que despistan y Quitaletras Kids, y tableros de Chile Difícil |
 | `contenido-canciones3.js` | Más canciones para La pista musical y Todos contra todos (general, Chile, Kids y películas o series) |
 | `contenido-ruedas3.js` | 21 ruedas finales más, escritas letra por letra |
+| `contenido-mimica.js` | Palabras de Mímica por categoría (general, Chile, Difícil y Kids) |
 | `public/tv.html` | Pantalla de la tele |
 | `public/audio/` | Música y efectos de sonido (`efectos/`). Los efectos se generan con `npm run efectos` (requiere ffmpeg) |
 | `public/play.html` | Control del celular |
