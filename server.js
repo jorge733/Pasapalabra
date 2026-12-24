@@ -1362,7 +1362,7 @@ function publico() {
     dificultad: G.dificultad, musicaFondo: G.musicaFondo, reacciones: G.reacciones, rondas: G.rondas,
     catalogo: ORDEN.map((k) => ({ id: k, titulo: PRUEBAS[k].titulo, pasapalabra: !!PRUEBAS[k].pasapalabra, sinSolo: SIN_SOLO.includes(k) })),
     teams: G.teams, marcador: G.marcador,
-    players: Object.values(players),
+    players: Object.entries(players).map(([id, p]) => ({ ...p, id })),
     intro: null,
   };
   if (G.phase === 'intro') {
@@ -1636,7 +1636,9 @@ io.on('connection', (conexion) => {
     sock.emit('me', players[sock.id]);
     emitir('join');
   });
-  sock.on('disconnect', () => { if (players[sock.id]) { delete players[sock.id]; revisarActor(); emitir(); } });
+  const quitar = (id) => { if (Object.hasOwn(players, id)) { delete players[id]; revisarActor(); emitir(); } };
+  sock.on('disconnect', () => quitar(sock.id));
+  sock.on('salir', () => quitar(sock.id)); // sale del equipo, pero sigue conectado y puede volver a entrar
   const team = () => players[sock.id] && players[sock.id].team;
   sock.on('vf', (v) => team() && responderVF(team(), v));
   sock.on('cifra', (v) => team() && responderCifra(team(), v));
@@ -1693,6 +1695,7 @@ io.on('connection', (conexion) => {
       else if (G.phase === 'rueda') terminar();
       else avanzar();
     });
+    else if (cmd === 'expulsar' && Object.hasOwn(players, arg)) { io.to(arg).emit('expulsado'); quitar(arg); } // su celular vuelve a la entrada
     else if (cmd === 'pausa') { G.paused = !G.paused; emitir(); }
     else if (cmd === 'solo' && G.phase === 'lobby') { cambiarSolo(!!arg); emitir(); }
     else if (cmd === 'reacciones') { G.reacciones = !G.reacciones; emitir(); }
