@@ -300,10 +300,14 @@ let players = {}; // socket.id -> { name, team } (de la sala actual)
 const NOMBRE_A = 'Equipo Violeta';
 let G;
 let SALA = null; // sala actual
-function nuevaPartida() {
+const marcadorVacio = () => ({ A: 0, B: 0, empates: 0 });
+// revancha = true: mismos equipos (con sus nombres) y sigue el marcador; si no, todo parte de cero
+function nuevaPartida(revancha = false) {
+  const equipo = (t, name) => (revancha ? { ...G.teams[t], bonus: 0 } : { name, bonus: 0 });
   G = {
     phase: 'lobby', paused: false, rem: 0,
-    teams: { A: { name: NOMBRE_A, bonus: 0 }, B: { name: 'Equipo Ámbar', bonus: 0 } },
+    teams: { A: equipo('A', NOMBRE_A), B: equipo('B', 'Equipo Ámbar') },
+    marcador: revancha ? G.marcador : marcadorVacio(), // partidas ganadas por cada equipo entre revanchas
     r: null,
     tema: G ? G.tema : 'mixto',
     dificultad: G ? G.dificultad : 'dificil', // 'kids', 'normal' o 'dificil'
@@ -477,10 +481,11 @@ function siguientePregunta() {
   r.buzz = null; r.bloqueado = bloqueoInicial(); r.gana = {};
   r.espera = cfg().segPensar * 1000; // se presiona «¡Lo sé!» y se responde en voz alta
 }
-function pulsarQuiz(team) {
+// quien = { nombre, id }: el jugador que presionó (se anuncia en la tele, y su celular se reconoce por el id)
+function pulsarQuiz(team, quien) {
   const r = G.r;
   if (r.stage !== 'ask' || r.buzz || r.bloqueado[team] || r.espera > 0) return;
-  r.buzz = { team };
+  r.buzz = { team, ...quien };
   emitir('buzz');
 }
 // ---- Verdadero o falso / ¿Qué fue antes?: los dos equipos eligen una opción ----
@@ -569,10 +574,10 @@ function siguienteOculta() {
   r.bloqueado = bloqueoInicial(); r.ganador = null;
   r.espera = cfg().segPensar * 1000;
 }
-function pulsarOculta(team) {
+function pulsarOculta(team, quien) {
   const r = G.r;
   if (r.stage !== 'play' || r.buzz || r.bloqueado[team] || r.espera > 0) return;
-  r.buzz = { team };
+  r.buzz = { team, ...quien };
   emitir('buzz');
 }
 function acertarOculta(team) {
@@ -668,10 +673,10 @@ const cadaPista = (r) => (r.kind === 'pistas' ? cfg().pistasCadaMs : r.kind === 
 const maxPistas = (r) => r.item.pistas.length;
 // La palabra vertical: anota quién resolvió la fila (o 'nadie')
 function anotarFila(r, quien) { if (r.kind === 'vertical') r.tableros[r.item.tablero].filas[r.item.fila] = quien; }
-function pulsarP(team, nombre) {
+function pulsarP(team, quien) {
   const r = G.r;
-  if (r.stage !== 'play' || r.buzz || r.bloqueado[team] || r.espera > 0 || !puedePulsar(r, team, nombre)) return;
-  r.buzz = { team, nombre: r.duelo ? nombre : undefined };
+  if (r.stage !== 'play' || r.buzz || r.bloqueado[team] || r.espera > 0 || !puedePulsar(r, team, quien.nombre)) return;
+  r.buzz = { team, ...quien };
   emitir('buzz');
 }
 function acertarP(team) {
@@ -1091,6 +1096,8 @@ function terminar() {
     res.sort((a, b) => b.aciertos - a.aciertos || a.fallos - b.fallos || b.tiempo - a.tiempo);
     const empate = res[0].aciertos === res[1].aciertos && res[0].fallos === res[1].fallos;
     G.fin = { res, ganador: empate ? null : res[0].team };
+    // una rueda que se cortó sin jugar ninguna letra no cuenta para el marcador
+    if (res.some((x) => x.aciertos || x.fallos)) G.marcador[G.fin.ganador || 'empates']++;
   }
   G.phase = 'fin';
   emitir('fin');
@@ -1252,7 +1259,7 @@ function publico() {
     phase: G.phase, paused: G.paused, rem: G.rem, base: BASE, tema: G.tema, tiempoBase: cfg().tiempoBaseRueda,
     dificultad: G.dificultad, musicaFondo: G.musicaFondo, rondas: G.rondas,
     catalogo: ORDEN.map((k) => ({ id: k, titulo: PRUEBAS[k].titulo, pasapalabra: !!PRUEBAS[k].pasapalabra })),
-    teams: G.teams,
+    teams: G.teams, marcador: G.marcador,
     players: Object.values(players),
     intro: null,
   };
@@ -1528,9 +1535,10 @@ io.on('connection', (conexion) => {
   sock.on('buzz', () => {
     const t = team();
     if (!t || !G.r) return;
-    if (RAPIDA.includes(G.phase)) pulsarQuiz(t);
-    else if (G.phase === 'oculta') pulsarOculta(t);
-    else if (PULSADOR.includes(G.phase)) pulsarP(t, players[sock.id].name);
+    const quien = { nombre: players[sock.id].name, id: sock.id };
+    if (RAPIDA.includes(G.phase)) pulsarQuiz(t, quien);
+    else if (G.phase === 'oculta') pulsarOculta(t, quien);
+    else if (PULSADOR.includes(G.phase)) pulsarP(t, quien);
   });
   sock.on('rueda', ({ paso } = {}) => team() && paso && responderRueda(team(), true));
   // Presentador: la primera persona que abre el panel de una sala la maneja y recibe un token (queda guardado en
@@ -1558,6 +1566,8 @@ io.on('connection', (conexion) => {
     else if (cmd === 'pausa') { G.paused = !G.paused; emitir(); }
     else if (cmd === 'solo' && G.phase === 'lobby') { cambiarSolo(!!arg); emitir(); }
     else if (cmd === 'musica') { G.musicaFondo = !G.musicaFondo; emitir(); }
+    else if (cmd === 'revancha' && G.phase === 'fin') { nuevaPartida(true); SALA.deshacer = []; nombreSolo(); emitir(); }
+    else if (cmd === 'marcadorCero' && G.phase === 'lobby') { G.marcador = marcadorVacio(); emitir(); }
     else if (cmd === 'nueva') { nuevaPartida(); SALA.deshacer = []; nombreSolo(); emitir(); }
     else if (cmd === 'dificultad' && G.phase === 'lobby' && ['kids', 'normal', 'dificil'].includes(arg)) { G.dificultad = arg; emitir(); }
     else if (cmd === 'tema' && G.phase === 'lobby' && ['mixto', 'chile', 'general'].includes(arg)) { G.tema = arg; emitir(); }
