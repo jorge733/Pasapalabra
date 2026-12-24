@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "musica": "node scripts/generar-musica.js",
+    "efectos": "node scripts/generar-efectos.js",
     "og": "node scripts/generar-og.js"
   },
   "author": "",
