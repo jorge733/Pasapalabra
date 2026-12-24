@@ -3,7 +3,8 @@
 // algo que en los navegadores de los televisores provoca chicharreo.
 //
 // Uso (solo para quien desarrolla; requiere Playwright y ffmpeg instalados):
-//   node scripts/generar-musica.js
+//   node scripts/generar-musica.js          (todas)
+//   node scripts/generar-musica.js sala     (solo las que se nombren)
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -28,7 +29,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'letramania-musica-'));
     { nombre: 'cortina', tipo: 'pieza' },
     { nombre: 'redoble', tipo: 'pieza' },
     { nombre: 'pregunta', tipo: 'bucle' },
-  ];
+    { nombre: 'sala', tipo: 'bucle' }, // fondo suave de la página principal
+  ].filter((p) => process.argv.length < 3 || process.argv.includes(p.nombre));
   for (const p of piezas) {
     const wavBase64 = await pagina.evaluate(async ({ nombre, tipo }) => {
       const sr = 44100;

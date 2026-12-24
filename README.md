@@ -198,7 +198,7 @@ Si el juego no reconoce una respuesta válida (un sinónimo, por ejemplo), el pr
 | `contenido-canciones3.js` | Más canciones para La pista musical y Todos contra todos (general, Chile, Kids y películas o series) |
 | `contenido-ruedas3.js` | 21 ruedas finales más, escritas letra por letra |
 | `contenido-mimica.js` | Palabras de Mímica por categoría (general, Chile, Difícil y Kids) |
-| `public/index.html`, `inicio.css`, `inicio.js` | Página principal: presenta el juego, deja probar la rueda y lleva a la tele, al celular y al panel (sus capturas están en `public/img/`) |
+| `public/index.html`, `inicio.css`, `inicio.js` | Página principal: presenta el juego, deja probar la rueda y lleva a la tele, al celular y al panel. Tiene música de fondo suave (`audio/sala.wav`), que parte con el primer toque y se apaga con el botón de la esquina (sus capturas están en `public/img/`) |
 | `public/tv.html`, `tv.css` | Pantalla de la tele |
 | `public/audio/` | Música y efectos de sonido (`efectos/`). Los efectos se generan con `npm run efectos` (requiere ffmpeg) |
 | `public/play.html`, `play.css` | Control del celular |
