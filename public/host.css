@@ -75,7 +75,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--c1);outline-off
 .equipo input{padding:10px 8px;font-size:16px;border-radius:10px;border:3px solid var(--team);background:var(--bg);color:var(--ink);width:100%;font-weight:800}
 .jugs{display:flex;flex-wrap:wrap;gap:6px}
 .jugs span{background:var(--bg);border-radius:8px;padding:4px 10px;font-weight:800;font-size:15px}
-.jugs span:not(.vacio){background:var(--team);color:var(--on)}
+.jug{display:flex;align-items:center;gap:8px;max-width:100%;min-height:38px;padding:4px 6px 4px 12px;border-radius:10px;background:var(--team);color:var(--on);font-weight:800;font-size:15px;overflow-wrap:anywhere;text-align:left}
+.jug i{flex:none;width:26px;height:26px;border-radius:7px;background:rgba(29,15,58,.2);display:grid;place-items:center;font-size:15px}
 .vacio{color:var(--muted);font-size:14px;font-style:italic}
 
 /* conexión */

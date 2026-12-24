@@ -129,6 +129,7 @@
         <div class="equipo B"><input id="nB" aria-label="Nombre del equipo 2" onchange="h('nombre',{team:'B',name:this.value})"><div class="colores B" id="cB" role="group" aria-label="Color del equipo 2"></div><div class="jugs" id="jB"></div></div>
       </div>
       <p class="hint" id="colNota">Elige el nombre y el color de cada equipo. Los colores con ✘ se confunden con los del otro equipo.</p>
+      <p class="hint" id="jugNota">Toca a un jugador para expulsarlo.</p>
       <div id="noche"></div>
     </div>
 
@@ -336,8 +337,9 @@ function render() {
       return `<button style="--c:${c.fondo};--co:${c.on}" class="${id === mio ? 'sel' : ''}" aria-pressed="${id === mio}" aria-label="${c.nombre}" title="${no ? `${c.nombre}: se confunde con el otro equipo` : c.nombre}" ${no ? 'disabled' : ''} onclick="h('color',{team:'${t}',color:'${id}'})">${id === mio ? '✔' : no ? '✘' : ''}</button>`;
     }).join(''));
     const js = s.players.filter((p) => p.team === t);
-    pon('#j' + t, js.length ? js.map((p) => `<span class="${t}">${esc(p.name)}</span>`).join('') : '<span class="vacio" style="background:none;padding:0">Sin jugadores</span>');
+    pon('#j' + t, js.length ? js.map((p) => `<button class="jug ${t}" aria-label="Expulsar a ${esc(p.name)}" title="Expulsar a ${esc(p.name)}" onclick="expulsar('${p.id}')">${esc(p.name)}<i>✘</i></button>`).join('') : '<span class="vacio" style="background:none;padding:0">Sin jugadores</span>');
   }
+  $('#jugNota').classList.toggle('hidden', !s.players.length);
   $('#nJug').textContent = `${s.players.length} jugador${s.players.length === 1 ? '' : 'es'}`;
   const q = '?sala=' + encodeURIComponent(s.sala);
   if ($('#qrImg').getAttribute('src') !== '/qr.svg' + q) $('#qrImg').setAttribute('src', '/qr.svg' + q);
@@ -385,6 +387,10 @@ function destacadosH(f) {
   if (x.rapido) li.push(`🚀 Acierto más rápido: <b>${esc(x.rapido.nombre)}</b> (${(x.rapido.ms / 1000).toFixed(1).replace('.', ',')} s)`);
   for (const t of EQ()) if (x.mejor[t]) li.push(`🏅 Mejor prueba${S.solo ? '' : ' de ' + esc(S.teams[t].name)}: <b>${esc(x.mejor[t].titulo)}</b> (+${x.mejor[t].seg} s)`);
   return li.length ? `<p class="hint">${li.join('<br>')}</p>` : '';
+}
+function expulsar(id) {
+  const p = S.players.find((x) => x.id === id);
+  if (p && confirm(`¿Expulsar a ${p.name}${S.solo ? '' : ` de ${S.teams[p.team].name}`}? Su celular vuelve a la pantalla de entrada; si quiere, puede volver a unirse.`)) h('expulsar', id);
 }
 function partidaNueva() {
   if (confirm(`¿Empezar una partida nueva desde cero? ${S.phase === 'fin' ? 'Se borran los nombres y colores de los equipos y el marcador.' : 'Se pierde la actual, los nombres y colores de los equipos y el marcador.'}`)) h('nueva');

@@ -34,6 +34,7 @@ Cada vez que se abre la pantalla de la tele (`/tv`) se crea una **sala** con un 
 - **Otro dispositivo del presentador:** si quieres manejar la partida también desde otro celular o computador, ese dispositivo pedirá el **PIN** de la sala, que se ve en el panel del presentador (junto al código). No se lo muestres a los jugadores.
 - **Si se recarga la tele** o el servidor se reinicia, la tele vuelve a la misma sala (el código queda en la dirección), y los celulares se reconectan solos. Lo que no se recupera tras un reinicio del servidor es la partida en curso.
 - **Si un celular pierde la conexión**, muestra «Reconectando…» y bloquea los botones hasta que vuelve, para que ningún toque se pierda o llegue tarde.
+- **Salir de un equipo:** cada jugador puede salir cuando quiera con el botón de la puerta, junto a su nombre en el celular. El presentador puede expulsar a alguien tocando su nombre en la tarjeta «Equipos» del panel. En los dos casos el celular vuelve a la pantalla de entrada y puede unirse de nuevo.
 - Las salas sin nadie conectado se borran solas a las 3 horas.
 - **En casa** (sin publicar en internet), si hay una sola sala abierta, `/host` y `/play` entran directamente a ella aunque no lleven el código, así que todo funciona como antes.
 
