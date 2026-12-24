@@ -115,6 +115,9 @@ footer p{max-width:70ch;margin:auto;text-wrap:balance}
   .cierre h2{font-size:clamp(24px,8vw,34px)}
 }
 
+.musica{position:fixed;right:16px;bottom:16px;z-index:5;width:52px;height:52px;border-radius:50%;background:#fff;color:var(--tinta);display:grid;place-items:center;font-size:25px;box-shadow:0 0 0 2px var(--tinta),0 5px 0 2px rgba(29,15,58,.28)}
+.musica:hover{background:var(--papel)}
+
 /* ---- animaciones ---- */
 .btn,.botones button,form button{transition:background .15s,translate .15s}
 .btn:hover,.botones button:hover,form button:hover{translate:0 -2px}

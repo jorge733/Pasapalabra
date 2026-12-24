@@ -102,3 +102,55 @@ if (animar && 'IntersectionObserver' in window) {
     ojo.observe(e);
   });
 }
+
+// ---------- música de fondo (public/audio/sala.wav, música original del juego) ----------
+// Los navegadores no dejan sonar nada hasta que la persona toca la página: parte con el primer toque o tecla.
+// El botón la apaga o la enciende, y el navegador recuerda si se apagó. El archivo se descarga recién al sonar.
+const VOLUMEN = 2.6; // la grabación es muy baja: con esto queda suave, con picos de unos −11 dB
+const Audio2 = window.AudioContext || window.webkitAudioContext;
+let ac = null, ganancia = null, cargando = null, suena = false;
+let apagada = false;
+try { apagada = localStorage.getItem('letramania-musica') === 'no'; } catch (e) {}
+
+function pintarMusica() {
+  el('musica').innerHTML = conIconos(suena ? '🔊' : '🔇');
+  el('musica').setAttribute('aria-label', suena ? 'Silenciar la música' : 'Activar la música');
+  el('musica').title = suena ? 'Silenciar la música' : 'Activar la música';
+}
+function volumen(v, seg) {
+  const t = ac.currentTime;
+  ganancia.gain.cancelScheduledValues(t);
+  ganancia.gain.setValueAtTime(ganancia.gain.value, t);
+  ganancia.gain.linearRampToValueAtTime(v, t + seg);
+}
+function encender() {
+  suena = true; pintarMusica();
+  if (!ac) { ac = new Audio2(); ganancia = ac.createGain(); ganancia.gain.value = 0; ganancia.connect(ac.destination); }
+  ac.resume(); // dentro del toque: así lo exige iOS
+  cargando ??= fetch('/audio/sala.wav')
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((b) => new Promise((ok, mal) => ac.decodeAudioData(b, ok, mal)))
+    .then((buf) => { const f = ac.createBufferSource(); f.buffer = buf; f.loop = true; f.connect(ganancia); f.start(); });
+  cargando.then(() => { if (suena) volumen(VOLUMEN, 2.5); }) // entra de a poco
+    .catch(() => { cargando = null; suena = false; pintarMusica(); });
+}
+function apagar() { suena = false; pintarMusica(); volumen(0, .4); }
+
+if (Audio2) {
+  const primerToque = (e) => {
+    if (e.target.closest?.('a, #musica') || ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(e.key)) return;
+    dejarDeEsperar();
+    if (!suena) encender();
+  };
+  const dejarDeEsperar = () => { removeEventListener('click', primerToque); removeEventListener('keydown', primerToque); };
+  if (!apagada) { addEventListener('click', primerToque); addEventListener('keydown', primerToque); }
+  el('musica').onclick = () => {
+    dejarDeEsperar();
+    if (suena) apagar(); else encender();
+    try { localStorage.setItem('letramania-musica', suena ? 'si' : 'no'); } catch (e) {}
+  };
+  // al cambiar de pestaña o bloquear el celular se detiene, y al volver sigue
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : suena && ac.resume(); });
+  pintarMusica();
+  el('musica').hidden = false;
+}
