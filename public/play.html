@@ -153,6 +153,19 @@
   #sinRed>div{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px}
   #sinRed .ic{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:var(--panel);animation:latidoM 1s infinite}
 
+  /* reacciones: barra fija abajo mientras no hay nada que tocar */
+  #reac{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+  #reac button{flex:1;max-width:64px;height:54px;font-size:28px;line-height:1;background:var(--panel);border-radius:16px;padding:0;transition:transform .12s,opacity .12s}
+  #reac button:active{transform:scale(1.25)}
+  #reac.espera button{opacity:.55}
+  body.conReac #v{padding-bottom:84px}
+  .destM{display:flex;flex-direction:column;gap:8px}
+  .destM div{background:var(--panel);border-radius:14px;border-left:5px solid var(--team);padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}
+  .destM i{grid-row:1/3;font-style:normal;font-size:28px}.destM small{color:var(--muted);font-weight:800;overflow-wrap:anywhere}.destM b{overflow-wrap:anywhere}
+  #imagen{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(13,11,31,.95)}
+  #imagen img{max-width:100%;max-height:62dvh;border-radius:14px}
+  #imagen a{text-decoration:none;text-align:center;border-radius:14px}
+
   /* ===== animaciones ===== */
   #v > *{animation:subirM .4s cubic-bezier(.2,.9,.3,1.2) both}
   #v > *:nth-child(2){animation-delay:.06s}#v > *:nth-child(3){animation-delay:.12s}#v > *:nth-child(4){animation-delay:.18s}#v > *:nth-child(5){animation-delay:.24s}
@@ -173,6 +186,8 @@
 </head><body>
 <div id="top" class="hidden"><span>Letra<b style="color:var(--B)">manía</b></span><b id="relojM" style="font-size:22px"></b><span id="yo"></span></div>
 <div id="v"></div>
+<div id="reac" class="hidden"></div>
+<div id="imagen" class="hidden"></div>
 <div id="sinRed" class="hidden" role="alert"><div><div class="ic">📡</div><h2>Reconectando…</h2><p>Se perdió la conexión con el juego. Revisa tu Wi-Fi o tus datos: vuelves a entrar solo.</p></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -446,11 +461,11 @@ function vista() {
     }
     case 'fin': {
       const f = S.fin;
-      if (f.solo) { const x = f.res[0]; return { key: 'fin', html: () => `<div class="grow"></div><div class="introM"><div class="ico">${f.ganador ? '🏆' : '🎡'}</div></div>
-        ${resM(f.ganador ? 1 : null, f.ganador ? '¡Rueda completa! 🎉' : '¡Buen juego!', `${x.aciertos} de ${f.total} letras · ${x.fallos} ${x.fallos === 1 ? 'fallo' : 'fallos'}`, f.ganador ? '' : 'neutro', true)}<div class="grow"></div>` }; }
-      return { key: 'fin', html: () => `<div class="grow"></div><div class="introM"><div class="ico">${f.ganador === mt ? '🏆' : f.ganador ? '👏' : '🤝'}</div></div>
+      if (f.solo) { const x = f.res[0]; return { key: claveFin(f), after: () => prepararImagen(), html: () => `<div class="grow"></div><div class="introM"><div class="ico">${f.ganador ? '🏆' : '🎡'}</div></div>
+        ${resM(f.ganador ? 1 : null, f.ganador ? '¡Rueda completa! 🎉' : '¡Buen juego!', `${x.aciertos} de ${f.total} letras · ${x.fallos} ${x.fallos === 1 ? 'fallo' : 'fallos'}`, f.ganador ? '' : 'neutro', true)}${destacadosM(f)}${BTN_COMPARTIR}<div class="grow"></div>` }; }
+      return { key: claveFin(f), after: () => prepararImagen(), html: () => `<div class="grow"></div><div class="introM"><div class="ico">${f.ganador === mt ? '🏆' : f.ganador ? '👏' : '🤝'}</div></div>
         ${resM(f.ganador === mt ? 1 : f.ganador ? 0 : null, f.ganador === mt ? '¡Ganaron! 🎉' : f.ganador ? 'Gana ' + esc(equipoNombre(f.ganador)) : '¡Empate!', '', f.ganador ? '' : 'neutro', true)}
-        <div class="podioM">${f.res.map((x) => `<div class="${x.team}"><b>${esc(equipoNombre(x.team))}</b><span>${x.aciertos}</span><small>${x.aciertos === 1 ? 'acierto' : 'aciertos'} · ${x.fallos} ✘</small></div>`).join('')}</div>${marcadorM()}<div class="grow"></div>` };
+        <div class="podioM">${f.res.map((x) => `<div class="${x.team}"><b>${esc(equipoNombre(x.team))}</b><span>${x.aciertos}</span><small>${x.aciertos === 1 ? 'acierto' : 'aciertos'} · ${x.fallos} ✘</small></div>`).join('')}</div>${destacadosM(f)}${marcadorM()}${BTN_COMPARTIR}<div class="grow"></div>` };
     }
   }
   return { key: '?', html: () => '' };
@@ -460,6 +475,113 @@ const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas:
 const PREMIO_M = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 · 8 · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 · 3 · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por cada serie completa', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '2 s por respuesta válida', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
 const PREMIO_SOLO_M = { cifra: 'Exacto 12 s · cerca 8 s o 5 s', rueda: 'Completa la rueda sin fallos' };
 const PREMIO_PISTAS_M = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2] };
+// Lo destacado de la partida: [ícono, título, quién o qué, detalle, equipo]
+function destacados(f) {
+  const x = f.historia, out = [];
+  if (!x) return out;
+  if (x.mvp) out.push(['🧠', 'Quien más acertó', x.mvp.nombre, `${x.mvp.aciertos} ${x.mvp.aciertos === 1 ? 'acierto' : 'aciertos'} con «¡Lo sé!»`, x.mvp.team]);
+  if (x.rapido) out.push(['🚀', 'Acierto más rápido', x.rapido.nombre, `presionó en ${(x.rapido.ms / 1000).toFixed(1).replace('.', ',')} s`, x.rapido.team]);
+  for (const t of ['A', 'B']) if (x.mejor[t]) out.push([ICONOS[x.mejor[t].id] || '🎲', S.solo ? 'Mejor prueba' : `Mejor prueba de ${S.teams[t].name}`, x.mejor[t].titulo, `+${x.mejor[t].seg} s`, t]);
+  return out;
+}
+const destacadosM = (f) => {
+  const d = destacados(f);
+  return d.length ? `<div class="destM">${d.map(([ic, tit, quien, det, t]) => `<div class="${t}"><i>${ic}</i><small>${esc(tit)}</small><b>${esc(quien)} · ${esc(det)}</b></div>`).join('')}</div>` : '';
+};
+// ---------- compartir el resultado ----------
+const BTN_COMPARTIR = '<button class="btn" onclick="compartir()">📤 Compartir resultado</button>';
+const claveFin = (f) => 'fin' + JSON.stringify([f, S.teams.A.name, S.teams.B.name, S.marcador]);
+const tituloResultado = () => { const f = S.fin; return f.solo ? (f.ganador ? '¡Rueda completa!' : `${f.res[0].aciertos} de ${f.total} letras`) : f.ganador ? `¡Gana ${equipoNombre(f.ganador)}!` : '¡Empate!'; };
+// La imagen se dibuja al llegar al final: al tocar «Compartir» ya está lista (el iPhone exige compartir apenas se toca)
+let imagen = null, textoImagen = '';
+async function prepararImagen() {
+  imagen = null; textoImagen = `${tituloResultado()} · Letramanía`;
+  const clave = viewKey;
+  try { await document.fonts.ready; } catch (e) {}
+  if (viewKey !== clave) return;
+  dibujarResultado().toBlob((b) => { if (viewKey === clave) imagen = b; }, 'image/png');
+}
+function dibujarResultado() {
+  const f = S.fin, W = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d');
+  const COL = { A: '#8b5cf6', B: '#f59e0b' }, INK = '#f4f2ff', MUTED = '#a9a3d6', PANEL = '#221d4d';
+  c.width = W; c.height = H;
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a2168'); g.addColorStop(.6, '#0d0b1f');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // texto que se achica hasta caber en el ancho dado
+  const txt = (t, px, py, tam, color, { ancho = W - 140, al = 'center' } = {}) => {
+    x.fillStyle = color; x.textAlign = al;
+    do x.font = `900 ${tam}px Nunito,"Segoe UI",system-ui,sans-serif`; while (x.measureText(t).width > ancho && (tam -= 2) > 18);
+    x.fillText(t, px, py, ancho);
+  };
+  const caja = (px, py, w, h, color) => {
+    x.fillStyle = PANEL; x.beginPath(); x.rect(px, py, w, h); x.fill();
+    x.fillStyle = color; x.fillRect(px, py, 10, h);
+  };
+  x.font = '900 60px Nunito,"Segoe UI",system-ui,sans-serif';
+  const w1 = x.measureText('Letra').width, w2 = x.measureText('manía').width, x0 = (W - w1 - w2) / 2;
+  txt('Letra', x0, 105, 60, INK, { al: 'left' }); txt('manía', x0 + w1, 105, 60, COL.B, { al: 'left' });
+  txt(f.solo && !f.ganador ? '🎡' : f.ganador ? '🏆' : '🤝', W / 2, 260, 120, INK);
+  txt(tituloResultado(), W / 2, 365, 78, f.ganador ? COL[f.ganador] : INK);
+  let y = 420;
+  if (!f.solo) {
+    ['A', 'B'].forEach((t, k) => {
+      const r = f.res.find((z) => z.team === t), px = 70 + k * 480, m = px + 235;
+      caja(px, y, 460, 250, COL[t]);
+      txt(equipoNombre(t), m, y + 58, 40, COL[t], { ancho: 400 });
+      txt(String(r.aciertos), m, y + 175, 120, INK);
+      txt(`${r.aciertos === 1 ? 'acierto' : 'aciertos'} · ${r.fallos} ✘`, m, y + 225, 32, MUTED);
+    });
+    y += 280;
+  }
+  for (const [ic, tit, quien, det, t] of destacados(f)) {
+    caja(70, y, 940, 110, COL[t]);
+    txt(ic, 145, y + 74, 52, INK);
+    txt(tit, 205, y + 42, 28, MUTED, { al: 'left', ancho: 780 });
+    txt(`${quien} · ${det}`, 205, y + 87, 38, INK, { al: 'left', ancho: 780 });
+    y += 124;
+  }
+  const m = S.marcador;
+  if (!f.solo && m && m.A + m.B + m.empates > 1) txt(`Marcador de la noche: ${equipoNombre('A')} ${m.A} – ${m.B} ${equipoNombre('B')}`, W / 2, 1255, 36, INK);
+  txt('La tele como tablero y tu celular como control', W / 2, 1312, 28, MUTED);
+  return c;
+}
+async function compartir() {
+  if (!imagen) return;
+  const archivo = new File([imagen], 'letramania.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], text: textoImagen }); return; }
+    catch (e) { if (e.name === 'AbortError') return; } // cerró el menú sin compartir
+  }
+  // sin menú de compartir (p. ej. jugando en casa por http): se muestra la imagen para guardarla
+  const url = URL.createObjectURL(imagen), d = $('#imagen');
+  d.innerHTML = `<img src="${url}" alt="Resultado de la partida"><p>Mantén presionada la imagen para guardarla o compartirla</p>
+    <a class="btn" href="${url}" download="letramania.png">⬇ Descargar</a><button class="btn sec" onclick="cerrarImagen()">Cerrar</button>`;
+  d.classList.remove('hidden');
+}
+function cerrarImagen() {
+  const d = $('#imagen'), i = d.querySelector('img');
+  if (i) URL.revokeObjectURL(i.src);
+  d.innerHTML = ''; d.classList.add('hidden');
+}
+// ---------- reacciones ----------
+const REACCIONES = ['👏', '😂', '😱', '🔥', '😭', '❤️']; // mismo orden que en server.js
+$('#reac').innerHTML = REACCIONES.map((e, k) => `<button aria-label="Reaccionar con ${e}" onclick="reaccionar(${k})">${e}</button>`).join('');
+let ultimaReaccion = 0;
+function reaccionar(k) {
+  const now = Date.now();
+  if (now - ultimaReaccion < 500) return;
+  ultimaReaccion = now; enviar('reaccion', k); vibra(15);
+  const b = $('#reac'); b.classList.add('espera'); setTimeout(() => b.classList.remove('espera'), 500);
+}
+// Solo se puede reaccionar cuando no hay nada que responder ni se está jugando el turno
+function puedeReaccionar() {
+  if (!me || !S || sinSala || !S.reacciones) return false;
+  if (S.turnos && S.turnos.turno === me.team && ['elegir', 'memorizar', 'play'].includes(S.turnos.stage)) return false;
+  if (S.rueda && S.rueda.turno === me.team && S.rueda.stage !== 'resumen') return false;
+  const d = S.quiz || S.oculta || S.p;
+  if (d && d.buzz && d.buzz.team === me.team) return false;
+  return !document.querySelector('#v .buzz, #v .opts, #v input');
+}
 // marcador de la noche: partidas ganadas entre revanchas
 function marcadorM() {
   const m = S.marcador;
@@ -567,6 +689,9 @@ function render() {
   const v = vista();
   if (v.key !== viewKey) { viewKey = v.key; $('#v').innerHTML = v.html(); v.after && v.after(); }
   v.tick && v.tick();
+  const reac = puedeReaccionar();
+  $('#reac').classList.toggle('hidden', !reac); document.body.classList.toggle('conReac', reac);
+  if (!S || S.phase !== 'fin') cerrarImagen();
 }
 render();
 </script>
