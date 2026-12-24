@@ -313,7 +313,7 @@
         <button onclick="h('irRueda')">🔤 Ir a la Rueda</button>
         <button id="bMusica" onclick="h('musica')" style="grid-column:1/-1"></button>
       </div>
-      <button class="peligro" onclick="confirm('¿Empezar una partida nueva? Se pierde la actual.') && h('nueva')">↺ Nueva partida</button>
+      <button class="peligro" onclick="partidaNueva()">↺ Nueva partida</button>
       <p class="hint atajos" id="atajos">Atajos de teclado: <kbd>C</kbd> correcto · <kbd>X</kbd> incorrecto · <kbd>P</kbd> paso / otra pista · <kbd>N</kbd> nadie / siguiente · <kbd>Z</kbd> deshacer</p>
     </div>
 
@@ -324,6 +324,7 @@
         <div class="equipo A"><input id="nA" aria-label="Nombre del equipo 1" onchange="h('nombre',{team:'A',name:this.value})"><div class="jugs" id="jA"></div></div>
         <div class="equipo B"><input id="nB" aria-label="Nombre del equipo 2" onchange="h('nombre',{team:'B',name:this.value})"><div class="jugs" id="jB"></div></div>
       </div>
+      <div id="noche"></div>
     </div>
 
     <div class="card" id="conexion"><h3>Conectarse</h3>
@@ -497,6 +498,7 @@ function render() {
   document.querySelectorAll('#modos button').forEach((b) => b.classList.toggle('sel', (b.dataset.m === 'solo') === !!s.solo));
   $('#modoHint').textContent = s.solo ? 'Juega una sola persona (o un grupo con un solo celular) con el presentador. Si falla, la pregunta se pierde; en la Rueda gana completándola entera.' : 'Dos equipos compiten por segundos y luego en la Rueda Final.';
   $('.equipo.B').classList.toggle('hidden', !!s.solo);
+  pon('#noche', textoMarcador() ? `<p class="hint">🏆 Marcador de la noche: <b>${textoMarcador()}</b></p>${lobby ? `<div class="presets"><button onclick="confirm('¿Volver a cero el marcador de la noche?') && h('marcadorCero')">Volver a cero</button></div>` : ''}` : '');
   $('#equiposTit').firstChild.textContent = s.solo ? 'Jugador ' : 'Equipos ';
   document.querySelectorAll('#difs button').forEach((b) => b.classList.toggle('sel', b.dataset.d === s.dificultad));
   document.querySelectorAll('#temas button').forEach((b) => b.classList.toggle('sel', b.dataset.t === s.tema));
@@ -550,6 +552,15 @@ function render() {
 }
 
 // Tarjeta "Ahora": lo que pasa cuando no hay nada que leer (presentación, final)
+// «Violeta 2 – 1 Ámbar», o vacío si todavía no se ha jugado ninguna
+function textoMarcador() {
+  const m = S.marcador;
+  if (S.solo || !m || !(m.A + m.B + m.empates)) return '';
+  return `${esc(S.teams.A.name)} ${m.A} – ${m.B} ${esc(S.teams.B.name)}${m.empates ? ` · ${m.empates} ${m.empates === 1 ? 'empate' : 'empates'}` : ''}`;
+}
+function partidaNueva() {
+  if (confirm(`¿Empezar una partida nueva desde cero? ${S.phase === 'fin' ? 'Se borran los nombres de los equipos y el marcador.' : 'Se pierde la actual, los nombres de los equipos y el marcador.'}`)) h('nueva');
+}
 function renderAhora() {
   const s = S, card = $('#ahora');
   const lecturaVisible = !$('#lectura').classList.contains('hidden');
@@ -562,7 +573,9 @@ function renderAhora() {
     const titulo = s.fin.solo ? (g ? '🏆 ¡Rueda completa!' : `${s.fin.res[0].aciertos} de ${s.fin.total} letras`) : g ? `🏆 Gana ${esc(s.teams[g].name)}` : '🤝 ¡Empate!';
     html = `<h3>🏁 Partida terminada</h3><div class="grande">${titulo}</div>
       <div class="podio">${EQ().map((t) => { const r = s.fin.res.find((x) => x.team === t); return `<div class="${t}"><b>${esc(s.teams[t].name)}</b><div class="meta">✔ ${r.aciertos} aciertos · ✘ ${r.fallos} fallos · ⏱ ${seg(r.tiempo)} s</div></div>`; }).join('')}</div>
-      <button class="peligro" style="border-color:#15803d;color:#86efac" onclick="h('nueva')">↺ Jugar otra partida</button>`;
+      ${textoMarcador() ? `<p class="hint">Marcador de la noche: <b>${textoMarcador()}</b></p>` : ''}
+      <button class="peligro" style="border-color:#15803d;color:#86efac" onclick="h('revancha')">${s.solo ? '↺ Jugar otra vez' : '⚔️ Revancha'}</button>
+      <p class="hint">${s.solo ? 'Sigue el mismo jugador.' : 'Siguen los mismos equipos, con sus nombres, y se suma al marcador.'} Vuelves a la sala de espera, donde puedes cambiar las pruebas antes de empezar. Para partir de cero, usa «Nueva partida» en Controles.</p>`;
   } else if (!lecturaVisible && s.phase !== 'lobby') {
     html = `<h3>📺 Mira la tele</h3><div class="grande">${esc(FASES[s.phase] || s.phase)}</div>
       <p class="hint">Espera un momento…</p>`;
@@ -586,6 +599,7 @@ document.addEventListener('visibilitychange', () => { if (S && !['lobby', 'fin']
 
 const EQ = () => (S && S.solo ? ['A'] : ['A', 'B']); // equipos que juegan (en el modo solitario, solo el A)
 const team = (t) => `<span class="chip ${t}">${esc(S.teams[t].name)}</span>`;
+const quienP = (b) => (b.nombre && !S.solo ? `<b>${esc(b.nombre)}</b> (${team(b.team)})` : team(b.team)); // quién presionó
 const btn = (cls, res, txt, key) => `<button class="${cls}" onclick="h('juzgar','${res}')">${txt}<kbd>${key}</kbd></button>`;
 
 // ---------- cabecera de la prueba y estado de los equipos (lo mismo que se ve en la tele) ----------
@@ -612,7 +626,7 @@ function eqH() {
     if (d) {
       const g = d.ganador ? (d.ganador.team === t ? d.ganador.seg : 0) : d.gana ? d.gana[t] : 0;
       if (g) return fila(t, '✔', `+${g} s`, 'gana');
-      if (d.buzz && d.buzz.team === t) return fila(t, '🔔', 'presionó', 'buzz');
+      if (d.buzz && d.buzz.team === t) return fila(t, '🔔', d.buzz.nombre ? `${esc(d.buzz.nombre)} presionó` : 'presionó', 'buzz');
       if (d.bloqueado && d.bloqueado[t]) return fila(t, '✘', 'falló', 'apag');
       if (d.stage === 'reveal') return fila(t, '—', 'sin segundos', 'apag');
       if (d.stage === 'preparar') return fila(t, '🎧', 'esperando la canción', 'apag');
@@ -652,7 +666,7 @@ function renderLectura() {
   if (X.tipo === 'quiz') {
     let estado, botones = '';
     if (X.stage === 'reveal') estado = 'Mostrando la respuesta en la tele…';
-    else if (X.buzz) { estado = `🔔 ${team(X.buzz.team)} presionó. ¿Ha acertado?`; botones = btn('bOk', 'ok', '✔ Correcto', 'C') + btn('bKo', 'ko', '✘ Incorrecto', 'X'); }
+    else if (X.buzz) { estado = `🔔 ${quienP(X.buzz)} presionó. ¿Ha acertado?`; botones = btn('bOk', 'ok', '✔ Correcto', 'C') + btn('bKo', 'ko', '✘ Incorrecto', 'X'); }
     else { estado = 'Lee la pregunta y las opciones. Esperando a que alguien presione…'; botones = btn('bNadie', 'nadie', 'Nadie la sabe →', 'N'); }
     html = `<div class="meta">${X.kind === 'unade4' ? `Una de cuatro · ${X.n} de ${X.total} · Tema: ${esc(X.tema)}` : `Pregunta ${X.n} de ${X.total}`}</div><div class="leer">${esc(X.texto)}</div>
       <div class="ops">${X.opciones.map((o, k) => `<div class="${k === X.correcta ? 'ok' : ''}">${'ABCD'[k]}) ${esc(o)}${k === X.correcta ? ' ✔' : ''}</div>`).join('')}</div>
@@ -660,7 +674,7 @@ function renderLectura() {
   } else if (X.tipo === 'oculta') {
     let estado, botones = '';
     if (X.stage === 'reveal') estado = 'Mostrando la palabra en la tele…';
-    else if (X.buzz) { estado = `🔔 ${team(X.buzz.team)} presionó. ¿Ha acertado?`; botones = btn('bOk', 'ok', '✔ Correcto', 'C') + btn('bKo', 'ko', '✘ Incorrecto', 'X'); }
+    else if (X.buzz) { estado = `🔔 ${quienP(X.buzz)} presionó. ¿Ha acertado?`; botones = btn('bOk', 'ok', '✔ Correcto', 'C') + btn('bKo', 'ko', '✘ Incorrecto', 'X'); }
     else { estado = 'Di la pista en voz alta. Las letras van apareciendo en la tele…'; botones = btn('bNadie', 'nadie', 'Nadie la sabe →', 'N'); }
     html = `<div class="meta">Palabra ${X.n} de ${X.total}</div><div class="leer">Pista: ${esc(X.pista)}</div>
       <div class="resp">Respuesta: ${esc(X.palabra)}</div><div class="estadoL">${estado}</div><div class="juicio">${botones}</div>`;
@@ -714,7 +728,7 @@ function renderLectura() {
       botones = btn('bOk', 'empezar', '▶ Ya suena', 'C') + (X.reserva ? btn('bPaso', 'cambiar', '🔄 Otra canción', 'P') : '') + btn('bNadie', 'nadie', 'Saltar →', 'N');
     } else if (X.stage === 'reveal') estado = todos ? 'Mostrando la respuesta en la tele… Prepara la siguiente canción.' : 'Mostrando la respuesta en la tele… Puedes dejar sonar la canción.';
     else if (X.buzz) {
-      estado = `🔔 ${X.buzz.nombre ? esc(X.buzz.nombre) + ' (' + team(X.buzz.team) + ')' : team(X.buzz.team)} presionó. ⏸ Pausa la música. ¿Ha acertado?`;
+      estado = `🔔 ${quienP(X.buzz)} presionó. ⏸ Pausa la música. ¿Ha acertado?`;
       botones = btn('bOk', 'ok', '✔ Correcto', 'C') + btn('bKo', 'ko', '✘ Incorrecto', 'X');
     } else if (todos) {
       estado = 'Esperando a que un equipo presione. Si nadie presiona a tiempo, la canción se pierde.';
@@ -734,7 +748,7 @@ function renderLectura() {
   } else if (X.tipo === 'p') {
     let estado, botones = '';
     if (X.stage === 'reveal') estado = 'Mostrando la respuesta en la tele…';
-    else if (X.buzz) { estado = `🔔 ${team(X.buzz.team)} presionó. ¿Ha acertado?`; botones = btn('bOk', 'ok', '✔ Correcto', 'C') + btn('bKo', 'ko', '✘ Incorrecto', 'X'); }
+    else if (X.buzz) { estado = `🔔 ${quienP(X.buzz)} presionó. ¿Ha acertado?`; botones = btn('bOk', 'ok', '✔ Correcto', 'C') + btn('bKo', 'ko', '✘ Incorrecto', 'X'); }
     else {
       estado = { pistas: 'Lee la pista marcada (hay cinco, de la más difícil a la más fácil). Saldrá la siguiente sola, o presiona «Otra pista».', anagrama: 'Di la pista en voz alta. Las letras revueltas están en la tele.', quiensoy: 'Lee la pista marcada. Saldrá la siguiente automáticamente (o presiona «Otra pista»).', refran: 'Lee el comienzo del refrán.', adivinanza: 'Lee la adivinanza en voz alta.', siglas: 'Lee las siglas en voz alta, letra por letra.',
         quitaletras: 'Di la pista. Las letras revueltas (con una de más) están en la tele.',

@@ -33,6 +33,7 @@ Cada vez que se abre la pantalla de la tele (`/tv`) se crea una **sala** con un 
 - **Presentador:** abre el enlace que muestra la tele (`/host?sala=CÓDIGO`) o entra a `/host` y escribe el código. La **primera persona** que abre el panel de una sala queda como presentador; su navegador lo recuerda. El enlace del presentador desaparece de la tele en cuanto alguien toma la sala.
 - **Otro dispositivo del presentador:** si quieres manejar la partida también desde otro celular o computador, ese dispositivo pedirá el **PIN** de la sala, que se ve en el panel del presentador (junto al código). No se lo muestres a los jugadores.
 - **Si se recarga la tele** o el servidor se reinicia, la tele vuelve a la misma sala (el código queda en la dirección), y los celulares se reconectan solos. Lo que no se recupera tras un reinicio del servidor es la partida en curso.
+- **Si un celular pierde la conexión**, muestra «Reconectando…» y bloquea los botones hasta que vuelve, para que ningún toque se pierda o llegue tarde.
 - Las salas sin nadie conectado se borran solas a las 3 horas.
 - **En casa** (sin publicar en internet), si hay una sola sala abierta, `/host` y `/play` entran directamente a ella aunque no lleven el código, así que todo funciona como antes.
 
@@ -128,6 +129,10 @@ Jugadores (o escanean el QR de la tele):  http://192.168.1.50:3000/play
 ## El presentador
 
 Para jugar siempre hace falta un presentador, como en la tele. El presentador lee en voz alta las preguntas, pistas y definiciones (también se ven en la tele) y en su panel ve la respuesta correcta, que la tele solo muestra al final. Los jugadores presionan «¡Lo sé!» en el celular y responden **en voz alta**. El presentador marca **✔ Correcto**, **✘ Incorrecto**, **⏭ Paso** o **Nadie la sabe**. También puede usar el teclado: `C` correcto, `X` incorrecto, `P` paso, `N` nadie la sabe.
+
+La tele y el panel muestran el **nombre de quien presionó**, y en su celular aparece «¡Fuiste tú!».
+
+**Revancha.** Al terminar, **«⚔️ Revancha»** vuelve a la sala de espera con los mismos equipos y nombres, y lleva el **marcador de la noche** (partidas ganadas por cada equipo). «Nueva partida» empieza de cero: borra los nombres de los equipos y el marcador.
 
 **¿Te equivocaste?** Arriba, junto a «Pausa», está el botón **«↶ Deshacer»**, que dice qué va a deshacer (por ejemplo «✘ Incorrecto · La Rueda Final»). Deja la partida exactamente como estaba antes de esa acción: los segundos, el turno, la letra de la rueda y el reloj. Sirve para Correcto, Incorrecto, Paso, Nadie la sabe, la revisión del Bachillerato, «Siguiente prueba» e «Ir a la Rueda», y se puede deshacer hasta 10 acciones seguidas. Después de deshacer, la partida queda en pausa para que corrijas con calma; toca «Reanudar» para seguir. También funciona con la tecla `Z`.
 

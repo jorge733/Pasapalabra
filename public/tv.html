@@ -454,6 +454,10 @@
   .introCuenta{display:flex;align-items:center;gap:1.4vmin;color:var(--muted);font-weight:900;font-size:2.6vmin}
   .circulo.mini{width:6vmin;height:6vmin;font-size:2.6vmin;--team:var(--B)}
   .intro-num{animation:bajar .5s both}
+  .noche{display:flex;flex-direction:column;align-items:center;gap:.6vmin;margin-top:2.5vmin;font-weight:900}
+  .noche small{color:var(--muted);font-size:2.2vmin;text-transform:uppercase;letter-spacing:.12em}
+  .noche div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2vmin;font-size:3vmin;background:var(--panel);border-radius:2vmin;padding:1vmin 2.5vmin}
+  .noche span{color:var(--team);overflow-wrap:anywhere}.noche span.A{text-align:right}.noche b{font-size:4.6vmin;white-space:nowrap;font-variant-numeric:tabular-nums}
   .podioP{display:grid;grid-template-columns:1fr 1fr;gap:4vmin;width:min(100%,110vmin);margin-top:2vmin}
   .podioP.uno{grid-template-columns:minmax(0,60vmin);justify-content:center}
   .pod{position:relative;background:var(--panel);border-radius:2.6vmin;padding:3vmin;border-top:1.2vmin solid var(--team);display:flex;flex-direction:column;gap:1.2vmin;align-items:center;animation:subir .6s .3s both}
@@ -748,6 +752,12 @@ function eqPulsador(d, t, gana = 0, ep = null) {
   if (d.stage === 'preparar') return eqCard(t, '🎧', 'Atentos…' + extra, 'apag');
   return eqCard(t, '✋', 'Puede presionar' + extra, 'listo');
 }
+// Marcador de la noche: partidas ganadas por cada equipo entre revanchas (solo si ya se jugó alguna)
+function marcadorNoche() {
+  const m = S.marcador;
+  if (S.solo || !m || !(m.A + m.B + m.empates)) return '';
+  return `<div class="noche"><small>Marcador de la noche</small><div><span class="A">${esc(S.teams.A.name)}</span><b>${m.A} – ${m.B}</b><span class="B">${esc(S.teams.B.name)}</span></div>${m.empates ? `<small>${m.empates} ${m.empates === 1 ? 'empate' : 'empates'}</small>` : ''}</div>`;
+}
 // franja de aviso de las pruebas de pulsador
 function avisoPulsador(d, nadie = 'Nadie lo acertó') {
   if (d.ganador) return `<span class="pill ${d.ganador.team}">🎉 ¡${esc(S.teams[d.ganador.team].name)} acierta! +${d.ganador.seg} s</span>`;
@@ -829,6 +839,7 @@ function render() {
       <div><div class="big" style="text-align:left">Escanea el QR<br>para jugar</div>
         <div class="sub" style="text-align:left;margin:2vmin 0 0">${S.solo ? `👤 Modo solitario: un jugador contra el reloj. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estés listo.` : `Elige equipo en tu celular. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estén todos.`}</div>
         <div class="equipos"${S.solo ? ' style="grid-template-columns:1fr"' : ''}>${EQ().map((t) => `<div class="equipo ${t}"><h3>${esc(S.teams[t].name)}</h3><ul>${lista(t)}</ul></div>`).join('')}</div>
+        ${marcadorNoche()}
       </div></div>`;
   } else if (S.intro) {
     const acu = S.acumulado || [], conTabla = S.intro.prueba === 'rueda' && acu.length > 0;
@@ -1104,7 +1115,7 @@ function render() {
         ${f.ganador === x.team ? '<span class="corona">👑</span>' : ''}<h3>${esc(S.teams[x.team].name)}</h3>
         <div class="numG">${x.aciertos}</div><div class="subP">${x.aciertos === 1 ? 'acierto' : 'aciertos'} de ${total}</div>
         <div class="bbar"><i style="width:${(100 * x.aciertos) / total}%"></i></div>
-        <div class="statsT"><span class="ko">✘ ${x.fallos}</span><span>⏱ ${seg(x.tiempo)} s</span></div></div>`).join('')}</div></div>`;
+        <div class="statsT"><span class="ko">✘ ${x.fallos}</span><span>⏱ ${seg(x.tiempo)} s</span></div></div>`).join('')}</div>${marcadorNoche()}</div>`;
   }
   // cada pantalla lleva una clave: si cambia (otra pregunta, otra prueba, otro turno) se anima su entrada
   const dato = S.quiz || S.vf || S.cifra || S.oculta || S.p || S.tuti || (S.turnos && { n: S.turnos.n + (S.turnos.kind === 'memoria' && S.turnos.stage === 'memorizar' ? 'play' : S.turnos.stage), kind: S.turnos.kind });

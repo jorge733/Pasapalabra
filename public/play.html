@@ -148,6 +148,11 @@
   .podioM div{background:var(--panel);border-radius:14px;padding:12px;border-top:5px solid var(--team);display:flex;flex-direction:column;align-items:center}
   .podioM b{color:var(--team)}.podioM span{font-size:44px;font-weight:900;line-height:1.1}.podioM small{color:var(--muted);font-weight:800}
 
+  /* sin conexión: tapa los botones para que nadie toque en vano */
+  #sinRed{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(13,11,31,.9)}
+  #sinRed>div{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px}
+  #sinRed .ic{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:var(--panel);animation:latidoM 1s infinite}
+
   /* ===== animaciones ===== */
   #v > *{animation:subirM .4s cubic-bezier(.2,.9,.3,1.2) both}
   #v > *:nth-child(2){animation-delay:.06s}#v > *:nth-child(3){animation-delay:.12s}#v > *:nth-child(4){animation-delay:.18s}#v > *:nth-child(5){animation-delay:.24s}
@@ -168,6 +173,7 @@
 </head><body>
 <div id="top" class="hidden"><span>Letra<b style="color:var(--B)">manía</b></span><b id="relojM" style="font-size:22px"></b><span id="yo"></span></div>
 <div id="v"></div>
+<div id="sinRed" class="hidden" role="alert"><div><div class="ic">📡</div><h2>Reconectando…</h2><p>Se perdió la conexión con el juego. Revisa tu Wi-Fi o tus datos: vuelves a entrar solo.</p></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -183,7 +189,30 @@ SALA = SALA.toUpperCase();
 if (me && SALA && me.sala && me.sala !== SALA) me = null; // tu nombre guardado era de otra partida
 let sinSala = null; // { codigo } si la sala no existe (o falta el código)
 
-const sock = io({ auth: { rol: 'play', sala: SALA } });
+const sock = io({ auth: { rol: 'play', sala: SALA }, timeout: 5000, reconnectionDelayMax: 2000 }); // reintenta seguido: se está jugando
+// ---------- conexión ----------
+// Sin conexión se tapa la pantalla y no se envía nada: Socket.IO guardaría los toques y llegarían tarde, al reconectarse.
+// Un corte de Wi-Fi puede tardar ~45 s en notarse, pero durante la partida el servidor manda el estado cada medio segundo:
+// si deja de llegar, se da por cortado antes.
+const SIN_ESTADO_MS = 3500, REINTENTO_MS = 8000;
+let ultimoEstado = 0, cortado = false;
+function conexion(ok) {
+  if (ok) ultimoEstado = Date.now();
+  cortado = !ok;
+  $('#sinRed').classList.toggle('hidden', ok || !S);
+}
+function enviar(...a) { if (sock.connected && !cortado) sock.emit(...a); }
+sock.on('disconnect', (motivo) => { if (motivo !== 'io client disconnect') conexion(false); });
+let ultimoControl = Date.now();
+setInterval(() => {
+  const ahora = Date.now(), dormido = ahora - ultimoControl > 2000; // el celular estuvo en otra app: se da tiempo a que llegue el estado
+  ultimoControl = ahora;
+  if (dormido) { ultimoEstado = ahora; return; }
+  if (!S || !sock.connected || ['lobby', 'fin'].includes(S.phase)) return;
+  const sin = ahora - ultimoEstado;
+  if (sin > SIN_ESTADO_MS && !cortado) conexion(false);
+  if (sin > REINTENTO_MS) { ultimoEstado = ahora; sock.disconnect(); sock.connect(); } // conexión muerta: se fuerza una nueva
+}, 500);
 sock.on('connect', () => { if (me && !sinSala) sock.emit('join', me); });
 sock.on('sala', ({ codigo }) => {
   const otra = SALA && SALA !== codigo;
@@ -194,8 +223,10 @@ sock.on('sala', ({ codigo }) => {
   if (me) sock.emit('join', me);
   render();
 });
-sock.on('salaNoExiste', ({ codigo }) => { sinSala = { codigo: codigo || '' }; render(); });
-sock.on('me', (m) => { me = { ...m, sala: SALA }; try { localStorage.setItem('letramania-yo', JSON.stringify(me)); } catch (e) {} });
+sock.on('salaNoExiste', ({ codigo }) => { conexion(true); sinSala = { codigo: codigo || '' }; render(); });
+sock.on('me', (m) => { me = { ...m, sala: SALA }; try { localStorage.setItem('letramania-yo', JSON.stringify(me)); } catch (e) {}
+  if (S && S.phase === 'tutifruti') enviarTuti(); // lo que se escribió mientras no había conexión
+});
 function entrarSala() {
   const c = ($('#codigoSala').value || '').toUpperCase().replace(/[^A-Z]/g, '');
   if (c.length !== 4) { $('#codigoSala').focus(); return; }
@@ -214,6 +245,7 @@ function revisarVersion(s) {
 sock.on('state', (s, ev) => {
   if (revisarVersion(s)) return;
   S = s;
+  conexion(true);
   if (me && ev === 'turno' && s.phase === 'rueda' && s.rueda.turno === me.team) vibra([80, 60, 80]);
   if (me && ev === 'listo') vibra(40); // el botón «¡Lo sé!» se acaba de activar
   render();
@@ -262,8 +294,8 @@ function vista() {
     case 'quiz': {
       const q = S.quiz, cab = cabM('quiz', q.titulo || 'Respuesta rápida', q.n, q.total);
       if (q.stage === 'reveal') return { key: 'pqr' + q.n, html: () => `${cab}<div class="grow"></div>${resM(q.gana[mt], q.gana[mt] ? '¡Correcto!' : 'Sin segundos esta vez', `Era: <b>${'ABCD'[q.correcta]}) ${esc(q.opciones[q.correcta])}</b>`)}<div class="grow"></div>` };
-      if (q.buzz && q.buzz.team === mt) return { key: 'pqm' + q.n, html: () => `${cab}<div class="grow"></div>${estadoM('🔔', '¡Les toca!', 'Digan la respuesta en voz alta', 'mio pulso')}<div class="grow"></div>` };
-      if (q.buzz) return { key: 'pqo' + q.n, html: () => `${cab}<div class="grow"></div>${estadoM('⏸', `${esc(equipoNombre(q.buzz.team))} está respondiendo…`, 'Si falla, ¡pueden presionar ustedes!', 'otro ' + q.buzz.team)}<div class="grow"></div>` };
+      if (q.buzz && q.buzz.team === mt) return { key: 'pqm' + q.n + q.buzz.id, html: () => `${cab}<div class="grow"></div>${presionoMio(q.buzz, 'la respuesta')}<div class="grow"></div>` };
+      if (q.buzz) return { key: 'pqo' + q.n, html: () => `${cab}<div class="grow"></div>${estadoM('⏸', presionoOtro(q.buzz), 'Si falla, ¡pueden presionar ustedes!', 'otro ' + q.buzz.team)}<div class="grow"></div>` };
       if (q.bloqueado[mt]) return { key: 'pql' + q.n, html: () => `${cab}<div class="grow"></div>${estadoM('✘', S.solo ? 'Fallaste esta pregunta' : 'Tu equipo falló esta pregunta', 'Espera a la siguiente', 'ko')}<div class="grow"></div>` };
       return { key: 'pqb' + q.n + (q.espera > 0), html: () => `${cab}<p>🎙️ Escucha al presentador y mira las opciones en la tele</p>${botonLoSe(q.espera)}`, tick: () => tickLoSe(q.espera) };
     }
@@ -272,8 +304,8 @@ function vista() {
       if (o.stage === 'reveal') return { key: 'or' + o.n, html: () => `${cab}<div class="grow"></div>` + (o.ganador
         ? resM(o.ganador.team === mt ? o.ganador.seg : 0, o.ganador.team === mt ? '¡Bien!' : `Acertó ${esc(equipoNombre(o.ganador.team))}`, `Era: <b>${esc(o.letras.join(''))}</b>`)
         : resM(0, 'Nadie la acertó', `Era: <b>${esc(o.letras.join(''))}</b>`, 'neutro')) + `<div class="grow"></div>` };
-      if (o.buzz && o.buzz.team === mt) return { key: 'opm' + o.n, html: () => `${cab}<div class="grow"></div>${estadoM('🔔', '¡Les toca!', 'Digan la palabra en voz alta', 'mio pulso')}<div class="grow"></div>` };
-      if (o.buzz) return { key: 'ob' + o.n + o.buzz.team, html: () => `${cab}<div class="grow"></div>${estadoM('⏸', `${esc(equipoNombre(o.buzz.team))} está respondiendo…`, 'Si falla, ¡pueden presionar ustedes!', 'otro ' + o.buzz.team)}<div class="grow"></div>` };
+      if (o.buzz && o.buzz.team === mt) return { key: 'opm' + o.n + o.buzz.id, html: () => `${cab}<div class="grow"></div>${presionoMio(o.buzz, 'la palabra')}<div class="grow"></div>` };
+      if (o.buzz) return { key: 'ob' + o.n + o.buzz.team, html: () => `${cab}<div class="grow"></div>${estadoM('⏸', presionoOtro(o.buzz), 'Si falla, ¡pueden presionar ustedes!', 'otro ' + o.buzz.team)}<div class="grow"></div>` };
       if (o.bloqueado[mt]) return { key: 'ol' + o.n, html: () => `${cab}<div class="grow"></div>${estadoM('✘', S.solo ? 'Fallaste esta palabra' : 'Tu equipo falló esta palabra', 'Espera a la siguiente', 'ko')}<div class="grow"></div>` };
       return { key: 'op' + o.n + (o.espera > 0), html: () => `${cab}<div class="pistaM">${o.pista ? `<small>Pista</small>${esc(o.pista)}` : '🎙️ Escucha la pista'}</div>
         ${botonLoSe(o.espera)}`, tick: () => tickLoSe(o.espera) };
@@ -290,7 +322,7 @@ function vista() {
       const marcas = v.kind === 'vf' ? ['✔', '✘'] : ['A', 'B'];
       return { key: 'va' + k, html: () => `${cab}<div class="cardM"><h2>${esc(v.texto)}</h2></div>
         <div class="opts" style="grid-template-columns:1fr">${v.opciones.map((o, i) =>
-          `<button style="background:${colores[i]};font-size:${v.kind === 'vf' ? 30 : 22}px" onclick="sock.emit('vf',${i});vibra(30)"><span class="kM">${marcas[i]}</span>${esc(o)}</button>`).join('')}</div>` };
+          `<button style="background:${colores[i]};font-size:${v.kind === 'vf' ? 30 : 22}px" onclick="enviar('vf',${i});vibra(30)"><span class="kM">${marcas[i]}</span>${esc(o)}</button>`).join('')}</div>` };
     }
     case 'cifra': {
       const c = S.cifra, num = (x) => (c.unidad ? Number(x).toLocaleString('es-CL') : String(x)), cab = cabM('cifra', 'Adivina la cifra', c.n, c.total);
@@ -301,7 +333,7 @@ function vista() {
       }
       if (c.respondido[mt]) return { key: 'cw' + c.n, html: () => `${cab}<div class="grow"></div>${estadoM('✓', 'Número enviado', S.solo ? 'Esperando el resultado…' : 'Esperando al otro equipo…', 'mio')}<div class="grow"></div>` };
       return { key: 'ca' + c.n, html: () => `${cab}<div class="cardM"><h2>${esc(c.texto)}</h2></div>
-        <form onsubmit="event.preventDefault();const v=$('#resp').value.trim();if(v){sock.emit('cifra',v);vibra(30)}">
+        <form onsubmit="event.preventDefault();const v=$('#resp').value.trim();if(v){enviar('cifra',v);vibra(30)}">
         <input id="resp" class="in numM" inputmode="decimal" autocomplete="off" placeholder="Tu número${c.unidad ? ' (' + esc(c.unidad) + ')' : ''}">
         <button class="btn" style="margin-top:12px">Enviar ➜</button></form>`, after: () => $('#resp').focus() };
     }
@@ -312,8 +344,8 @@ function vista() {
       if (p.stage === 'reveal') return { key: 'pr' + k, html: () => `${cab}<div class="grow"></div>` + (p.ganador
         ? resM(p.ganador.team === mt ? p.ganador.seg : 0, p.ganador.team === mt ? '¡Bien!' : `Acertó ${esc(equipoNombre(p.ganador.team))}`, esc(p.respuesta))
         : resM(0, 'Nadie lo acertó', esc(p.respuesta), 'neutro')) + `<div class="grow"></div>` };
-      if (p.buzz && p.buzz.team === mt) return { key: 'pm' + k, html: () => `${cab}<div class="grow"></div>${estadoM('🔔', '¡Les toca!', 'Digan la respuesta en voz alta', 'mio pulso')}<div class="grow"></div>` };
-      if (p.buzz) return { key: 'pb' + k + p.buzz.team, html: () => `${cab}<div class="grow"></div>${estadoM('⏸', `${esc(equipoNombre(p.buzz.team))} está respondiendo…`, p.kind === 'todos' ? 'Una sola oportunidad por canción' : 'Si falla, ¡pueden presionar ustedes!', 'otro ' + p.buzz.team)}<div class="grow"></div>` };
+      if (p.buzz && p.buzz.team === mt) return { key: 'pm' + k + p.buzz.id, html: () => `${cab}<div class="grow"></div>${presionoMio(p.buzz, 'la respuesta')}<div class="grow"></div>` };
+      if (p.buzz) return { key: 'pb' + k + p.buzz.team, html: () => `${cab}<div class="grow"></div>${estadoM('⏸', presionoOtro(p.buzz), p.kind === 'todos' ? 'Una sola oportunidad por canción' : 'Si falla, ¡pueden presionar ustedes!', 'otro ' + p.buzz.team)}<div class="grow"></div>` };
       if (p.stage === 'preparar') return { key: 'pq' + k, html: () => `${cab}<div class="grow"></div>${estadoM('🎧', 'El presentador está poniendo la canción', 'Cuando suene, ¡presionen «¡Lo sé!» si la conocen!')}<div class="grow"></div>` };
       if (p.bloqueado[mt]) return { key: 'pl' + k, html: () => `${cab}<div class="grow"></div>${estadoM('✘', S.solo ? 'Fallaste esta' : 'Tu equipo falló esta', 'Espera a la siguiente', 'ko')}<div class="grow"></div>` };
       // La pista musical: en cada canción juega un jugador de cada equipo; el resto mira
@@ -333,7 +365,7 @@ function vista() {
       }
       if (!mio) return { key: 'tw' + u.n + u.stage, html: () => `${cab}<div class="grow"></div>${estadoM('⏳', `Turno de ${esc(equipoNombre(u.turno))}`, R && R.jugado ? `Ustedes ya jugaron: ${R.aciertos} ✔ · +${R.gana} s` : 'Ustedes juegan después. ¡Atentos a la tele!', 'otro ' + u.turno)}<div class="grow"></div>` };
       if (u.stage === 'elegir') return { key: 'te' + u.n, html: () => `${cab}<h1>¡Les toca!</h1><h2>Elijan un tema</h2>
-        <div class="opts" style="grid-template-columns:1fr">${u.temas.map((t, k) => `<button class="o${k + 1}" onclick="sock.emit('tema',${k});vibra(40)"><span class="kM">${k + 1}</span>${esc(t)}</button>`).join('')}</div>` };
+        <div class="opts" style="grid-template-columns:1fr">${u.temas.map((t, k) => `<button class="o${k + 1}" onclick="enviar('tema',${k});vibra(40)"><span class="kM">${k + 1}</span>${esc(t)}</button>`).join('')}</div>` };
       if (u.stage === 'memorizar') return { key: 'tm' + u.n, html: () => `${cab}<div class="grow"></div>${estadoM('🧠', '¡Miren la tele!', 'Recuerden la palabra: enseguida se tapa y hay que repetir la serie desde la primera', 'mio pulso')}<div class="grow"></div>` };
       if (u.stage === 'finTurno') return { key: 'tf' + u.n, html: () => `${cab}<div class="grow"></div>${resM(R.gana, `${R.aciertos} ${R.aciertos === 1 ? 'acierto' : 'aciertos'}`, 'Fin de su turno')}<div class="grow"></div>` };
       const reinicio = u.kind === 'memoria' ? ' · repitan la serie desde la palabra 1' : u.kind === 'deletrea' ? ' · deletreen desde el inicio' : '';
@@ -345,7 +377,7 @@ function vista() {
         : u.kind === 'deletrea' ? (u.modo ? `<small class="modoM">${MODO_D[u.modo]}</small><br>🎙️ Escucha la palabra que dice el presentador y deletréala` : '')
         : !u.pista ? '' : u.kind === 'letraaletra' ? `<small>Contiene ${esc([...u.letras].join(' y '))}</small><br>${esc(u.pista)}` : esc(u.pista);
       const clave = 'tp' + u.n + '-' + u.actual + '-' + (u.ultimo ? u.ultimo.t : '');
-      const paso = u.kind === 'deletrea' ? '' : `<button type="button" class="btn sec pasoM" onclick="sock.emit('turno',{paso:true});vibra(30)">⏭ Pasapalabra</button>`; // en Deletrea no se pasa
+      const paso = u.kind === 'deletrea' ? '' : `<button type="button" class="btn sec pasoM" onclick="enviar('turno',{paso:true});vibra(30)">⏭ Pasapalabra</button>`; // en Deletrea no se pasa
       return { key: clave, html: () => `${cab}<div class="filaM">${anilloM()}<div class="statM"><b>✔ ${R.aciertos}</b>${R.gana ? `<span>+${R.gana} s</span>` : ''}<small>de ${R.total}</small></div></div>${fb}
         ${pregunta ? `<div class="cardM"><h2>${pregunta}</h2></div>` : ''}<p>🎙️ Respondan en voz alta</p><div class="grow"></div>${paso}`,
         tick: () => tickAnillo(u.resumen[mt].tiempo, S.reloj ? S.reloj.total : 1) };
@@ -409,7 +441,7 @@ function vista() {
       return { key: 'rpp' + a.letra, html: () => `${cab}
         <div class="filaM">${anilloM()}<div class="letraM"><small>${a.tipo === 'empieza' ? 'Empieza por' : 'Contiene la'}</small><b>${a.letra}</b></div></div>
         ${miniR}<p>🎙️ Escucha la definición y responde en voz alta</p><div class="grow"></div>
-        <button class="btn sec pasoM" style="padding:26px" onclick="sock.emit('rueda',{paso:true});vibra(30)">⏭ Paso</button>`,
+        <button class="btn sec pasoM" style="padding:26px" onclick="enviar('rueda',{paso:true});vibra(30)">⏭ Paso</button>`,
         tick: () => tickAnillo(E.tiempo, total) };
     }
     case 'fin': {
@@ -418,7 +450,7 @@ function vista() {
         ${resM(f.ganador ? 1 : null, f.ganador ? '¡Rueda completa! 🎉' : '¡Buen juego!', `${x.aciertos} de ${f.total} letras · ${x.fallos} ${x.fallos === 1 ? 'fallo' : 'fallos'}`, f.ganador ? '' : 'neutro', true)}<div class="grow"></div>` }; }
       return { key: 'fin', html: () => `<div class="grow"></div><div class="introM"><div class="ico">${f.ganador === mt ? '🏆' : f.ganador ? '👏' : '🤝'}</div></div>
         ${resM(f.ganador === mt ? 1 : f.ganador ? 0 : null, f.ganador === mt ? '¡Ganaron! 🎉' : f.ganador ? 'Gana ' + esc(equipoNombre(f.ganador)) : '¡Empate!', '', f.ganador ? '' : 'neutro', true)}
-        <div class="podioM">${f.res.map((x) => `<div class="${x.team}"><b>${esc(equipoNombre(x.team))}</b><span>${x.aciertos}</span><small>${x.aciertos === 1 ? 'acierto' : 'aciertos'} · ${x.fallos} ✘</small></div>`).join('')}</div><div class="grow"></div>` };
+        <div class="podioM">${f.res.map((x) => `<div class="${x.team}"><b>${esc(equipoNombre(x.team))}</b><span>${x.aciertos}</span><small>${x.aciertos === 1 ? 'acierto' : 'aciertos'} · ${x.fallos} ✘</small></div>`).join('')}</div>${marcadorM()}<div class="grow"></div>` };
     }
   }
   return { key: '?', html: () => '' };
@@ -428,6 +460,12 @@ const ICONOS = { quiz: '⚡', vf: '✅', antes: '⏳', anagrama: '🔀', siglas:
 const PREMIO_M = { quiz: '8 s por acierto', vf: '3 s por acierto', antes: '3 s por acierto', anagrama: '8 s por acierto', siglas: '8 s por acierto', oculta: 'De 15 a 5 s: cuanto antes, más', cifra: 'El más cercano: 8 s · exacto: 12 s', quiensoy: '12 · 8 · 5 s según las pistas', adivinanza: '8 s por acierto', refran: '8 s por acierto', letraaletra: '1 s por acierto', pistas: 'De 5 s a 1 s según las pistas', musical: '5 · 3 · 2 s según las pistas', todos: '2 s por canción', memoria: '1 s por cada serie completa', cruzadas: '2 s por acierto', deletrea: '1 s · al revés 2 s', tutifruti: '2 s por respuesta válida', unade4: '1 s por acierto', vertical: '5 s por fila', quitaletras: '8 s por acierto', rueda: 'Gana quien más letras acierte' };
 const PREMIO_SOLO_M = { cifra: 'Exacto 12 s · cerca 8 s o 5 s', rueda: 'Completa la rueda sin fallos' };
 const PREMIO_PISTAS_M = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: [5, 3, 2] };
+// marcador de la noche: partidas ganadas entre revanchas
+function marcadorM() {
+  const m = S.marcador;
+  if (!m || !(m.A + m.B + m.empates)) return '';
+  return `<p>Marcador de la noche<br><b style="color:var(--ink)">${esc(equipoNombre('A'))} ${m.A} – ${m.B} ${esc(equipoNombre('B'))}</b>${m.empates ? `<br>${m.empates} ${m.empates === 1 ? 'empate' : 'empates'}` : ''}</p>`;
+}
 // cabecera de la prueba: ícono, nombre y avance
 function cabM(kind, titulo, n, total, extra = '') {
   return `<div class="cabM"><span class="ico">${ICONOS[kind] || '🎲'}</span><b>${esc(titulo)}</b><span class="nM">${n ? `${n}/${total}` : ''}${extra ? (n ? ' · ' : '') + extra : ''}</span>
@@ -435,6 +473,13 @@ function cabM(kind, titulo, n, total, extra = '') {
 }
 // pantalla de espera o de estado: ícono grande, título y explicación
 const estadoM = (ic, titulo, sub = '', cls = '') => `<div class="estadoM ${cls}"><div class="ic">${ic}</div><h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
+// Alguien del equipo presionó: el celular de quien fue se lo dice; a sus compañeros les muestra el nombre
+function presionoMio(b, que) {
+  if (S.solo) return estadoM('🔔', '¡Te toca!', `Di ${que} en voz alta`, 'mio pulso');
+  if (b.id === sock.id) return estadoM('🔔', '¡Fuiste tú!', `Di ${que} en voz alta`, 'mio pulso');
+  return estadoM('🔔', `¡${esc(b.nombre)} presionó!`, `Tu equipo responde: digan ${que} en voz alta`, 'mio pulso');
+}
+const presionoOtro = (b) => `${b.nombre ? `${esc(b.nombre)} (${esc(equipoNombre(b.team))})` : esc(equipoNombre(b.team))} está respondiendo…`;
 // resultado: verde si sumaron (con los segundos), rojo si no, neutro si nadie
 function resM(gana, titulo, detalle = '', cls = '', sinPuntos = false) {
   const tipo = cls || (gana ? 'ok' : 'ko');
@@ -454,12 +499,12 @@ function tickAnillo(rem, total) {
 function botonLoSe(espera) {
   return `<div class="grow"></div>` + (espera > 0
     ? `<button class="buzz" disabled><span style="font-size:26px">🤔 Piensa…</span><span id="bzc" style="font-size:54px">${seg(espera)}</span></button>`
-    : `<button class="buzz" onclick="sock.emit('buzz');vibra(60)"><span style="font-size:20px;opacity:.7">🔔</span>¡Lo sé!</button>`) + `<div class="grow"></div>`;
+    : `<button class="buzz" onclick="enviar('buzz');vibra(60)"><span style="font-size:20px;opacity:.7">🔔</span>¡Lo sé!</button>`) + `<div class="grow"></div>`;
 }
 function tickLoSe(espera) { const c = $('#bzc'); if (c) c.textContent = seg(espera); }
 // Bachillerato: cada casilla se envía mientras se escribe; «¡Basta!» detiene la ronda (solo con todo lleno)
 const inicial = (t) => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0);
-function tuti(el) { sock.emit('tuti', { k: Number(el.dataset.k), texto: el.value }); estadoTuti(S.tuti); }
+function tuti(el) { enviar('tuti', { k: Number(el.dataset.k), texto: el.value }); estadoTuti(S.tuti); }
 // Enter pasa a la siguiente categoría (no grita «Basta» por accidente)
 function sigTuti(e, el) {
   if (e.key !== 'Enter') return;
@@ -489,9 +534,10 @@ function estadoTuti(u) {
     b.textContent = faltan ? `Faltan ${faltan} para gritar «¡Basta!»` : malas ? '✋ ¡Basta! (revisen las marcadas en rojo)' : '✋ ¡Basta!';
   }
 }
+function enviarTuti() { document.querySelectorAll('.tf').forEach((i) => i.value.trim() && tuti(i)); }
 function basta() {
-  document.querySelectorAll('.tf').forEach((i) => i.value.trim() && tuti(i));
-  sock.emit('basta'); vibra(60);
+  enviarTuti();
+  enviar('basta'); vibra(60);
 }
 function cambiar() { me = { ...me, team: me.team === 'A' ? 'B' : 'A' }; sock.emit('join', me); }
 function salir() { me = null; try { localStorage.removeItem('letramania-yo'); } catch (e) {} render(); }
