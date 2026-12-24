@@ -426,24 +426,9 @@ function progresoT(u) {
   }
   return `<div class="progT">${u.estado.map(casilla).join('')}<span class="nP">${u.estado.filter((e) => e === 'ok').length} de ${u.estado.length}</span></div>`;
 }
-// A qué equipo pertenece la pantalla en este momento (su color avanza sobre el fondo): quien juega el turno, quien
-// presionó, quien acaba de acertar o quien ganó. Sin nadie, el fondo queda partido por la mitad.
-function dueño() {
-  if (S.solo) return 'solo';
-  const d = S.quiz || S.oculta || S.p, e = S.vf || S.cifra;
-  if (S.rueda) return S.rueda.stage === 'resumen' && S.rueda.resumen ? S.rueda.resumen.team : S.rueda.turno;
-  if (S.turnos) return S.turnos.stage === 'reveal' ? '' : S.turnos.turno;
-  if (S.tuti) return S.tuti.turno;
-  if (S.fin) return S.fin.ganador || '';
-  if (d && d.buzz) return d.buzz.team;
-  if (d && d.ganador) return d.ganador.team;
-  const g = (d && d.gana) || (e && e.stage === 'reveal' && e.gana);
-  return g && !!g.A !== !!g.B ? (g.A ? 'A' : 'B') : '';
-}
 function render() {
   pintarColores(S.teams);
-  document.body.dataset.turno = dueño();
-  document.body.dataset.fase = S.phase;
+  escenario(S);
   pintarReloj();
   const pres = S.presentador ? esc(S.presentador) : '';
   $('#presenta').innerHTML = pres ? conIconos(`🎙️ Presenta <b>${pres}</b>`) : '';
