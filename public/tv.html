@@ -36,10 +36,10 @@
 <canvas id="confeti"></canvas>
 <div id="app">
   <header><div class="marca"><div class="logo">Letra<span>manía</span></div></div><div id="reloj"></div><div class="score" id="score"></div></header>
+  <button id="sonido"></button>
   <main id="main"></main>
   <div class="presenta" id="presenta"></div><div class="logo mosca">Letramanía</div>
 </div>
-<button id="sonido"></button>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/vendor/idiomorph.js"></script>
 <script src="/iconos.js"></script>
@@ -60,7 +60,7 @@ let ac = null;
 $('#sonido').innerHTML = conIconos('🔊 Presiona para activar el sonido');
 $('#sonido').onclick = () => {
   ac = new (window.AudioContext || window.webkitAudioContext)();
-  ac.resume(); $('#sonido').remove(); activarPistas(); controlarBucle();
+  ac.resume(); $('#sonido').remove(); if (S) ajustar(); activarPistas(); controlarBucle();
   for (const n of EFECTOS) descargas[n].then((datos) => datos && ac.decodeAudioData(datos, (m) => { muestras[n] = m; if (n === 'join') sonar('join'); }, () => {}));
 };
 function sonar(nombre, velocidad = 1) {
