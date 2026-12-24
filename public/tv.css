@@ -329,6 +329,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .rueda .l{position:absolute;width:7.6vmin;height:7.6vmin;margin:-3.8vmin;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:4.8vmin;line-height:1;background:#fff;color:var(--tinta);transition:background .3s,transform .3s}
 .rueda .l.acierto{background:var(--ok);color:#fff;box-shadow:0 0 0 .5vmin #fff}
 .rueda .l.fallo{background:var(--ko);color:#fff;box-shadow:0 0 0 .5vmin #fff}
+.rueda .l.pasada{background:var(--pasada);box-shadow:0 0 0 .5vmin #fff}
 .rueda .l.cur{background:var(--tinta);color:#fff;z-index:2}
 .centro{position:absolute;inset:13.5vmin;border-radius:50%;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vmin;box-shadow:0 1.1vmin 0 rgba(29,15,58,.28);animation:centroEntra .6s .2s both}
 .centro .tipo{font-size:3.4vmin;color:var(--muted);font-weight:900}
@@ -341,7 +342,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .lado:not(.on) .nom{font-size:3.6vmin;max-width:30vmin}
 .mini{display:flex;flex-wrap:wrap;gap:.5vmin;justify-content:center;max-width:32vmin}
 .mini b{width:3.1vmin;height:3.1vmin;border-radius:50%;background:rgba(255,255,255,.35);color:var(--on);font-size:1.9vmin;font-weight:900;display:grid;place-items:center}
-.mini b.acierto{background:var(--ok);color:#fff}.mini b.fallo{background:var(--ko);color:#fff}
+.mini b.acierto{background:var(--ok);color:#fff}.mini b.fallo{background:var(--ko);color:#fff}.mini b.pasada{background:var(--pasada);color:var(--tinta)}
 .flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 8.6vmin/1.05 var(--display);padding:3vmin 6vmin;border-radius:3vmin;background:var(--c);color:#fff;box-shadow:0 0 0 1vmin #fff;text-align:center;animation:popc .3s;z-index:5;white-space:nowrap}
 @keyframes popc{from{transform:translate(-50%,-50%) scale(.6)}to{transform:translate(-50%,-50%) scale(1)}}
 .flash small{display:block;font:900 4.6vmin "Nunito",sans-serif;margin-top:1vmin}
@@ -387,7 +388,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 @keyframes aparecer{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
 .rueda .l.cur{animation:brillo 1.2s ease-in-out infinite}
 @keyframes brillo{0%,100%{transform:scale(1.28);box-shadow:0 0 0 .6vmin #fff}50%{transform:scale(1.4);box-shadow:0 0 0 .9vmin #fff}}
-.rueda .l.acierto,.rueda .l.fallo{animation:sello .6s ease both}
+.rueda .l.acierto,.rueda .l.fallo,.rueda .l.pasada:not(.cur){animation:sello .6s ease both}
 @keyframes sello{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(20deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Mímica: quién actúa */

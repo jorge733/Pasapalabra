@@ -94,6 +94,7 @@ p{margin:0;color:var(--muted);text-align:center;line-height:1.4;font-weight:700;
 .miniR{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .miniR b{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--tinta);font:400 16px/1 var(--display);display:grid;place-items:center}
 .miniR b.acierto{background:var(--ok);color:#fff;box-shadow:0 0 0 2px #fff}.miniR b.fallo{background:var(--ko);color:#fff;box-shadow:0 0 0 2px #fff}
+.miniR b.pasada{background:var(--pasada);box-shadow:0 0 0 2px #fff}
 .fbM{border-radius:14px;padding:12px;font-weight:900;text-align:center;font-size:21px;color:#fff;box-shadow:0 0 0 3px #fff;animation:popM .4s both}
 .fbM.ok{background:var(--ok)}.fbM.ko{background:var(--ko)}.fbM.paso{background:var(--paso)}
 .pasoM{font:400 28px/1 var(--display);padding:26px}

@@ -1145,6 +1145,7 @@ function responderRueda(team, paso, ok) {
   const T = r.eq[team];
   const L = T.letras[T.idx];
   if (paso) {
+    L.pasada = true; // sigue pendiente, pero queda en amarillo hasta que se responda
     r.ultimo = { team, letra: L.letra, tipo: 'paso', t: Date.now() };
     T.idx = siguientePendiente(T, T.idx);
     r.stage = 'feedback'; r.rem = 1500;
@@ -1427,7 +1428,7 @@ function publico() {
     for (const t of EQUIPOS()) {
       const T = r.eq[t];
       if (!T) continue;
-      eq[t] = { tiempo: T.tiempo, idx: T.idx, letras: T.letras.map((l) => ({ letra: l.letra, estado: l.estado })) };
+      eq[t] = { tiempo: T.tiempo, idx: T.idx, letras: T.letras.map((l) => ({ letra: l.letra, estado: l.estado, pasada: !!l.pasada && l.estado === 'pendiente' })) };
     }
     const T = r.eq[r.turno];
     const L = T.idx >= 0 ? T.letras[T.idx] : null;

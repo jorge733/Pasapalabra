@@ -7,7 +7,7 @@
   --A:#6231e6; --A-on:#fff; --A-tt:#5526d4; --A-cl:#ece5ff; --A-letras:.07;
   --B:#ffae12; --B-on:#1d0f3a; --B-tt:#955000; --B-cl:#fff0cc; --B-letras:.2;
   --tinta:#1d0f3a; --ink:var(--tinta); --muted:#64587f; --papel:#f3effa; --linea:#dcd3ec;
-  --ok:#088549; --ok-cl:#dcf5e7; --ko:#d42a39; --ko-cl:#fde4e6; --paso:#2f56dc; --c1:#2456e6; --c2:#cf2069;
+  --ok:#088549; --ok-cl:#dcf5e7; --ko:#d42a39; --ko-cl:#fde4e6; --paso:#2f56dc; --pasada:#ffdf1f; --c1:#2456e6; --c2:#cf2069;
   --display:"Titan One","Nunito",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
