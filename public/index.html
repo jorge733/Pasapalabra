@@ -5,14 +5,14 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#6231e6">
-<meta name="description" content="Juego de fiesta por equipos: la partida se ve en la tele y cada jugador usa su celular como control. Escanea el QR y a jugar, sin instalar nada.">
+<meta name="description" content="Juego de palabras inspirado en el programa de televisión chileno Pasapalabra, ideal para jugar en familia y con amigos en las fiestas. Se ve en la tele y se juega con el celular.">
 <link rel="canonical" href="__BASE__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Letramanía">
 <meta property="og:locale" content="es_CL">
 <meta property="og:url" content="__BASE__/">
-<meta property="og:title" content="Letramanía · Juego de fiesta para la tele">
-<meta property="og:description" content="Juego de fiesta por equipos: la partida se ve en la tele y cada jugador usa su celular como control. Escanea el QR y a jugar, sin instalar nada.">
+<meta property="og:title" content="Letramanía · Juego de fiesta inspirado en Pasapalabra">
+<meta property="og:description" content="Juego de palabras inspirado en el programa de televisión chileno Pasapalabra, ideal para jugar en familia y con amigos en las fiestas. Se ve en la tele y se juega con el celular.">
 <meta property="og:image" content="__BASE__/og-image.jpg">
 <meta property="og:image:secure_url" content="__BASE__/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -20,24 +20,102 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Letramanía: rueda de letras y el lema «la tele como tablero y tu celular como control»">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Letramanía · Juego de fiesta para la tele">
-<meta name="twitter:description" content="Juego de fiesta por equipos: la partida se ve en la tele y cada jugador usa su celular como control. Escanea el QR y a jugar, sin instalar nada.">
+<meta name="twitter:title" content="Letramanía · Juego de fiesta inspirado en Pasapalabra">
+<meta name="twitter:description" content="Juego de palabras inspirado en el programa de televisión chileno Pasapalabra, ideal para jugar en familia y con amigos en las fiestas. Se ve en la tele y se juega con el celular.">
 <meta name="twitter:image" content="__BASE__/og-image.jpg">
 <meta name="twitter:image:alt" content="Letramanía: rueda de letras y el lema «la tele como tablero y tu celular como control»">
 <title>Letramanía</title><link rel="stylesheet" href="/style.css">
-<style>
-body{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(100deg,var(--A) 0 50%,var(--B) 50.1%) fixed}
-main{width:100%;max-width:460px;background:#fff;border-radius:28px;padding:32px 22px 24px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 10px 0 rgba(29,15,58,.28)}
-h1{margin:0;font-size:clamp(40px,13vw,58px);font-weight:400}h1 span{color:var(--A)}
-p{margin:0 0 10px;font-size:19px;font-weight:700;line-height:1.35;color:var(--muted);text-wrap:balance}
-a{display:flex;align-items:center;gap:14px;padding:12px;border-radius:18px;background:var(--papel);color:var(--tinta);text-decoration:none;font-weight:900;font-size:21px;text-align:left;line-height:1.15}
-a small{display:block;font-size:16px;font-weight:700;color:var(--muted);margin-top:2px}
-a i{flex:none;width:52px;height:52px;border-radius:14px;background:var(--tinta);color:#fff;display:grid;place-items:center;font-size:30px}
-a:hover{background:var(--linea)}a:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
-</style>
-</head><body><main><h1 class="logo">Letra<span>manía</span></h1>
-<p>Dos equipos, la tele como tablero y tu celular como control</p>
-<a href="/tv"><i>📺</i><span>Abrir en la tele<small>Crea la sala y muestra el QR</small></span></a>
-<a href="/play"><i>📱</i><span>Jugar<small>Entra desde tu celular</small></span></a>
-<a href="/host"><i>🎙️</i><span>Presentar<small>Lee las preguntas y maneja la partida</small></span></a></main>
-<script src="/iconos.js"></script><script>document.querySelectorAll('i').forEach((i) => { i.innerHTML = conIconos(i.textContent); });</script></body></html>
+<link rel="stylesheet" href="/inicio.css">
+</head><body>
+<header class="hero">
+  <div class="fondo" aria-hidden="true"></div>
+  <div class="caja">
+    <div class="tarjeta">
+      <h1 class="logo">Letra<span>manía</span></h1>
+      <p class="lema">El juego de palabras inspirado en el programa de televisión chileno Pasapalabra.</p>
+      <p>Ideal para jugar en familia y con amigos en las fiestas: dos equipos, la tele como tablero y tu celular como control.</p>
+      <div class="acciones">
+        <a class="btn" href="/tv"><i aria-hidden="true">📺</i>Abrir en la tele</a>
+        <a class="btn claro" href="/play"><i aria-hidden="true">📱</i>Entrar a jugar</a>
+      </div>
+      <p class="aparte">¿Vas a leer las preguntas? <a href="/host">Entra como presentador</a></p>
+    </div>
+    <section class="demo" id="demo" aria-label="Prueba la rueda" hidden>
+      <div class="rueda" id="rueda"><div class="centro" aria-live="polite"><small id="dTipo"></small><b id="dGrande"></b><p id="dTexto"></p></div></div>
+      <div class="botones"><button id="b1"></button><button id="b2" class="claro"></button></div>
+    </section>
+  </div>
+</header>
+<main>
+  <section class="como">
+    <h2>Así se juega</h2>
+    <div class="vistas">
+      <img class="tele" src="/img/tele.webp" width="1440" height="810" alt="La tele durante una partida: una pregunta con cuatro alternativas y el aviso «¡Cata responde!»">
+      <img class="celular" src="/img/celular.webp" width="520" height="1040" alt="El celular de una jugadora con el botón grande «¡Lo sé!»">
+    </div>
+    <ol>
+      <li><h3>Abre el juego en la tele</h3><p>Transmite la pantalla con un Chromecast. Aparecen el código de tu sala y un QR.</p></li>
+      <li><h3>Todos escanean el QR</h3><p>Cada persona escribe su nombre y elige equipo. No hay que instalar nada.</p></li>
+      <li><h3>Alguien hace de presentador</h3><p>Lee las preguntas en voz alta y ve las respuestas en su propio panel. El resto presiona «¡Lo sé!» y contesta.</p></li>
+    </ol>
+  </section>
+  <section class="junta">
+    <div class="ancho">
+      <h2>Para la familia, los amigos y cualquier fiesta</h2>
+      <p class="intro">Un cumpleaños, el 18, la Navidad o un asado de domingo: basta con una tele y ganas de competir.</p>
+      <ul>
+        <li><i aria-hidden="true">🧒</i><h3>Juegan grandes y chicos</h3><p>Hay nivel Difícil, Normal y Kids, este último con preguntas para niños de 7 a 12 años y más tiempo para responder.</p></li>
+        <li><i aria-hidden="true">🌍</i><h3>Con sabor chileno</h3><p>Elige preguntas de cultura general, solo de Chile o una mezcla de las dos.</p></li>
+        <li><i aria-hidden="true">⚔</i><h3>Siempre hay revancha</h3><p>Pónganles nombre y color a los equipos. El marcador de la noche cuenta las partidas ganadas.</p></li>
+      </ul>
+    </div>
+  </section>
+  <section class="pruebas">
+    <h2>22 pruebas y una Rueda Final</h2>
+    <p class="intro">En cada prueba tu equipo gana segundos. El presentador elige cuáles se juegan.</p>
+    <div class="lados">
+      <div class="lado A"><h3>Clásicas y de fiesta</h3><ul>
+        <li><i aria-hidden="true">⚡</i><div><b>Respuesta rápida</b><span>Cuatro alternativas y gana quien presiona primero.</span></div></li>
+        <li><i aria-hidden="true">✅</i><div><b>Verdadero o falso</b><span>Los dos equipos responden a la vez.</span></div></li>
+        <li><i aria-hidden="true">⏳</i><div><b>¿Qué fue antes?</b><span>Dos hechos históricos: ¿cuál ocurrió primero?</span></div></li>
+        <li><i aria-hidden="true">🔀</i><div><b>Letras revueltas</b><span>Ordena las letras y forma la palabra.</span></div></li>
+        <li><i aria-hidden="true">🔤</i><div><b>Siglas</b><span>ONU, SII, CONAF… ¿qué significan?</span></div></li>
+        <li><i aria-hidden="true">🕵</i><div><b>Palabra oculta</b><span>Las letras aparecen de a poco.</span></div></li>
+        <li><i aria-hidden="true">🔢</i><div><b>Adivina la cifra</b><span>Gana el equipo que más se acerca.</span></div></li>
+        <li><i aria-hidden="true">🎭</i><div><b>¿Quién soy?</b><span>Tres pistas, cada vez más fáciles.</span></div></li>
+        <li><i aria-hidden="true">🧩</i><div><b>Adivinanzas</b><span>Las tradicionales, de toda la vida.</span></div></li>
+        <li><i aria-hidden="true">💬</i><div><b>Completa el refrán</b><span>Con dichos chilenos incluidos.</span></div></li>
+        <li><i aria-hidden="true">🤸</i><div><b>Mímica</b><span>Actúa sin hablar y que tu equipo adivine.</span></div></li>
+      </ul></div>
+      <div class="lado B"><h3>Inspiradas en Pasapalabra</h3><ul>
+        <li><i aria-hidden="true">🔠</i><div><b>Letra a letra</b><span>Palabras que contienen dos letras dadas.</span></div></li>
+        <li><i aria-hidden="true">🔍</i><div><b>Pistas que despistan</b><span>Hasta cinco pistas para un secreto.</span></div></li>
+        <li><i aria-hidden="true">🎵</i><div><b>La pista musical</b><span>Un duelo por pareja: ¿cómo se llama la canción?</span></div></li>
+        <li><i aria-hidden="true">🎤</i><div><b>Todos contra todos</b><span>Quince canciones: ¿quién la canta?</span></div></li>
+        <li><i aria-hidden="true">🧠</i><div><b>La Memoria</b><span>Repite la serie completa sin equivocarte.</span></div></li>
+        <li><i aria-hidden="true">🔗</i><div><b>Palabras cruzadas</b><span>Junta las dos mitades de cada palabra.</span></div></li>
+        <li><i aria-hidden="true">🔡</i><div><b>Deletrea la palabra</b><span>Al derecho y también al revés.</span></div></li>
+        <li><i aria-hidden="true">🍓</i><div><b>Bachillerato</b><span>El Tuti Fruti, con grito de «¡Basta!».</span></div></li>
+        <li><i aria-hidden="true">🎯</i><div><b>Una de cuatro</b><span>Preguntas seguidas contra el reloj.</span></div></li>
+        <li><i aria-hidden="true">⬇</i><div><b>La palabra vertical</b><span>Las iniciales esconden otra palabra.</span></div></li>
+        <li><i aria-hidden="true">✂</i><div><b>El Quitaletras</b><span>Sobra una letra: encuéntrala.</span></div></li>
+      </ul></div>
+    </div>
+    <div class="final"><i aria-hidden="true">🎡</i><div><h3>La Rueda Final</h3><p>Una palabra por cada letra, contra el reloj. Cada equipo parte con 100 segundos más los que haya ganado. Si fallas o pasas, le toca al otro. Gana quien más acierte.</p></div></div>
+  </section>
+  <section class="cierre">
+    <div class="fondo" aria-hidden="true"></div>
+    <div class="tarjeta">
+      <h2>¿Listos para jugar?</h2>
+      <a class="btn" href="/tv"><i aria-hidden="true">📺</i>Abrir en la tele</a>
+      <form action="/play">
+        <label for="sala">¿Ya hay una sala abierta? Escribe su código</label>
+        <div><input id="sala" name="sala" required minlength="4" maxlength="4" pattern="[A-Za-z]{4}" title="Las 4 letras que aparecen en la tele" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BQWM"><button>Entrar</button></div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer><p>Letramanía es un juego independiente inspirado en Pasapalabra. No está afiliado al programa ni a Chilevisión.</p></footer>
+<script src="/iconos.js"></script>
+<script src="/inicio.js"></script>
+</body></html>
