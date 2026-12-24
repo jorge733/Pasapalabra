@@ -711,7 +711,7 @@ function render() {
     if (u && Date.now() < flashHasta) {
       if (u.tipo === 'acierto') flash = `<div class="flash" style="--c:var(--ok)">✔ ¡Correcto!</div>`;
       else if (u.tipo === 'fallo') flash = `<div class="flash" style="--c:var(--ko)">✘ Incorrecto<small>Era: ${esc(u.correcta.toUpperCase())}</small></div>`;
-      else if (u.tipo === 'paso') flash = `<div class="flash" style="--c:var(--paso)">⏭ ¡Pasapalabra!</div>`;
+      else if (u.tipo === 'paso') flash = `<div class="flash" style="--c:var(--pasada);color:var(--tinta)">⏭ ¡Pasapalabra!</div>`;
       else if (u.tipo === 'tiempo') flash = `<div class="flash" style="--c:var(--ko)">⏰ ¡Se acabó el tiempo!</div>`;
     }
     if (r.stage === 'resumen' && r.resumen) {
