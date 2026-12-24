@@ -1695,7 +1695,7 @@ io.on('connection', (conexion) => {
       else if (G.phase === 'rueda') terminar();
       else avanzar();
     });
-    else if (cmd === 'expulsar' && Object.hasOwn(players, arg)) { io.to(arg).emit('expulsado'); quitar(arg); } // su celular vuelve a la entrada
+    else if (cmd === 'expulsar' && Object.hasOwn(players, arg)) { io.to(arg).emit('expulsado'); quitar(arg); } // su celular sale de la sala
     else if (cmd === 'pausa') { G.paused = !G.paused; emitir(); }
     else if (cmd === 'solo' && G.phase === 'lobby') { cambiarSolo(!!arg); emitir(); }
     else if (cmd === 'reacciones') { G.reacciones = !G.reacciones; emitir(); }
