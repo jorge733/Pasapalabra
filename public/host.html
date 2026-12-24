@@ -312,6 +312,7 @@
         <button onclick="h('saltar')">⏭ Siguiente prueba</button>
         <button onclick="h('irRueda')">🔤 Ir a la Rueda</button>
         <button id="bMusica" onclick="h('musica')" style="grid-column:1/-1"></button>
+        <button id="bReac" onclick="h('reacciones')" style="grid-column:1/-1"></button>
       </div>
       <button class="peligro" onclick="partidaNueva()">↺ Nueva partida</button>
       <p class="hint atajos" id="atajos">Atajos de teclado: <kbd>C</kbd> correcto · <kbd>X</kbd> incorrecto · <kbd>P</kbd> paso / otra pista · <kbd>N</kbd> nadie / siguiente · <kbd>Z</kbd> deshacer</p>
@@ -492,6 +493,7 @@ function render() {
   // --- qué se ve según la fase ---
   for (const id of ['#cfgModo', '#cfgRondas', '#arranque', '#conexion']) $(id).classList.toggle('hidden', !lobby);
   $('#controles').classList.toggle('hidden', lobby);
+  $('#bReac').textContent = s.reacciones ? '👏 Reacciones en la tele: Sí' : '🚫 Reacciones en la tele: No';
   $('#bMusica').textContent = s.musicaFondo ? '🎵 Música de fondo: Sí' : '🔇 Música de fondo: No';
 
   // ajustes
@@ -558,6 +560,15 @@ function textoMarcador() {
   if (S.solo || !m || !(m.A + m.B + m.empates)) return '';
   return `${esc(S.teams.A.name)} ${m.A} – ${m.B} ${esc(S.teams.B.name)}${m.empates ? ` · ${m.empates} ${m.empates === 1 ? 'empate' : 'empates'}` : ''}`;
 }
+// lo destacado de la partida, para que el presentador lo comente
+function destacadosH(f) {
+  const x = f.historia, li = [];
+  if (!x) return '';
+  if (x.mvp) li.push(`🧠 Quien más acertó: <b>${esc(x.mvp.nombre)}</b> (${x.mvp.aciertos})`);
+  if (x.rapido) li.push(`🚀 Acierto más rápido: <b>${esc(x.rapido.nombre)}</b> (${(x.rapido.ms / 1000).toFixed(1).replace('.', ',')} s)`);
+  for (const t of EQ()) if (x.mejor[t]) li.push(`🏅 Mejor prueba${S.solo ? '' : ' de ' + esc(S.teams[t].name)}: <b>${esc(x.mejor[t].titulo)}</b> (+${x.mejor[t].seg} s)`);
+  return li.length ? `<p class="hint">${li.join('<br>')}</p>` : '';
+}
 function partidaNueva() {
   if (confirm(`¿Empezar una partida nueva desde cero? ${S.phase === 'fin' ? 'Se borran los nombres de los equipos y el marcador.' : 'Se pierde la actual, los nombres de los equipos y el marcador.'}`)) h('nueva');
 }
@@ -573,6 +584,7 @@ function renderAhora() {
     const titulo = s.fin.solo ? (g ? '🏆 ¡Rueda completa!' : `${s.fin.res[0].aciertos} de ${s.fin.total} letras`) : g ? `🏆 Gana ${esc(s.teams[g].name)}` : '🤝 ¡Empate!';
     html = `<h3>🏁 Partida terminada</h3><div class="grande">${titulo}</div>
       <div class="podio">${EQ().map((t) => { const r = s.fin.res.find((x) => x.team === t); return `<div class="${t}"><b>${esc(s.teams[t].name)}</b><div class="meta">✔ ${r.aciertos} aciertos · ✘ ${r.fallos} fallos · ⏱ ${seg(r.tiempo)} s</div></div>`; }).join('')}</div>
+      ${destacadosH(s.fin)}
       ${textoMarcador() ? `<p class="hint">Marcador de la noche: <b>${textoMarcador()}</b></p>` : ''}
       <button class="peligro" style="border-color:#15803d;color:#86efac" onclick="h('revancha')">${s.solo ? '↺ Jugar otra vez' : '⚔️ Revancha'}</button>
       <p class="hint">${s.solo ? 'Sigue el mismo jugador.' : 'Siguen los mismos equipos, con sus nombres, y se suma al marcador.'} Vuelves a la sala de espera, donde puedes cambiar las pruebas antes de empezar. Para partir de cero, usa «Nueva partida» en Controles.</p>`;

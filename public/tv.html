@@ -458,6 +458,15 @@
   .noche small{color:var(--muted);font-size:2.2vmin;text-transform:uppercase;letter-spacing:.12em}
   .noche div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2vmin;font-size:3vmin;background:var(--panel);border-radius:2vmin;padding:1vmin 2.5vmin}
   .noche span{color:var(--team);overflow-wrap:anywhere}.noche span.A{text-align:right}.noche b{font-size:4.6vmin;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .destac{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6vmin;width:min(94vw,160vmin);margin-top:1.5vmin}
+  .destac>div{flex:1 1 32vmin;max-width:40vmin;min-width:0;background:var(--panel);border-radius:2vmin;border-bottom:.7vmin solid var(--team);padding:1.4vmin 1.8vmin;display:flex;flex-direction:column;gap:.3vmin;animation:subir .6s both}
+  .destac small{color:var(--muted);font-weight:800;font-size:2vmin;overflow-wrap:anywhere}.destac b{font-size:3.2vmin;line-height:1.15;color:var(--team);overflow-wrap:anywhere}.destac span{font-size:2.3vmin;font-weight:800}
+  .fin .trofeo{font-size:10vmin;margin-bottom:0}.fin .pod{padding:2vmin 3vmin;gap:.8vmin}
+  /* reacciones de los jugadores: suben por los bordes, cada equipo por su lado, para no tapar la partida */
+  #reacciones{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
+  .rx{position:absolute;bottom:2vmin;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:8vmin;line-height:1;animation:rxSube 3.4s ease-out both}
+  .rx span{margin-top:.6vmin;font-size:2vmin;font-weight:900;background:var(--team);color:#140f2e;border-radius:999px;padding:.4vmin 1.2vmin;white-space:nowrap}
+  @keyframes rxSube{0%{opacity:0;transform:translate(-50%,6vmin) scale(.4)}12%{opacity:1;transform:translate(-50%,0) scale(1.15)}20%{transform:translate(-50%,-5vh) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-65vh)}}
   .podioP{display:grid;grid-template-columns:1fr 1fr;gap:4vmin;width:min(100%,110vmin);margin-top:2vmin}
   .podioP.uno{grid-template-columns:minmax(0,60vmin);justify-content:center}
   .pod{position:relative;background:var(--panel);border-radius:2.6vmin;padding:3vmin;border-top:1.2vmin solid var(--team);display:flex;flex-direction:column;gap:1.2vmin;align-items:center;animation:subir .6s .3s both}
@@ -475,6 +484,7 @@
 </style>
 </head><body>
 <div class="fondo"></div>
+<div id="reacciones"></div>
 <canvas id="confeti"></canvas>
 <div id="app">
   <header><div class="marca"><div class="logo">Letra<span>manía</span></div><div class="presenta" id="presenta"></div></div><div id="reloj"></div><div class="score" id="score"></div></header>
@@ -649,6 +659,19 @@ sock.on('state', (s, ev) => {
   efectos(ev);
 });
 
+// ---------- reacciones ----------
+sock.on('reaccion', ({ emoji, team, nombre }) => {
+  const caja = $('#reacciones');
+  if (caja.children.length >= 24) return;
+  const d = document.createElement('div');
+  d.className = 'rx ' + (team === 'B' ? 'B' : 'A');
+  const lado = S && S.solo ? Math.random() < .5 : team !== 'B', x = 5 + Math.random() * 8;
+  d.style.left = (lado ? x : 100 - x) + 'vw';
+  d.style.setProperty('--dx', (Math.random() * 6 - 3).toFixed(1) + 'vmin');
+  d.innerHTML = `${esc(emoji)}<span>${esc(nombre)}</span>`;
+  caja.appendChild(d); setTimeout(() => d.remove(), 3400);
+});
+
 // ---------- efectos ----------
 const COLOR = { A: '#8b5cf6', B: '#f59e0b' };
 let bonusPrevio = null;
@@ -774,6 +797,15 @@ function eqPulsador(d, t, gana = 0, ep = null) {
   if (d.espera > 0) return eqCard(t, '🤔', 'Pensando…' + extra, 'apag');
   if (d.stage === 'preparar') return eqCard(t, '🎧', 'Atentos…' + extra, 'apag');
   return eqCard(t, '✋', 'Puede presionar' + extra, 'listo');
+}
+// Lo destacado de la partida: [ícono, título, quién o qué, detalle, equipo]
+function destacados(f) {
+  const x = f.historia, out = [];
+  if (!x) return out;
+  if (x.mvp) out.push(['🧠', 'Quien más acertó', x.mvp.nombre, `${x.mvp.aciertos} ${x.mvp.aciertos === 1 ? 'acierto' : 'aciertos'} con «¡Lo sé!»`, x.mvp.team]);
+  if (x.rapido) out.push(['🚀', 'Acierto más rápido', x.rapido.nombre, `presionó en ${(x.rapido.ms / 1000).toFixed(1).replace('.', ',')} s`, x.rapido.team]);
+  for (const t of ['A', 'B']) if (x.mejor[t]) out.push([ICONOS[x.mejor[t].id] || '🎲', S.solo ? 'Mejor prueba' : `Mejor prueba de ${S.teams[t].name}`, x.mejor[t].titulo, `+${x.mejor[t].seg} s`, t]);
+  return out;
 }
 // Marcador de la noche: partidas ganadas por cada equipo entre revanchas (solo si ya se jugó alguna)
 function marcadorNoche() {
@@ -1133,12 +1165,13 @@ function render() {
     const f = S.fin, total = f.total || 25;
     const tituloFin = f.solo ? (f.ganador ? `<span class="A" style="color:var(--team)">¡Rueda completa!</span>` : `${f.res[0].aciertos} de ${f.total} letras`) : null;
     const orden = f.solo ? f.res : ['A', 'B'].map((t) => f.res.find((x) => x.team === t));
-    h = `<div class="introP"><div class="trofeo">${f.solo && !f.ganador ? '🎡' : '🏆'}</div><div class="big fin-titulo">${tituloFin ? tituloFin : f.ganador ? `<span class="${f.ganador}" style="color:var(--team)">¡Gana ${esc(S.teams[f.ganador].name)}!</span>` : '¡Empate!'}</div>
+    const des = destacados(f);
+    h = `<div class="introP${des.length ? ' fin' : ''}"><div class="trofeo">${f.solo && !f.ganador ? '🎡' : '🏆'}</div><div class="big fin-titulo">${tituloFin ? tituloFin : f.ganador ? `<span class="${f.ganador}" style="color:var(--team)">¡Gana ${esc(S.teams[f.ganador].name)}!</span>` : '¡Empate!'}</div>
       <div class="podioP${f.solo ? ' uno' : ''}">${orden.map((x) => `<div class="pod ${x.team} ${f.ganador === x.team ? 'gana' : ''}">
         ${f.ganador === x.team ? '<span class="corona">👑</span>' : ''}<h3>${esc(S.teams[x.team].name)}</h3>
         <div class="numG">${x.aciertos}</div><div class="subP">${x.aciertos === 1 ? 'acierto' : 'aciertos'} de ${total}</div>
         <div class="bbar"><i style="width:${(100 * x.aciertos) / total}%"></i></div>
-        <div class="statsT"><span class="ko">✘ ${x.fallos}</span><span>⏱ ${seg(x.tiempo)} s</span></div></div>`).join('')}</div>${marcadorNoche()}</div>`;
+        <div class="statsT"><span class="ko">✘ ${x.fallos}</span><span>⏱ ${seg(x.tiempo)} s</span></div></div>`).join('')}</div>${des.length ? `<div class="destac">${des.map(([ic, tit, quien, det, t], k) => `<div class="${t}" style="animation-delay:${.8 + k * .5}s"><small>${ic} ${esc(tit)}</small><b>${esc(quien)}</b><span>${esc(det)}</span></div>`).join('')}</div>` : ''}${marcadorNoche()}</div>`;
   }
   // cada pantalla lleva una clave: si cambia (otra pregunta, otra prueba, otro turno) se anima su entrada
   const dato = S.quiz || S.vf || S.cifra || S.oculta || S.p || S.tuti || (S.turnos && { n: S.turnos.n + (S.turnos.kind === 'memoria' && S.turnos.stage === 'memorizar' ? 'play' : S.turnos.stage), kind: S.turnos.kind });

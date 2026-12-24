@@ -134,6 +134,10 @@ La tele y el panel muestran el **nombre de quien presionó**, y en su celular ap
 
 **Revancha.** Al terminar, **«⚔️ Revancha»** vuelve a la sala de espera con los mismos equipos y nombres, y lleva el **marcador de la noche** (partidas ganadas por cada equipo). «Nueva partida» empieza de cero: borra los nombres de los equipos y el marcador.
 
+**El final.** La tele destaca a quien más acertó, el acierto más rápido (en las pruebas con «¡Lo sé!») y la mejor prueba de cada equipo. En el celular, **«📤 Compartir resultado»** crea una imagen para mandar por WhatsApp; si se juega por la red de la casa (sin `https`), la imagen se muestra para guardarla.
+
+**Reacciones.** Mientras no les toca, los jugadores pueden mandar emojis (👏 😂 😱 🔥 😭 ❤️) que flotan en la tele. Si distraen, se apagan en *Controles* con «Reacciones en la tele».
+
 **¿Te equivocaste?** Arriba, junto a «Pausa», está el botón **«↶ Deshacer»**, que dice qué va a deshacer (por ejemplo «✘ Incorrecto · La Rueda Final»). Deja la partida exactamente como estaba antes de esa acción: los segundos, el turno, la letra de la rueda y el reloj. Sirve para Correcto, Incorrecto, Paso, Nadie la sabe, la revisión del Bachillerato, «Siguiente prueba» e «Ir a la Rueda», y se puede deshacer hasta 10 acciones seguidas. Después de deshacer, la partida queda en pausa para que corrijas con calma; toca «Reanudar» para seguir. También funciona con la tecla `Z`.
 
 Consejo: abre `/host` en tu celular o en un portátil que puedas tener en la mano, para ver la respuesta sin que los jugadores la vean.
