@@ -39,7 +39,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .centro small{font-size:max(15px,3.6cqw);font-weight:900;color:var(--muted)}
 .centro b{font:400 21cqw/1.05 var(--display);color:var(--A-tt)}
 .centro b.palabra{font-size:10cqw;line-height:1.4;color:var(--ok)}
-.centro b.total{font-size:13cqw;line-height:1.3}
+.centro b.total{font-size:11cqw;line-height:1.4;white-space:nowrap}
 .centro p{font-size:max(16px,4.2cqw);font-weight:800;line-height:1.22;min-height:3.66em;text-wrap:balance}
 .botones{display:flex;justify-content:center;gap:12px;margin-top:22px}
 .botones button{flex:0 1 190px}
@@ -114,4 +114,38 @@ footer p{max-width:70ch;margin:auto;text-wrap:balance}
   .cierre .tarjeta{padding:30px 24px}
   .cierre h2{font-size:clamp(24px,8vw,34px)}
 }
+
+/* ---- animaciones ---- */
+.btn,.botones button,form button{transition:background .15s,translate .15s}
+.btn:hover,.botones button:hover,form button:hover{translate:0 -2px}
+.btn:active,.botones button:active,form button:active{translate:0 2px}
+.rueda em{position:absolute;left:50%;top:50%;width:2.4cqw;height:3.6cqw;border-radius:.5cqw;pointer-events:none;z-index:2}
+@media (prefers-reduced-motion:no-preference){
+  /* portada: el violeta se retira, entra la tarjeta y se despliega la rueda */
+  .hero .fondo::before{animation:barrido 1s cubic-bezier(.65,0,.2,1) backwards}
+  .hero .tarjeta{animation:entrar .7s .15s cubic-bezier(.2,.9,.3,1.25) backwards}
+  .hero .fondo i{animation:flotar 9s ease-in-out infinite alternate}
+  .hero .fondo i:nth-child(even){animation-duration:12s;animation-direction:alternate-reverse}
+  .centro{animation:crecer .6s .3s cubic-bezier(.2,.9,.3,1.3) backwards}
+  .rueda.entra>span{animation:crecer .45s calc(.45s + var(--i)*35ms) cubic-bezier(.2,.9,.3,1.6) backwards}
+  .rueda>span.ok{animation:salto .5s}
+  .rueda>span.ko{animation:temblor .45s}
+  /* bloques que aparecen al bajar; inicio.js pone .aparece y, al verse, .visto */
+  .aparece:not(.visto):not(.cierre,.vistas),.vistas.aparece:not(.visto) img{opacity:0}
+  .visto{animation:entrar .6s calc(var(--i,0)*120ms) cubic-bezier(.2,.8,.3,1.1) backwards}
+  .vistas.visto,.cierre.visto{animation:none}
+  .vistas.visto .tele{animation:entrar .7s backwards}
+  .vistas.visto .celular{animation:asomar .8s .35s cubic-bezier(.2,.9,.3,1.2) backwards}
+  .como li.visto::before,.junta li.visto>i,.lado li.visto>i{animation:crecer .5s calc(.15s + var(--i,0)*120ms) cubic-bezier(.2,.9,.3,1.6) backwards}
+  .final.visto>i{animation:girar 1.6s cubic-bezier(.2,.7,.2,1)}
+  .cierre.visto .fondo::before{animation:barrido 1s cubic-bezier(.65,0,.2,1)}
+}
+@keyframes entrar{from{opacity:0;transform:translateY(32px)}}
+@keyframes crecer{from{scale:0}}
+@keyframes asomar{from{opacity:0;transform:translateY(90px) rotate(9deg)}}
+@keyframes barrido{from{clip-path:polygon(0 0,115% 0,105% 100%,0 100%)}}
+@keyframes flotar{from{transform:translateY(-2.5vmin) rotate(-3deg)}to{transform:translateY(2.5vmin) rotate(3deg)}}
+@keyframes salto{40%{scale:1.5}}
+@keyframes temblor{20%,60%{transform:translateX(-14%)}40%,80%{transform:translateX(14%)}}
+@keyframes girar{from{rotate:-540deg}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
