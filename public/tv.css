@@ -6,16 +6,7 @@ body{overflow:hidden;font-size:2.2vmin;background:var(--A)}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;transform:scale(.94)}
 
 /* ---- escenario ---- */
-.fondo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--B)}
-.fondo::before{content:'';position:absolute;inset:0;background:var(--A);clip-path:polygon(0 0,55% 0,45% 100%,0 100%);transition:clip-path .7s cubic-bezier(.65,0,.2,1)}
-[data-turno=A] .fondo::before{clip-path:polygon(0 0,80% 0,70% 100%,0 100%)}
-[data-turno=B] .fondo::before{clip-path:polygon(0 0,30% 0,20% 100%,0 100%)}
-/* en la Rueda, la división pasa entre las letras y el panel del otro equipo */
-[data-fase=rueda][data-turno=A] .fondo::before{clip-path:polygon(0 0,77% 0,67% 100%,0 100%)}
-[data-fase=rueda][data-turno=B] .fondo::before{clip-path:polygon(0 0,33% 0,23% 100%,0 100%)}
-[data-turno=solo] .fondo::before{clip-path:polygon(0 0,115% 0,105% 100%,0 100%)}
-.fondo i{position:absolute;font:400 62vmin/1 var(--display);color:#fff;opacity:var(--A-letras)}
-.fondo i:nth-child(n+4){opacity:var(--B-letras)}
+/* el fondo (.fondo) está en style.css: lo comparte con el panel del presentador */
 
 /* ---- cabecera: cada equipo a su lado y el reloj al centro ---- */
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:14vmin;padding:1.6vmin 4vmin 0;flex:none}

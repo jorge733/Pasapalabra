@@ -5,7 +5,7 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#170b30">
+<meta name="theme-color" content="#1d0f3a">
 <meta name="description" content="Panel para dirigir la partida de Letramanía: elige pruebas, marca respuestas y lleva el ritmo del juego.">
 <link rel="canonical" href="__BASE__/host">
 <meta property="og:type" content="website">
@@ -40,6 +40,7 @@
   </form>
 </div>
 
+<div class="fondo" aria-hidden="true"><i style="left:-6vmin;top:-14vmin;rotate:-12deg">L</i><i style="left:24vmin;top:44vmin;rotate:9deg">E</i><i style="left:52vmin;top:-22vmin;rotate:14deg">T</i><i style="right:46vmin;top:46vmin;rotate:-10deg">R</i><i style="right:22vmin;top:-20vmin;rotate:8deg">A</i><i style="right:-8vmin;top:42vmin;rotate:-14deg">Ñ</i></div>
 <header class="top">
   <div class="topIn">
     <div class="brand">Letra<span style="color:var(--marca)">manía</span><small>Presentador</small></div>
@@ -256,6 +257,7 @@ function detalleFase(s) {
 
 function render() {
   pintarColores(S.teams);
+  escenario(S);
   const s = S, lobby = s.phase === 'lobby', jugando = !lobby && s.phase !== 'fin';
 
   // --- barra superior ---
@@ -392,13 +394,13 @@ function renderAhora() {
   const lecturaVisible = !$('#lectura').classList.contains('hidden');
   let html = '';
   if (s.phase === 'intro') {
-    html = `<h3>🎙️ Presenta la prueba</h3><div class="grande">${esc(s.intro.titulo)}</div>
+    html = `<h3>🎙️ Presenta la prueba</h3><div class="titG"><span class="icoG">${ICONOS[s.intro.prueba] || '🔤'}</span><div class="grande">${esc(s.intro.titulo)}</div></div>
       <div class="texto">${esc(s.intro.texto)}</div><p class="hint">La prueba empieza sola en unos segundos.</p>`;
   } else if (s.phase === 'fin' && s.fin) {
     const g = s.fin.ganador;
     const titulo = s.fin.solo ? (g ? '🏆 ¡Rueda completa!' : `${s.fin.res[0].aciertos} de ${s.fin.total} letras`) : g ? `🏆 Gana ${esc(s.teams[g].name)}` : '🤝 ¡Empate!';
     html = `<h3>🏁 Partida terminada</h3><div class="grande">${titulo}</div>
-      <div class="podio">${EQ().map((t) => { const r = s.fin.res.find((x) => x.team === t); return `<div class="${t}"><b>${esc(s.teams[t].name)}</b><div class="meta">✔ ${r.aciertos} aciertos · ✘ ${r.fallos} fallos · ⏱ ${seg(r.tiempo)} s</div></div>`; }).join('')}</div>
+      <div class="podio">${EQ().map((t) => { const r = s.fin.res.find((x) => x.team === t); return `<div class="${t}${g === t ? ' gana' : ''}"><b>${esc(s.teams[t].name)}</b><div class="meta">✔ ${r.aciertos} aciertos · ✘ ${r.fallos} fallos · ⏱ ${seg(r.tiempo)} s</div></div>`; }).join('')}</div>
       ${destacadosH(s.fin)}
       ${textoMarcador() ? `<p class="hint">Marcador de la noche: <b>${textoMarcador()}</b></p>` : ''}
       <button class="revancha" onclick="h('revancha')">${s.solo ? '↺ Jugar otra vez' : '⚔️ Revancha'}</button>
@@ -628,7 +630,7 @@ function renderLectura() {
     if (X.stage === 'resumen' && X.resumen) {
       const R = X.resumen;
       const motivo = { tiempo: '⏰ Se le acabó el tiempo', perdio: '🚫 Ya no puede alcanzar al rival: su rosco termina aquí', completo: '🎡 Respondió todas las letras' }[R.motivo] || '';
-      const lista = (l) => `<li style="margin-bottom:8px"><b>${l.tipo === 'empieza' ? 'Con la' : 'Contiene la'} ${l.letra}:</b> ${esc(l.pista || '')}<br><b style="color:var(--ok-t)">→ ${esc(l.respuesta.toUpperCase())}</b></li>`;
+      const lista = (l) => `<li style="margin-bottom:8px"><b>${l.tipo === 'empieza' ? 'Con la' : 'Contiene la'} ${l.letra}:</b> ${esc(l.pista || '')}<br><b style="color:var(--ok)">→ ${esc(l.respuesta.toUpperCase())}</b></li>`;
       const nada = !R.fallos.length && !R.pendientes.length;
       const leer = nada ? `¡${esc(S.teams[R.team].name)} no dejó ninguna palabra sin acertar!`
         : `Veamos las palabras que le faltaron a ${esc(S.teams[R.team].name)}…`;
