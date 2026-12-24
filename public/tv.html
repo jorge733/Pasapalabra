@@ -490,26 +490,46 @@ const seg = (ms) => Math.max(0, Math.ceil(ms / 1000));
 const LETRAS_OPC = ['A', 'B', 'C', 'D'];
 const EQ = () => (S && S.solo ? ['A'] : ['A', 'B']); // equipos que juegan (en el modo solitario, solo el A)
 
-// --- sonido sintetizado ---
+// --- efectos de sonido (archivos en /audio/efectos, generados con scripts/generar-efectos.js) ---
+// Se descargan al abrir la tele y se decodifican al activar el sonido: así suenan al instante y pueden superponerse.
+const EFECTOS = ['ok', 'acierto', 'fail', 'tiempo', 'paso', 'buzzA', 'buzzB', 'reveal', 'turno', 'listo', 'nueva', 'enviado', 'letra', 'tic', 'join', 'resumen', 'deshacer', 'fin', 'finSuave'];
+const descargas = Object.fromEntries(EFECTOS.map((n) => [n, fetch(`/audio/efectos/${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)]));
+const muestras = {};
 let ac = null;
 $('#sonido').onclick = () => {
   ac = new (window.AudioContext || window.webkitAudioContext)();
-  ac.resume(); $('#sonido').remove(); tono([523, 659, 784], .12); activarPistas(); controlarBucle();
+  ac.resume(); $('#sonido').remove(); activarPistas(); controlarBucle();
+  for (const n of EFECTOS) descargas[n].then((datos) => datos && ac.decodeAudioData(datos, (m) => { muestras[n] = m; if (n === 'join') sonar('join'); }, () => {}));
 };
-function tono(fs, d = .15, tipo = 'sine') {
-  if (!ac) return;
-  fs.forEach((f, i) => {
-    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * d;
-    o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + d * 1.8);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d * 2);
-  });
+function sonar(nombre, velocidad = 1) {
+  if (!ac || !muestras[nombre]) return;
+  const f = ac.createBufferSource();
+  f.buffer = muestras[nombre]; f.playbackRate.value = velocidad;
+  f.connect(ac.destination); f.start();
 }
-const SFX = {
-  ok: () => tono([660, 880, 1320], .1), fail: () => tono([300, 200], .22, 'sawtooth'),
-  paso: () => tono([500, 400], .12, 'triangle'), buzz: () => tono([880], .25, 'square'),
-  reveal: () => tono([440, 660], .12), turno: () => tono([700], .08), tiempo: () => tono([400, 300, 200], .25, 'sawtooth'),
-  join: () => tono([880, 1100], .06), listo: () => tono([660, 990], .09), fin: () => tono([523, 659, 784, 1047, 784, 1047], .14),
-};
+// Pregunta en curso (para notar cuándo sale una nueva), respuestas ya enviadas y letras a la vista de la palabra oculta
+const rondaDe = (s) => { const d = s.quiz || s.vf || s.cifra || s.oculta || s.p || s.tuti; return d ? `${s.phase}-${d.tablero ? d.tablero.num : ''}-${d.n}` : ''; };
+const enviadas = (s) => { const d = s.vf || s.cifra; return d && d.stage === 'ask' ? d.respondido.A + d.respondido.B : 0; };
+const letrasVistas = (s) => (s.oculta ? s.oculta.letras.filter(Boolean).length : 0);
+// Qué efecto corresponde al estado que llega: casi siempre lo dice el evento; si no trae, se compara con el estado anterior
+function efectoDe(antes, s, ev) {
+  if (ev === 'ok') return (s.phase === 'rueda' || (s.turnos && s.turnos.stage !== 'finTurno')) ? 'acierto' : 'ok';
+  if (ev === 'buzz') { const d = s.quiz || s.oculta || s.p; return 'buzz' + (d && d.buzz ? d.buzz.team : s.tuti ? s.tuti.turno : 'A'); }
+  if (ev === 'fin') return s.fin.solo && !s.fin.ganador ? 'finSuave' : 'fin';
+  if (ev) return ev;
+  if (!antes || antes.phase !== s.phase) return null;
+  if (rondaDe(antes) !== rondaDe(s)) return 'nueva';
+  if (enviadas(s) > enviadas(antes)) return 'enviado';
+  if (s.oculta && antes.oculta.stage !== s.oculta.stage) return s.oculta.stage === 'reveal' ? 'reveal' : null;
+  if (letrasVistas(s) > letrasVistas(antes)) return 'letra';
+  return null;
+}
+// Tic de los últimos 5 segundos, cada vez un poco más agudo
+let ultimoTic = null;
+function ticFinal(n) {
+  if (n !== ultimoTic && n <= 5 && n > 0) sonar('tic', 1 + (5 - n) * .06);
+  ultimoTic = n;
+}
 
 // Sala: la tele la crea al abrirse. El código queda en la dirección (?sala=KQ7M) y en el navegador, así que al
 // recargar (o si el servidor se reinicia) se vuelve a la misma sala y los celulares se reconectan solos.
@@ -621,9 +641,9 @@ function revisarVersion(s) {
 sock.on('state', (s, ev) => {
   if (revisarVersion(s)) return;
   tocarMusica(s);
+  const efecto = efectoDe(S, s, ev);
   S = s; controlarBucle();
-  S = s;
-  if (ev && SFX[ev]) SFX[ev]();
+  if (efecto) sonar(efecto);
   if (s.phase === 'rueda' && s.rueda.ultimo && ['ok', 'fail', 'paso', 'tiempo'].includes(ev)) flashHasta = Date.now() + (ev === 'ok' ? 900 : 2600);
   render();
   efectos(ev);
@@ -692,16 +712,19 @@ function score() {
   return EQ().map((t) => `<div id="sc-${t}" class="t ${t}"><div class="n">${esc(S.teams[t].name)}</div><div class="v">+${S.teams[t].bonus} s</div></div>`).join('');
 }
 
-let ultimoSeg = null, claveAnterior = null;
+let claveAnterior = null;
 function pintarReloj() {
   const el = $('#reloj'), r = S && S.reloj;
-  if (!r) { el.innerHTML = ''; el.className = ''; ultimoSeg = null; return; }
+  if (!r) {
+    el.innerHTML = ''; el.className = '';
+    ticFinal(S && S.rueda && S.rueda.stage === 'play' ? seg(S.rueda.eq[S.rueda.turno].tiempo) : null); // en la Rueda Final cada equipo tiene su reloj
+    return;
+  }
   const n = seg(r.rem);
-  if (r.pensar) { el.innerHTML = `🤔 ${n} <small>PIENSEN</small>`; el.className = ''; ultimoSeg = null; return; }
+  if (r.pensar) { el.innerHTML = `🤔 ${n} <small>PIENSEN</small>`; el.className = ''; ticFinal(null); return; }
   el.innerHTML = `⏱ ${n}${r.parado ? ' <small>EN PAUSA</small>' : ''}`;
   el.className = (n <= 5 && !r.parado ? 'bajo' : '') + (r.parado ? ' parado' : '');
-  if (n !== ultimoSeg && n <= 5 && n > 0 && !r.parado) tono([1000], .05, 'square'); // tic en los últimos segundos
-  ultimoSeg = n;
+  if (!r.parado) ticFinal(S.turnos && S.turnos.memorizar ? null : n); // sin tic mientras memorizan una palabra
 }
 // La Memoria: 9 barras; la palabra 1 va abajo. Las que aún no salen se ven vacías
 function columnaMemoria(u) {

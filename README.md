@@ -188,5 +188,6 @@ Si el juego no reconoce una respuesta válida (un sinónimo, por ejemplo), el pr
 | `contenido-canciones3.js` | Más canciones para La pista musical y Todos contra todos (general, Chile, Kids y películas o series) |
 | `contenido-ruedas3.js` | 21 ruedas finales más, escritas letra por letra |
 | `public/tv.html` | Pantalla de la tele |
+| `public/audio/` | Música y efectos de sonido (`efectos/`). Los efectos se generan con `npm run efectos` (requiere ffmpeg) |
 | `public/play.html` | Control del celular |
 | `public/host.html` | Panel del presentador |
