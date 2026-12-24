@@ -1,4 +1,5 @@
 // Página principal: íconos y la rueda de muestra (una persona, sin reloj ni servidor)
+const animar = !matchMedia('(prefers-reduced-motion: reduce)').matches; // hay quien pide menos movimiento en su equipo
 document.querySelectorAll('i').forEach((i) => { i.innerHTML = conIconos(i.textContent); });
 
 const RUEDA = [
@@ -35,6 +36,7 @@ let n = 0, ver = false;
 const letras = RUEDA.map(([l], i) => {
   const a = (i / RUEDA.length) * 2 * Math.PI - Math.PI / 2, b = document.createElement('span');
   b.textContent = l;
+  b.style.setProperty('--i', i);
   b.style.left = 50 + 44.5 * Math.cos(a) + '%'; b.style.top = 50 + 44.5 * Math.sin(a) + '%';
   b.setAttribute('aria-hidden', 'true'); // con teclado o lector de pantalla se avanza con los botones
   b.onclick = () => { if (!estado[i]) { n = i; ver = false; pintar(); } };
@@ -57,12 +59,46 @@ function pintar() {
   el('b1').textContent = fin ? 'Jugar otra vez' : ver ? 'La sabía' : 'Ver respuesta';
   el('b2').textContent = ver ? 'No la sabía' : 'Paso';
   el('b2').hidden = fin;
+  if (animar) el('dGrande').animate([{ scale: .5, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.5)' });
+  if (fin) confeti();
+}
+// las letras salen una a una alrededor de la rueda
+function desplegar() {
+  el('rueda').classList.add('entra');
+  setTimeout(() => el('rueda').classList.remove('entra'), 1800);
+}
+function confeti() {
+  if (!animar) return;
+  const colores = ['#6231e6', '#ffffff', '#088549', '#d42a39', '#1d0f3a'];
+  for (let i = 0; i < 48; i++) {
+    const c = document.createElement('em'), a = Math.random() * 2 * Math.PI, d = 25 + Math.random() * 30;
+    c.style.background = colores[i % colores.length];
+    el('rueda').append(c);
+    c.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${d * Math.cos(a)}cqw,${d * Math.sin(a) - 12}cqw) rotate(${Math.random() * 500}deg)`, opacity: 1, offset: .5, easing: 'ease-in' },
+      { transform: `translate(${d * 1.1 * Math.cos(a)}cqw,${d * Math.sin(a) + 25}cqw) rotate(${Math.random() * 900}deg)`, opacity: 0 },
+    ], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => c.remove();
+  }
 }
 el('b1').onclick = () => {
-  if (!quedan()) { estado.fill(''); n = 0; ver = false; pintar(); }
+  if (!quedan()) { estado.fill(''); n = 0; ver = false; pintar(); desplegar(); }
   else if (ver) { estado[n] = 'ok'; siguiente(); }
   else { ver = true; pintar(); }
 };
 el('b2').onclick = () => { if (ver) estado[n] = 'ko'; siguiente(); };
 pintar();
+desplegar();
 el('demo').hidden = false;
+
+// Al bajar por la página, cada bloque aparece cuando entra en pantalla (una sola vez)
+if (animar && 'IntersectionObserver' in window) {
+  const ojo = new IntersectionObserver((vistos) => vistos.forEach((v) => {
+    if (v.isIntersecting) { v.target.classList.add('visto'); ojo.unobserve(v.target); }
+  }), { threshold: .15 });
+  document.querySelectorAll('main h2, .intro, .vistas, .como li, .junta li, .lado li, .final, .cierre, .cierre .tarjeta').forEach((e) => {
+    if (e.parentElement.matches('ul,ol')) e.style.setProperty('--i', e.parentElement.closest('.lado') ? 0 : [...e.parentElement.children].indexOf(e));
+    e.classList.add('aparece');
+    ojo.observe(e);
+  });
+}
