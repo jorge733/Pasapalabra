@@ -40,8 +40,8 @@
   <main id="main"></main>
   <div class="presenta" id="presenta"></div><div class="logo mosca">Letramanía</div>
 </div>
-<script src="/socket.io/socket.io.js"></script>
 <script src="/compat.js"></script>
+<script src="/socket.io/socket.io.js"></script>
 <script src="/idiomorph-compat.js"></script>
 <script src="/iconos.js"></script>
 <script src="/colores.js"></script>
@@ -392,7 +392,7 @@ const ecualizador = (on) => `<div class="eqz ${on ? 'on' : ''}">${Array.from({ l
 function palabrasSigla(sigla, texto) {
   const ini = (w) => w.normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase();
   const pals = String(texto).split(/\s+/).filter(Boolean), CORTAS = ['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en', 'para', 'por', 'a', 'o', 'al', 'con'];
-  const letras = [...sigla].filter((ch) => /\p{L}/u.test(ch));
+  const letras = [...sigla].filter((ch) => ch.toLowerCase() !== ch.toUpperCase());
   const prueba = (saltar) => {
     const out = []; let j = 0;
     for (const ch of letras) {

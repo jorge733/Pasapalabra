@@ -1,6 +1,22 @@
-/* Compatibilidad con navegadores de teles antiguas (p. ej. Samsung 2021 = Chromium 76).
+/* Compatibilidad con navegadores de teles antiguas (p. ej. Samsung 2021 = Chromium 76, 2020 = Chromium 69, 2019 = Chromium 63).
+   Va antes que los demás scripts porque agrega funciones que les faltan a esos navegadores.
    No reconocen «gap» en las cajas flex: se detecta y se reemplaza por márgenes, leyendo las reglas de las hojas de estilo.
    En navegadores actuales no hace nada. Este archivo y los scripts de tv.html no deben usar ??, ?. ni ??=. */
+if (typeof globalThis === 'undefined') window.globalThis = window;
+if (!Object.fromEntries) Object.fromEntries = function (pares) {
+  var o = {};
+  Array.from(pares).forEach(function (p) { o[p[0]] = p[1]; });
+  return o;
+};
+/* Si el juego no alcanza a mostrar nada, se ve el error en pantalla (en una tele no hay consola) */
+window.addEventListener('error', function (e) {
+  var m = document.getElementById('main');
+  if (!m || m.children.length || !e.message) return;
+  var d = document.createElement('div');
+  d.style.cssText = 'background:#fff;color:#1d0f3a;border-radius:3vmin;padding:4vmin;max-width:80vw;font:700 3vmin sans-serif';
+  d.textContent = 'Este navegador no pudo abrir el juego. Error: ' + e.message + ' (línea ' + e.lineno + ') · ' + navigator.userAgent;
+  m.appendChild(d);
+});
 (function () {
   var caja = document.createElement('div');
   caja.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
@@ -19,10 +35,10 @@
     [].forEach.call(reglas, function (r) {
       var st = r.style;
       if (!st || !/flex/.test(st.display)) return;
-      var junto = st.getPropertyValue('gap').trim();
+      var junto = (st.getPropertyValue('gap') || st.getPropertyValue('grid-gap')).trim();
       // con var() o calc() el valor puede venir solo en la propiedad abreviada
       var partes = /\(/.test(junto) ? [junto] : junto.split(/\s+/);
-      var fila = st.getPropertyValue('row-gap') || partes[0], col = st.getPropertyValue('column-gap') || partes[1] || partes[0];
+      var fila = st.getPropertyValue('row-gap') || st.getPropertyValue('grid-row-gap') || partes[0], col = st.getPropertyValue('column-gap') || st.getPropertyValue('grid-column-gap') || partes[1] || partes[0];
       if (!col || col === 'normal') return;
       var sel = r.selectorText;
       if (/column/.test(st.flexDirection)) { agregar(sel, '>*+*', 'margin-top:' + fila); return; }
