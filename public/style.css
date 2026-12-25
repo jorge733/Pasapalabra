@@ -1,6 +1,11 @@
 /* Base común de la tele, los celulares y el panel del presentador */
 @font-face{font-family:"Titan One";src:url(/fuentes/titan-one.woff2) format("woff2");font-weight:400 900;font-display:swap}
-@font-face{font-family:"Nunito";src:url(/fuentes/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+/* Nunito en un archivo por peso: en teles antiguas (Chromium 76) la versión variable sale con las letras encimadas */
+@font-face{font-family:"Nunito";src:url(/fuentes/nunito-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url(/fuentes/nunito-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Nunito";src:url(/fuentes/nunito-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url(/fuentes/nunito-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Nunito";src:url(/fuentes/nunito-900.woff2) format("woff2");font-weight:900;font-display:swap}
 :root{
   --marca:#ffae12; /* la segunda mitad del logo, siempre igual */
   /* equipos (colores iniciales; pintarColores(), en colores.js, pone los elegidos): --team es el color de fondo, --on lo que se escribe encima y --tt el mismo color para texto sobre blanco */
@@ -22,8 +27,8 @@ input{font:inherit}
 .ico-svg{width:1em;height:1em;display:inline-block;vertical-align:-.125em;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .logo{font-family:var(--display);font-weight:400;letter-spacing:.01em;line-height:1;white-space:nowrap}
 /* ---- escenario de la tele y del panel: los dos equipos; el color del dueño de la pantalla (body[data-turno]) avanza sobre el otro ---- */
-.fondo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--B)}
-.fondo::before{content:'';position:absolute;inset:0;background:var(--A);clip-path:polygon(0 0,55% 0,45% 100%,0 100%);transition:clip-path .7s cubic-bezier(.65,0,.2,1)}
+.fondo{position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--B)}
+.fondo::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:var(--A);clip-path:polygon(0 0,55% 0,45% 100%,0 100%);transition:clip-path .7s cubic-bezier(.65,0,.2,1)}
 [data-turno=A] .fondo::before{clip-path:polygon(0 0,80% 0,70% 100%,0 100%)}
 [data-turno=B] .fondo::before{clip-path:polygon(0 0,30% 0,20% 100%,0 100%)}
 /* en la Rueda, la división pasa entre las letras y el panel del otro equipo */
