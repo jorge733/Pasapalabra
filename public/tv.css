@@ -3,7 +3,7 @@
    Todo lo que hay que leer va en el tablero blanco; lo que va sobre el fondo usa --on. */
 body{overflow:hidden;font-size:2.2vmin;background:var(--A)}
 /* margen de seguridad: muchas teles recortan los bordes de la imagen, así que todo menos el fondo se achica hacia el centro */
-#app{position:fixed;inset:0;display:flex;flex-direction:column;transform:scale(.94)}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;transform:scale(.94)}
 
 /* ---- escenario ---- */
 /* el fondo (.fondo) está en style.css: lo comparte con el panel del presentador */
@@ -43,7 +43,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 #sonido~main{padding-bottom:10.4vmin} /* espacio para el botón del sonido mientras está */
 
 /* ---- tablero ---- */
-.prueba{width:min(94vw,152vmin);display:flex;flex-direction:column;align-items:stretch;gap:2vmin}
+.prueba{width:152vmin;width:min(94vw,152vmin);display:flex;flex-direction:column;align-items:stretch;gap:2vmin}
 .tablero,.resumenR,.introP{background:#fff;color:var(--ink);border-radius:3.4vmin;box-shadow:0 1.1vmin 0 rgba(29,15,58,.28)}
 .tablero{display:flex;flex-direction:column;align-items:center;gap:2.2vmin;padding:2.4vmin 3.6vmin 2.6vmin;width:100%}
 .cabP{display:flex;align-items:center;gap:1.4vmin 2.4vmin;flex-wrap:wrap;width:100%;min-height:6.4vmin}
@@ -66,8 +66,8 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .enun{font-size:6.2vmin;font-weight:900;text-align:center;line-height:1.14;text-wrap:balance;letter-spacing:-.01em}
 .enun.m{font-size:4.9vmin}.enun.s{font-size:4vmin}
 /* pruebas con poco texto: el enunciado aprovecha el espacio */
-:is([data-fase=vf],[data-fase=cifra],[data-fase=refran],[data-fase=adivinanza],[data-fase=todos]) .enun:not(.m,.s){font-size:7.6vmin}
-:is([data-fase=cifra],[data-fase=refran],[data-fase=adivinanza]) .tarjeta{padding-block:3vmin}
+[data-fase=vf] .enun:not(.m):not(.s),[data-fase=cifra] .enun:not(.m):not(.s),[data-fase=refran] .enun:not(.m):not(.s),[data-fase=adivinanza] .enun:not(.m):not(.s),[data-fase=todos] .enun:not(.m):not(.s){font-size:7.6vmin}
+[data-fase=cifra] .tarjeta,[data-fase=refran] .tarjeta,[data-fase=adivinanza] .tarjeta{padding-top:3vmin;padding-bottom:3vmin}
 .tarjeta.cita{background:var(--papel);border-radius:2.4vmin;padding:3.4vmin 5vmin}
 .pistaP{display:inline-flex;align-items:baseline;gap:1.4vmin;background:var(--papel);border-radius:1.8vmin;padding:1.2vmin 3vmin;font-size:4vmin;font-weight:900;max-width:100%;text-align:center}
 .pistaP small{font-size:2.4vmin;color:var(--muted);font-weight:800}
@@ -143,7 +143,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .vfP.antes{grid-template-columns:1fr 0 1fr;align-items:stretch}
 .vfC{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vmin;border-radius:2.4vmin;padding:2.4vmin 3vmin;min-height:21vmin;text-align:center;color:#fff;transition:opacity .4s,transform .4s,box-shadow .4s}
 .vfC.v{background:var(--ok)}.vfC.f{background:var(--ko)}.vfC.o1{background:var(--c1)}.vfC.o2{background:var(--c2)}
-.vfC b{font-family:var(--display);font-weight:400;font-size:6.4vmin;line-height:1.1}.vfP.antes .vfC{padding-inline:6vmin}.vfP.antes .vfC b{font:900 4.6vmin/1.12 "Nunito",sans-serif;text-wrap:balance}
+.vfC b{font-family:var(--display);font-weight:400;font-size:6.4vmin;line-height:1.1}.vfP.antes .vfC{padding-left:6vmin;padding-right:6vmin}.vfP.antes .vfC b{font:900 4.6vmin/1.12 "Nunito",sans-serif;text-wrap:balance}
 .vfC .ic{width:7.4vmin;height:7.4vmin;border-radius:1.6vmin;background:#fff;color:var(--tinta);display:grid;place-items:center;font-family:var(--display);font-size:4.6vmin}
 .vfC .anio{font-family:var(--display);font-size:5.4vmin;background:#fff;color:var(--tinta);border-radius:1.6vmin;padding:.2vmin 2.4vmin;animation:pop .45s}
 .vfC .quien{display:flex;gap:1vmin;flex-wrap:wrap;justify-content:center}.vfC .quien:empty{display:none}.vfC .quien .chip{font-size:2.7vmin;box-shadow:0 0 0 .4vmin #fff;animation:pop .4s}
@@ -169,7 +169,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .pc .t{flex:1;min-width:0}
 .pc.cur{background:var(--tinta);color:#fff;font-size:4.6vmin;font-weight:900}.pc.cur .n{color:var(--tinta)}
 .pc.tapada{background:none;box-shadow:inset 0 0 0 .35vmin var(--linea);color:var(--muted);animation:none}.pc.tapada .n{background:var(--papel)}
-.pistasP.compacta .pc{font-size:3.2vmin;padding-block:.8vmin}.pistasP.compacta .pc .n{width:5vmin;height:5vmin;font-size:3vmin}.pistasP.compacta .pc.cur{font-size:4.2vmin;padding-block:1.4vmin}
+.pistasP.compacta .pc{font-size:3.2vmin;padding-top:.8vmin;padding-bottom:.8vmin}.pistasP.compacta .pc .n{width:5vmin;height:5vmin;font-size:3vmin}.pistasP.compacta .pc.cur{font-size:4.2vmin;padding-top:1.4vmin;padding-bottom:1.4vmin}
 @keyframes voltearX{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
 .duelo{display:flex;align-items:center;justify-content:center;gap:2vmin}
 .duelo b{font-family:var(--display);font-weight:400;color:var(--muted);font-size:3.4vmin}
@@ -192,7 +192,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .vfila .vn{width:4vmin;text-align:center;font-weight:900;color:var(--muted);font-size:2.6vmin}
 
 /* ---- pruebas por turnos: el equipo que juega, directamente sobre su color ---- */
-.tlayout{display:grid;grid-template-columns:31vmin minmax(0,1fr);gap:4vmin;width:min(95vw,172vmin);align-items:center}
+.tlayout{display:grid;grid-template-columns:31vmin minmax(0,1fr);gap:4vmin;width:95vw;width:min(95vw,172vmin);align-items:center}
 .tlayout.der{grid-template-columns:minmax(0,1fr) 31vmin}.tlayout.der .tlado{order:2}
 .tlado{color:var(--on);text-align:center;display:flex;flex-direction:column;gap:2vmin;align-items:center}
 .tnom{font-family:var(--display);font-size:4.6vmin;line-height:1.05}
@@ -201,7 +201,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .tcont.prueba{width:auto;min-width:0}
 /* reloj circular: el aro se vacía a medida que pasa el tiempo */
 .circulo{--p:100;position:relative;width:25vmin;height:25vmin;display:grid;place-items:center;font-family:var(--display);font-size:11vmin;line-height:1}
-.circulo::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(currentColor calc(var(--p)*1%),rgba(29,15,58,.25) 0);-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 83%);mask:radial-gradient(closest-side,transparent 82%,#000 83%)}
+.circulo::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:conic-gradient(currentColor calc(var(--p)*1%),rgba(29,15,58,.25) 0);-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 83%);mask:radial-gradient(closest-side,transparent 82%,#000 83%)}
 .circulo.bajo{animation:latido 1s infinite}
 .statsT{display:flex;gap:1.2vmin;justify-content:center;font-weight:900;font-size:3.2vmin}
 .statsT span{display:inline-flex;align-items:center;gap:.6vmin;background:#fff;color:var(--ink);border-radius:1.2vmin;padding:.3vmin 1.6vmin}
@@ -291,7 +291,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .nuevaSala small{display:block;font-size:1.9vmin;font-weight:700}
 
 /* ---- presentación y final ---- */
-.introP{display:flex;flex-direction:column;align-items:center;gap:2.4vmin;text-align:center;width:min(92vw,132vmin);padding:4vmin 5vmin}
+.introP{display:flex;flex-direction:column;align-items:center;gap:2.4vmin;text-align:center;width:132vmin;width:min(92vw,132vmin);padding:4vmin 5vmin}
 .introP .badgeP{margin:0;font:900 2.8vmin "Nunito",sans-serif;color:var(--muted)}
 .intro-icono{width:19vmin;height:19vmin;border-radius:4vmin;display:grid;place-items:center;background:var(--tinta);color:#fff;font-size:12vmin;line-height:1;animation:girarEntrar .8s cubic-bezier(.2,.9,.3,1.4) both}
 .introP .big{font-size:9.4vmin}
@@ -305,7 +305,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .acu td.nom{background:var(--papel);min-width:58vmin}.acu th.nom{font-size:2.6vmin;color:var(--muted)}
 .acu tr.tot td{font-size:3.8vmin;padding:.9vmin 2vmin}.acu tr.tot td:not(.nom){font-family:var(--display);font-weight:400;font-size:5vmin}.acu tr.tot td.nom{background:var(--tinta);color:#fff;font-size:3vmin}
 .trofeo{font-size:11vmin;line-height:1;animation:girarEntrar 1s both}
-.introP.fin{gap:1.4vmin;padding:2.4vmin 4vmin;width:min(94vw,150vmin)}.fin .trofeo{font-size:7vmin}.fin .big{font-size:8.4vmin}
+.introP.fin{gap:1.4vmin;padding:2.4vmin 4vmin;width:150vmin;width:min(94vw,150vmin)}.fin .trofeo{font-size:7vmin}.fin .big{font-size:8.4vmin}
 .podioP{display:grid;grid-template-columns:1fr 1fr;gap:2.4vmin;width:100%}
 .podioP.uno{grid-template-columns:minmax(0,70vmin);justify-content:center}
 .pod{position:relative;background:var(--cl);border-radius:2.4vmin;padding:2vmin 3vmin;display:grid;grid-template-columns:auto 1fr;gap:.4vmin 2.4vmin;align-items:center;text-align:left}
@@ -331,7 +331,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .rueda .l.fallo{background:var(--ko);color:#fff;box-shadow:0 0 0 .5vmin #fff}
 .rueda .l.pasada{background:var(--pasada);box-shadow:0 0 0 .5vmin #fff}
 .rueda .l.cur{background:var(--tinta);color:#fff;z-index:2}
-.centro{position:absolute;inset:13.5vmin;border-radius:50%;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vmin;box-shadow:0 1.1vmin 0 rgba(29,15,58,.28);animation:centroEntra .6s .2s both}
+.centro{position:absolute;top:13.5vmin;right:13.5vmin;bottom:13.5vmin;left:13.5vmin;border-radius:50%;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vmin;box-shadow:0 1.1vmin 0 rgba(29,15,58,.28);animation:centroEntra .6s .2s both}
 .centro .tipo{font-size:3.4vmin;color:var(--muted);font-weight:900}
 .centro .letra{font:400 25vmin/.95 var(--display);color:var(--tt);animation:zoom .45s cubic-bezier(.2,.9,.3,1.4) both}
 .centro .def{font:400 5.6vmin/1.05 var(--display);margin-top:1vmin}
@@ -346,7 +346,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 8.6vmin/1.05 var(--display);padding:3vmin 6vmin;border-radius:3vmin;background:var(--c);color:#fff;box-shadow:0 0 0 1vmin #fff;text-align:center;animation:popc .3s;z-index:5;white-space:nowrap}
 @keyframes popc{from{transform:translate(-50%,-50%) scale(.6)}to{transform:translate(-50%,-50%) scale(1)}}
 .flash small{display:block;font:900 4.6vmin "Nunito",sans-serif;margin-top:1vmin}
-.resumenR{width:min(94vw,160vmin);padding:3vmin 4vmin;text-align:center}
+.resumenR{width:160vmin;width:min(94vw,160vmin);padding:3vmin 4vmin;text-align:center}
 .resumenR .big{color:var(--tt);font-size:6vmin}
 .resumenR .motivo{font-size:3.2vmin;font-weight:800;color:var(--muted);margin:.6vmin 0 1vmin}
 .resumenR h4{font-size:3vmin;font-weight:900;margin:1.6vmin 0 .8vmin;text-align:left}
@@ -358,19 +358,19 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:1.4vm
 .resumenR .pal small{display:block;font-size:2vmin;color:var(--muted);font-weight:700}
 
 /* ---- avisos y capas ---- */
-.pausa{position:fixed;inset:-4vmax;background:rgba(29,15,58,.82);color:#fff;display:flex;align-items:center;justify-content:center;gap:3vmin;font:400 14vmin/1 var(--display);z-index:9}
+.pausa{position:fixed;top:-4vmax;right:-4vmax;bottom:-4vmax;left:-4vmax;background:rgba(29,15,58,.82);color:#fff;display:flex;align-items:center;justify-content:center;gap:3vmin;font:400 14vmin/1 var(--display);z-index:9}
 #sonido{position:fixed;bottom:1.4vmin;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:1.1vmin 2.6vmin;font-size:2.4vmin;font-weight:800;border-radius:1.6vmin;z-index:10;display:flex;align-items:center;gap:1vmin}
 .score .t.bump .v{animation:bump .7s ease}
 @keyframes bump{30%{transform:scale(1.35)}}
 .flotante{position:fixed;z-index:20;font:400 6vmin/1 var(--display);background:var(--ok);color:#fff;border-radius:1.6vmin;padding:.6vmin 2vmin;pointer-events:none;animation:flotar 1.6s ease-out forwards}
 @keyframes flotar{from{opacity:0;transform:translateY(4vmin) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}70%{opacity:1}to{opacity:0;transform:translateY(-6vmin)}}
-.destello{position:fixed;inset:0;z-index:15;pointer-events:none;background:var(--c);animation:destello .45s ease-out forwards}
+.destello{position:fixed;top:0;right:0;bottom:0;left:0;z-index:15;pointer-events:none;background:var(--c);animation:destello .45s ease-out forwards}
 @keyframes destello{from{opacity:.5}to{opacity:0}}
 #app.temblor{animation:temblor .45s}
 @keyframes temblor{20%{transform:translateX(-1.5vmin)}40%{transform:translateX(1.5vmin)}60%{transform:translateX(-1vmin)}80%{transform:translateX(1vmin)}}
-#confeti{position:fixed;inset:0;z-index:30;pointer-events:none}
+#confeti{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;pointer-events:none}
 /* reacciones: suben por los bordes, cada equipo por su lado, para no tapar la partida */
-#reacciones{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}
+#reacciones{position:fixed;top:0;right:0;bottom:0;left:0;z-index:25;pointer-events:none;overflow:hidden}
 .rx{position:absolute;bottom:2vmin;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:9vmin;line-height:1;animation:rxSube 3.4s ease-out both}
 .rx span{margin-top:.6vmin;font-size:2.4vmin;font-weight:900;background:#fff;color:var(--tt);border-radius:1.2vmin;padding:.4vmin 1.4vmin;white-space:nowrap}
 @keyframes rxSube{0%{opacity:0;transform:translate(-50%,6vmin) scale(.4)}12%{opacity:1;transform:translate(-50%,0) scale(1.15)}20%{transform:translate(-50%,-5vh) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-65vh)}}

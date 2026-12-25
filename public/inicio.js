@@ -127,7 +127,7 @@ function encender() {
   suena = true; pintarMusica();
   if (!ac) { ac = new Audio2(); ganancia = ac.createGain(); ganancia.gain.value = 0; ganancia.connect(ac.destination); }
   ac.resume(); // dentro del toque: así lo exige iOS
-  cargando ??= fetch('/audio/sala.wav')
+  cargando = cargando || fetch('/audio/sala.wav')
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
     .then((b) => new Promise((ok, mal) => ac.decodeAudioData(b, ok, mal)))
     .then((buf) => { const f = ac.createBufferSource(); f.buffer = buf; f.loop = true; f.connect(ganancia); f.start(); });
@@ -138,7 +138,7 @@ function apagar() { suena = false; pintarMusica(); volumen(0, .4); }
 
 if (Audio2) {
   const primerToque = (e) => {
-    if (e.target.closest?.('a, #musica') || ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(e.key)) return;
+    if ((e.target.closest && e.target.closest('a, #musica')) || ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(e.key)) return;
     dejarDeEsperar();
     if (!suena) encender();
   };

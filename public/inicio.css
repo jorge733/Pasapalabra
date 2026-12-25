@@ -35,7 +35,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .rueda>span.ok,.rueda>span.ko{color:#fff;cursor:default}
 .rueda>span.ok{background:var(--ok)}.rueda>span.ko{background:var(--ko)}
 .rueda>span.cur{background:var(--tinta);color:#fff;scale:1.24;z-index:1}
-.centro{position:absolute;inset:16%;border-radius:50%;background:#fff;box-shadow:0 2cqw 0 rgba(29,15,58,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 7cqw}
+.centro{position:absolute;top:16%;right:16%;bottom:16%;left:16%;border-radius:50%;background:#fff;box-shadow:0 2cqw 0 rgba(29,15,58,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 7cqw}
 .centro small{font-size:max(15px,3.6cqw);font-weight:900;color:var(--muted)}
 .centro b{font:400 21cqw/1.05 var(--display);color:var(--A-tt)}
 .centro b.palabra{font-size:10cqw;line-height:1.4;color:var(--ok)}
@@ -108,7 +108,7 @@ footer p{max-width:70ch;margin:auto;text-wrap:balance}
 @media (max-width:480px){
   .acciones .btn{flex:1 1 100%}
   .vistas{padding-right:0;padding-bottom:62%}
-  .botones button{padding-inline:12px;font-size:18px}
+  .botones button{padding-left:12px;padding-right:12px;font-size:18px}
   .celular{width:40%;right:30%;bottom:0}
   .final{flex-direction:column;align-items:flex-start;gap:14px;padding:26px 22px}
   .cierre .tarjeta{padding:30px 24px}
