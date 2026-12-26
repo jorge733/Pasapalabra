@@ -449,7 +449,7 @@ function render() {
       <div class="centroL"><div class="big">Escanea y juega</div>
         <div class="qr"><img src="/qr.svg?sala=${esc(S.sala)}" alt="QR"></div>
         <div class="codigoSala"><span>Sala</span>${[...S.sala].map((l) => `<i class="tile on" style="font-style:normal">${esc(l)}</i>`).join('')}</div>
-        <div class="url">${esc(S.base)}/play?sala=${esc(S.sala)}${S.conPresentador ? '' : `<br>🎙️ <b>Presentador:</b> ${esc(S.base)}/host?sala=${esc(S.sala)}`}</div>
+        <div class="url">${esc(S.base)}/play?sala=${esc(S.sala)}${S.conPresentador ? '' : `<br>🎙️ <b>Presentador:</b> ${esc(S.base)}/host`}</div>
         ${marcadorNoche()}
         <button class="nuevaSala${confirmaSala ? ' seguro' : ''}" onclick="nuevaSala()">${confirmaSala ? '⚠️ Toca otra vez para cambiarlo<small>Todos tendrán que volver a entrar</small>' : '🔄 Cambiar código de sala'}</button></div>
       ${S.solo ? `<div class="A"><div class="sub">Un jugador contra el reloj. ${elPres.replace(/^el/, 'El')} empieza la partida cuando estés listo.</div></div>` : lado('B')}</div>`;

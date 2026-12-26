@@ -152,22 +152,29 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const seg = (ms) => Math.max(0, Math.ceil(ms / 1000));
-// Sala: viene en el enlace que muestra la tele (?sala=KQ7M); si no, la última que manejaste, o se pide el código.
+// Sala: al entrar siempre se pide el código que sale en la tele (si el enlace trae ?sala=KQ7M, queda escrito para confirmarlo).
+// Solo al recargar esta misma pestaña se vuelve directo a la sala, para no cortar una partida en curso.
 const ls = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-let SALA = (new URLSearchParams(location.search).get('sala') || ls.get('letramania-sala-host')).toUpperCase();
+const ss = { get: (k) => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+const LS_PESTANA = 'letramania-sala-host';
+const navegacion = (performance.getEntriesByType('navigation')[0] || {}).type;
+const VUELVE = ['reload', 'back_forward'].includes(navegacion) ? ss.get(LS_PESTANA) : '';
+let SALA = VUELVE || (new URLSearchParams(location.search).get('sala') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 const tokenDe = (sala) => ls.get('letramania-host-' + sala);
-const sock = io({ auth: { rol: 'host', sala: SALA, token: tokenDe(SALA) } });
+const sock = io({ autoConnect: !!VUELVE, auth: { rol: 'host', sala: SALA, token: tokenDe(SALA) } });
 const h = (c, a) => sock.emit('host', c, a);
 // Clave del presentador (solo si el juego está en internet con clave) y PIN de la sala (para manejarla desde otro dispositivo)
 let clave = ls.get('letramania-clave'), pin = '', PIN = '', modoAcceso = '';
 const entrar = () => sock.emit('soyHost', { clave, token: tokenDe(SALA), pin });
 sock.on('sala', ({ codigo }) => {
   SALA = codigo; sock.auth.sala = codigo; sock.auth.token = tokenDe(codigo);
-  ls.set('letramania-sala-host', codigo);
-  const u = new URL(location.href); u.searchParams.set('sala', codigo); history.replaceState(null, '', u);
+  ss.set(LS_PESTANA, codigo);
+  // sin el código en la dirección: así el historial del navegador no lleva después a una sala vieja
+  const u = new URL(location.href); u.searchParams.delete('sala'); history.replaceState(null, '', u);
   entrar();
 });
 sock.on('disconnect', () => { $('#estado').textContent = 'Sin conexión…'; $('#estadoSub').textContent = 'Reconectando con el juego'; });
+const PIDE_CODIGO = 'Escribe el código de sala que aparece en la tele, junto al QR.';
 function pedirAcceso(modo, msg) {
   modoAcceso = modo;
   $('#claveBox').classList.remove('hidden');
@@ -183,7 +190,8 @@ function pedirAcceso(modo, msg) {
   inp.focus();
 }
 sock.on('salaNoExiste', ({ codigo, llena }) => pedirAcceso('sala', llena ? 'Hay demasiadas partidas abiertas en este momento. Inténtalo en unos minutos.'
-  : codigo ? `No encontramos la sala <b>${esc(codigo)}</b>. Escribe el código que sale en la tele.` : 'Abre la pantalla de la tele y escribe aquí el código de sala que aparece junto al QR.'));
+  : codigo ? `No encontramos la sala <b>${esc(codigo)}</b>. Escribe el código que sale en la tele.` : PIDE_CODIGO));
+if (!VUELVE) pedirAcceso('sala', PIDE_CODIGO);
 sock.on('claveIncorrecta', (habiaClave) => pedirAcceso('clave', habiaClave ? 'Clave incorrecta. Inténtalo de nuevo.' : 'Escribe la clave del presentador para manejar la partida.'));
 sock.on('pinNecesario', (habiaPin) => pedirAcceso('pin', habiaPin ? 'PIN incorrecto. Inténtalo de nuevo.'
   : `Otra persona ya está presentando la sala <b>${esc(SALA)}</b>. Para manejarla también desde aquí, escribe el PIN que aparece en su panel.<br><br>¿No tienes el PIN? En la tele toca <b>«🔄 Cambiar código de sala»</b> (debajo del QR) y entra con el código nuevo.`));
@@ -198,7 +206,8 @@ function enviarClave() {
   if (modoAcceso === 'sala') {
     const c = v.toUpperCase().replace(/[^A-Z]/g, '');
     if (c.length !== 4) return $('#claveIn').focus();
-    SALA = c; sock.auth.sala = c; sock.auth.token = tokenDe(c);
+    // sin token: si esa sala ya no existe, se avisa en vez de crearla de nuevo (el token sigue sirviendo para manejarla)
+    SALA = c; sock.auth.sala = c; sock.auth.token = '';
     $('#claveBox').classList.add('hidden');
     sock.disconnect(); sock.connect();
     return;

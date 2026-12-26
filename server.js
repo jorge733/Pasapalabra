@@ -1595,7 +1595,7 @@ function enSala(sala, fn) {
     if (!erroresVistos.has(clave)) { erroresVistos.add(clave); console.error(`Error en la sala ${sala.codigo}:`, e); }
   } finally { sala.G = G; [SALA, G, players] = antes; }
 }
-// Sala a la que entra quien no trae código: en casa (sin dirección pública), si hay una sola sala abierta, esa.
+// Sala a la que entra un jugador que no trae código: en casa (sin dirección pública), si hay una sola sala abierta, esa.
 function salaUnica() {
   if (URL_PUBLICA || salas.size !== 1) return null;
   return salas.values().next().value;
@@ -1621,7 +1621,7 @@ io.on('connection', (conexion) => {
   // ya la manejaba antes (trae su token). Los jugadores solo entran a salas que existen.
   if (!sala && rol === 'tv') sala = crearSala(pedida);
   else if (!sala && rol === 'host' && codigoValido(pedida) && token) sala = crearSala(pedida);
-  if (!sala && !pedida) sala = salaUnica();
+  if (!sala && !pedida && rol !== 'host') sala = salaUnica(); // el presentador siempre escribe el código
   if (!sala) {
     conexion.emit('salaNoExiste', { codigo: pedida, llena: salas.size >= MAX_SALAS });
     return;
