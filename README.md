@@ -12,7 +12,7 @@ Puedes publicar el juego gratis en [Render](https://render.com). Así los jugado
 2. Presiona el botón de arriba. Render leerá el archivo `render.yaml` de este repositorio.
 3. Cuando pida **`CLAVE_PRESENTADOR`**, puedes dejarla vacía (recomendado si vas a compartir el juego: cada sala ya protege a su presentador, ver [Salas](#salas-varias-partidas-a-la-vez)). Si escribes una clave, se pedirá a **todos** los presentadores, también a las personas con quienes compartas el juego.
 4. Presiona **Deploy** y espera unos minutos. Render te dará una dirección como `https://letramania-xxxx.onrender.com`.
-5. Para jugar: abre `…/tv` en la pantalla que vas a transmitir. La tele crea una sala y muestra su código (por ejemplo **BQWM**), el QR para los jugadores y el enlace del presentador (`…/host?sala=BQWM`), que abres en tu celular. Los jugadores escanean el QR.
+5. Para jugar: abre `…/tv` en la pantalla que vas a transmitir. La tele crea una sala y muestra su código (por ejemplo **BQWM**), el QR para los jugadores y el enlace del presentador (`…/host`), que abres en tu celular escribiendo ese código. Los jugadores escanean el QR.
 
 Puedes compartir la dirección con otras personas: cada uno abre `…/tv` en su casa y juega en su propia sala, sin mezclarse con los demás.
 
@@ -30,13 +30,13 @@ Cada vez que se suban cambios a GitHub, Render actualiza el juego solo.
 Cada vez que se abre la pantalla de la tele (`/tv`) se crea una **sala** con un código de 4 letras, que aparece en grande junto al QR. Cada sala tiene sus propios equipos, preguntas, reloj y puntajes, así que varios grupos pueden jugar al mismo tiempo en el mismo servidor.
 
 - **Jugadores:** el QR ya lleva el código. Si alguien entra a `/play` sin código, el celular se lo pide.
-- **Presentador:** abre el enlace que muestra la tele (`/host?sala=CÓDIGO`) o entra a `/host` y escribe el código. La **primera persona** que abre el panel de una sala queda como presentador; su navegador lo recuerda. El enlace del presentador desaparece de la tele en cuanto alguien toma la sala.
+- **Presentador:** entra a `/host` y escribe el código que sale en la tele. Se pide siempre al entrar, para no caer en otra sala; solo al recargar la misma pestaña se vuelve directo a la partida. La **primera persona** que abre el panel de una sala queda como presentador; su navegador lo recuerda. El enlace del presentador desaparece de la tele en cuanto alguien toma la sala.
 - **Otro dispositivo del presentador:** si quieres manejar la partida también desde otro celular o computador, ese dispositivo pedirá el **PIN** de la sala, que se ve en el panel del presentador (junto al código). No se lo muestres a los jugadores.
 - **Si se recarga la tele** o el servidor se reinicia, la tele vuelve a la misma sala (el código queda en la dirección), y los celulares se reconectan solos. Lo que no se recupera tras un reinicio del servidor es la partida en curso.
 - **Si un celular pierde la conexión**, muestra «Reconectando…» y bloquea los botones hasta que vuelve, para que ningún toque se pierda o llegue tarde.
 - **Salir de la sala:** cada jugador puede salir cuando quiera con el botón de la puerta, junto a su nombre en el celular. El presentador puede expulsar a alguien tocando su nombre en la tarjeta «Equipos» del panel. En los dos casos el celular se desconecta de la sala; para volver hay que escanear el QR o escribir el código.
 - Las salas sin nadie conectado se borran solas a las 3 horas.
-- **En casa** (sin publicar en internet), si hay una sola sala abierta, `/host` y `/play` entran directamente a ella aunque no lleven el código, así que todo funciona como antes.
+- **En casa** (sin publicar en internet), si hay una sola sala abierta, `/play` entra directamente a ella aunque no lleve el código. El presentador sí tiene que escribirlo.
 
 ## Actualizar a una versión nueva
 
@@ -127,7 +127,7 @@ Jugadores (o escanean el QR de la tele):  http://192.168.1.50:3000/play
 ```
 
 1. **Tele:** abre la dirección `/tv` en Chrome, haz clic en «Presiona para activar el sonido» y luego, en el menú ⋮ de Chrome, elige **Enviar… → tu Chromecast → Enviar pestaña**. Pon la tele en pantalla completa si te lo ofrece.
-2. **Presentador:** abre `/host` en otra ventana del computador (o en un celular). Desde ahí empiezas la partida, la pausas, saltas pruebas y haces de juez.
+2. **Presentador:** abre `/host` en otra ventana del computador (o en un celular) y escribe el código de la tele. Desde ahí empiezas la partida, la pausas, saltas pruebas y haces de juez.
 3. **Jugadores:** escanean el QR que sale en la tele, escriben su nombre y eligen equipo.
 
 > **Windows:** la primera vez, el Firewall preguntará si Node.js puede usar la red. Marca «Redes privadas» y acepta; si no, los celulares no podrán conectarse.
