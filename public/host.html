@@ -476,10 +476,12 @@ function eqH() {
     if (s.tuti) {
       const u = s.tuti, tot = u.totales ? u.totales[t] : 0;
       if (u.turno !== t) return fila(t, '⏳', `espera · +${tot} s`, 'apag');
+      if (u.stage === 'listo') return fila(t, '⏸', `se prepara · +${tot} s`, 'buzz');
       return u.stage === 'ask' ? fila(t, '✎', `juega · ${u.llenas}/${u.categorias.length} llenas`, 'buzz') : fila(t, '✔', `+${tot} s en total`, 'gana');
     }
     if (s.turnos) {
       const u = s.turnos, x = u.resumen[t];
+      if (u.turno === t && ['listo', 'preparar'].includes(u.stage)) return fila(t, '⏸', 'se prepara', 'buzz');
       if (u.turno === t && u.stage !== 'reveal') return fila(t, '▶', `juega · ✔ ${x ? x.aciertos : 0}`, 'buzz');
       return x && x.jugado ? fila(t, '✔', `${x.aciertos} ✔ · +${x.gana} s`, 'gana') : fila(t, '⏳', 'espera su turno', 'apag');
     }
@@ -491,6 +493,9 @@ function eqH() {
   };
   return `<div class="eqsH${s.solo ? ' uno' : ''}">${EQ().map(uno).join('')}</div>`;
 }
+// cambio de equipo en las pruebas por turnos y el Bachillerato: el presentador da la partida
+const cambioH = (nota) => `<div class="meta">Cambio de equipo</div><div class="estadoL">⏸ Ahora le toca a ${team(X.turno)}</div>
+  <p class="hint">Todo está en pausa. ${nota}</p><div class="juicio">${btn('bOk', 'listo', '▶ Dar la partida', 'L')}</div>`;
 function renderLectura() {
   const card = $('#lectura');
   const visible = S && X && ['mimica', 'quiz', 'vf', 'antes', 'cifra', 'oculta', 'anagrama', 'quiensoy', 'refran', 'adivinanza', 'siglas', 'unade4', 'deletrea', 'tutifruti', 'quitaletras', 'vertical', 'memoria', 'letraaletra', 'pistas', 'musical', 'todos', 'cruzadas', 'rueda'].includes(S.phase);
@@ -520,6 +525,8 @@ function renderLectura() {
       <div class="resp">Respuesta: ${esc(correcta)}</div>${X.detalle ? `<div class="meta">${esc(X.detalle)}</div>` : ''}
       <div class="estadoL">${X.stage === 'reveal' ? 'Mostrando la respuesta en la tele…' : `Los equipos responden en el celular · ${EQ().map((t) => team(t) + (X.respondido[t] ? ' ✓' : ' …')).join(' ')}`}</div>
       <div class="juicio">${X.stage === 'reveal' ? '' : btn('bNadie', 'nadie', 'Cerrar respuestas →', 'N')}</div>`;
+  } else if (['tuti', 'turnos'].includes(X.tipo) && X.stage === 'listo') {
+    html = cambioH(X.tipo === 'tuti' ? 'La letra sale y su reloj empieza a correr cuando des la partida.' : X.kind === 'cruzadas' || X.kind === 'memoria' ? 'Cuando des la partida, el equipo elige su tema y empieza a jugar.' : 'Su reloj empieza a correr cuando des la partida.');
   } else if (X.tipo === 'tuti') {
     // Bachillerato: juega un equipo a la vez con su letra; al revisar, cada respuesta con un toque para aceptarla o rechazarla
     const nc = X.cats.length, rev = X.stage === 'revision', t = X.turno;
@@ -605,8 +612,8 @@ function renderLectura() {
     if (X.stage === 'elegir') html = `${head}<div class="estadoL">El equipo elige tema en el celular (o elige tú):</div>
       <div class="juicio">${X.temas.map((t, k) => `<button class="bPaso" onclick="h('tema',${k})">${esc(t)}</button>`).join('')}</div>`;
     else if (X.stage === 'preparar') html = `${head}<div class="leer">🤸 Actúa ${X.actor ? esc(X.actor.nombre) : '… (nadie del equipo está conectado)'}</div>
-      <p class="hint">Que se ponga frente a todos. Cuando esté lista esa persona, toca «Empezar» en su celular, o empieza tú desde aquí. ${X.actor ? '' : 'Sin celulares conectados, muéstrale tú la palabra. '}Quien actúa no puede hablar ni hacer sonidos.</p>
-      <div class="juicio">${btn('bOk', 'listo', '▶ Empezar', 'L')}${btn('bPaso', 'cambiar', '⇄ Que actúe otro', 'P')}</div>`;
+      <p class="hint">${X.cambio ? '⏸ Cambio de equipo: todo está en pausa. Que se ponga frente a todos y, cuando esté lista esa persona, da tú la partida.' : 'Que se ponga frente a todos. Cuando esté lista esa persona, toca «Empezar» en su celular, o empieza tú desde aquí.'} ${X.actor ? '' : 'Sin celulares conectados, muéstrale tú la palabra. '}Quien actúa no puede hablar ni hacer sonidos.</p>
+      <div class="juicio">${btn('bOk', 'listo', X.cambio ? '▶ Dar la partida' : '▶ Empezar', 'L')}${btn('bPaso', 'cambiar', '⇄ Que actúe otro', 'P')}</div>`;
     else if (X.stage === 'memorizar') html = `${head}<div class="ops tres">${X.elementos.map((e, k) => `<div class="${k === X.muestra ? 'ok' : ''}" style="opacity:${k < X.nivel ? 1 : .35}">${k + 1}. ${esc(e)}</div>`).join('')}</div>
       <div class="estadoL">En la tele se ve la palabra ${X.muestra + 1}: «${esc(X.elementos[X.muestra])}». Enseguida se tapa…</div><div class="juicio">${btn('bNadie', 'nadie', 'Tapar la palabra ya →', 'N')}</div>`;
     else if (X.stage === 'play' && X.item) {
@@ -679,7 +686,7 @@ document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   let m = { c: 'ok', x: 'ko', p: 'paso', n: 'nadie' }[e.key.toLowerCase()];
   if (e.key.toLowerCase() === 's' && X && X.kind === 'memoria' && X.stage === 'play') m = 'serie';
-  if (X && X.tipo === 'rueda' && X.stage === 'listo') m = { l: 'listo', enter: 'listo' }[e.key.toLowerCase()];
+  if (X && X.stage === 'listo') m = { l: 'listo', enter: 'listo' }[e.key.toLowerCase()];
   if (X && X.tipo === 'rueda' && X.stage === 'resumen') m = { enter: 'continuar' }[e.key.toLowerCase()];
   if (X && X.tipo === 'p' && ['musical', 'todos'].includes(X.kind) && X.stage === 'preparar') m = { c: 'empezar', p: 'cambiar', n: 'nadie' }[e.key.toLowerCase()];
   else if (m === 'paso' && X && X.tipo === 'p' && X.kind !== 'todos') m = 'pista';

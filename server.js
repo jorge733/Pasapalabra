@@ -821,12 +821,19 @@ function siguienteTurno() {
   r.k++;
   if (r.k >= r.orden.length) { r.stage = 'reveal'; r.rem = 6000; return emitir('reveal'); }
   r.turno = r.orden[r.k];
+  // cambio de equipo: nada corre hasta que el presentador dé la partida (r.jugo = el último equipo que jugó)
+  r.cambio = !!r.jugo && r.jugo !== r.turno;
   if (r.kind === 'mimica') {
     if (!r.eq[r.turno].cola.length) return siguienteTurno(); // ya adivinaron todas
     r.eq[r.turno].tiempo = segTurno('mimica') * 1000; r.eq[r.turno].ultimo = null; r.eq[r.turno].perdida = null;
     r.stage = 'preparar'; r.actor = null; sortearActor();
     return emitir('turno');
   }
+  if (r.cambio) { r.stage = 'listo'; return emitir(); }
+  comenzarTurno();
+}
+function comenzarTurno() {
+  const r = G.r;
   if (ELIGE_TEMA.includes(r.kind)) { r.stage = 'elegir'; r.rem = cfg().segElegir * 1000; return emitir('turno'); }
   empezarTurno();
 }
@@ -867,7 +874,7 @@ function elegirTema(team, j) {
 }
 function empezarTurno() {
   const r = G.r;
-  r.eq[r.turno].jugado = true;
+  r.eq[r.turno].jugado = true; r.jugo = r.turno;
   if (r.kind === 'memoria') palabraNueva(r, r.eq[r.turno]);
   else r.stage = 'play';
   emitir('turno');
@@ -948,11 +955,11 @@ function publicoTurnos(r) {
     const T = r.eq[t];
     resumen[t] = T ? { aciertos: r.kind === 'memoria' ? T.record : T.aciertos, fallos: T.fallos, gana: T.gana, tiempo: T.tiempo, total: T.items.length, jugado: T.jugado } : null;
   }
-  const s = { kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno, orden: r.orden, n: r.k + 1, resumen,
+  const s = { kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno, cambio: !!r.cambio, orden: r.orden, n: r.k + 1, resumen,
     temas: r.stage === 'elegir' ? r.opciones[r.turno].map((p) => p.tema) : null };
   if (r.kind === 'mimica') { for (const t of EQUIPOS()) resumen[t].total = 0; if (r.stage !== 'reveal') s.actor = r.actor && { ...r.actor, conectado: actorConectado(r) }; }
   const T = r.eq[r.turno];
-  if (!T || r.stage === 'elegir' || r.stage === 'reveal') return s;
+  if (!T || ['listo', 'elegir', 'reveal'].includes(r.stage)) return s;
   const i = T.cola[0], it = i !== undefined ? T.items[i] : null, jugando = r.stage === 'play';
   s.ultimo = T.ultimo; s.actual = jugando ? i : null;
   s.estado = T.estado;
@@ -998,7 +1005,7 @@ function publicoTurnos(r) {
 // Lo que ve el presentador: la respuesta del momento
 function secretoTurnos(r) {
   const T = r.eq[r.turno], i = T ? T.cola[0] : undefined, it = T && i !== undefined ? T.items[i] : null;
-  return { tipo: 'turnos', kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno,
+  return { tipo: 'turnos', kind: r.kind, titulo: PRUEBAS[r.kind].titulo, stage: r.stage, turno: r.turno, cambio: !!r.cambio,
     temas: r.stage === 'elegir' ? r.opciones[r.turno].map((p) => p.tema) : null, nivel: T ? T.nivel : 0, muestra: T ? T.muestra : null,
     tema: T && T.tema, letras: T && T.letras, letrasOk: T && r.kind === 'deletrea' ? T.deletreadas : 0, tiempo: T ? T.tiempo : null, pendientes: T ? T.cola.length : 0,
     actor: r.kind === 'mimica' ? r.actor : null,
@@ -1034,9 +1041,10 @@ function siguienteTuti() {
   const r = G.r;
   r.i++;
   if (r.i >= r.list.length) return avanzar();
-  const x = r.list[r.i];
+  const x = r.list[r.i], antes = r.list[r.i - 1];
   r.turno = x.team; r.ronda = x.ronda; r.item = x.item;
-  r.stage = 'ask'; r.rem = cfg().segTuti * 1000; r.resp = r.item.cats.map(() => ''); r.basta = false; r.marcas = null; r.gana = 0; r.puntos = null;
+  // cambio de equipo: la letra queda tapada y el reloj parado hasta que el presentador dé la partida
+  r.stage = antes && antes.team !== x.team ? 'listo' : 'ask'; r.rem = cfg().segTuti * 1000; r.resp = r.item.cats.map(() => ''); r.basta = false; r.marcas = null; r.gana = 0; r.puntos = null;
 }
 // solo escribe el equipo que tiene el turno
 function escribirTuti(team, k, texto) {
@@ -1236,6 +1244,7 @@ function juzgar(res) {
     if (res === 'ok') return acertarOculta(r.buzz.team);
     if (res === 'ko') return fallarOculta(r.buzz.team);
   } else if (G.phase === 'tutifruti') {
+    if (res === 'listo' && r.stage === 'listo') { r.stage = 'ask'; return emitir('turno'); }
     if (res === 'nadie' && r.stage === 'ask') return cerrarTuti();      // el presentador corta la escritura
     if (res === 'nadie' && r.stage === 'revision') return puntuarTuti(); // confirma la revisión
   } else if (TURNOS.includes(G.phase)) {
@@ -1244,6 +1253,7 @@ function juzgar(res) {
       else if (res === 'cambiar') { sortearActor(); emitir(); }
       return;
     }
+    if (r.stage === 'listo') { if (res === 'listo') comenzarTurno(); return; }
     if (res === 'nadie' && r.stage === 'elegir') return elegirTema(r.turno, 0);
     if (res === 'nadie' && r.stage === 'memorizar') return taparPalabra();
     if (res === 'serie') { if (r.kind === 'memoria' && r.stage === 'play') serieCompleta(); return; }
@@ -1297,6 +1307,7 @@ function tic(dt) {
       }
     }
   } else if (G.phase === 'tutifruti') {
+    if (r.stage === 'listo') return; // espera la partida del presentador
     r.rem -= dt;
     if (r.rem <= 0) { if (r.stage === 'ask') cerrarTuti(); else if (r.stage === 'revision') puntuarTuti(); else { siguienteTuti(); emitir(); } }
   } else if (G.phase === 'cifra') {
@@ -1390,8 +1401,8 @@ function publico() {
       respuesta: rev ? r.item.respuesta : null, resp: rev ? r.resp : null, gana: rev ? r.gana : null, hist: r.hist || [] };
   } else if (TURNOS.includes(G.phase)) s.turnos = publicoTurnos(r);
   else if (G.phase === 'tutifruti') {
-    const ver = r.stage !== 'ask';
-    s.tuti = { kind: 'tuti' + r.turno, n: r.ronda + 1, total: cfg().tutiFruti, turno: r.turno, letra: r.item.letra, categorias: r.item.cats.map((c) => c.categoria), stage: r.stage, basta: r.basta,
+    const espera = r.stage === 'listo', ver = r.stage !== 'ask' && !espera; // en la espera no se manda la letra ni las categorías
+    s.tuti = { kind: 'tuti' + r.turno + (espera ? 'L' : ''), n: r.ronda + 1, total: cfg().tutiFruti, turno: r.turno, letra: espera ? null : r.item.letra, categorias: espera ? [] : r.item.cats.map((c) => c.categoria), stage: r.stage, basta: r.basta,
       llenas: r.resp.filter((x) => x.trim()).length,
       llenasK: r.resp.map((x) => !!x.trim()), // qué casillas ya llenó el equipo (sin mostrar el texto)
       resp: ver ? r.resp : null, marcas: ver ? r.marcas : null, puntos: r.puntos, gana: r.stage === 'reveal' ? r.gana : null, totales: r.totales,
@@ -1652,7 +1663,7 @@ io.on('connection', (conexion) => {
     if (G.phase !== 'mimica' || G.paused || !team()) return;
     if (que === 'yo') return ofrecerseActor(sock.id);
     if (!esActor() || G.r.stage !== 'preparar') return;
-    if (que === 'otro') { sortearActor(); emitir(); } else if (que === 'empezar') empezarMimica();
+    if (que === 'otro') { sortearActor(); emitir(); } else if (que === 'empezar' && !G.r.cambio) empezarMimica(); // tras un cambio de equipo, la partida la da el presentador
   });
   sock.on('turno', ({ paso } = {}) => team() && TURNOS.includes(G.phase) && paso && (G.phase !== 'mimica' || (!G.paused && esActor())) && responderTurno(team(), { paso: true }));
   sock.on('tema', (j) => team() && TURNOS.includes(G.phase) && elegirTema(team(), Number(j)));

@@ -321,6 +321,8 @@ const PREMIO_PISTAS = { quiensoy: [12, 8, 5], pistas: [5, 4, 3, 2, 1], musical: 
 const MUSICA = ['musical', 'todos'];
 // tamaño del enunciado según su largo, para que no se salga de la tele
 const tam = (t) => { const n = String(t || '').length; return n > 150 ? 's' : n > 80 ? 'm' : ''; };
+// cambio de equipo: todo parado hasta que el presentador dé la partida
+const cambioT = (t) => `<div class="pistaP">⏸ Cambio de equipo</div><div class="big">Prepárense, <span class="${t}" style="color:var(--tt)">${esc(S.teams[t].name)}</span></div><div class="subP">🎙️ El presentador dará la partida</div>`;
 // pantalla de una prueba: cabecera, cuerpo, aviso y tarjetas de los equipos
 const marco = (cab, cuerpo, aviso, eqs) => `<div class="prueba"><div class="tablero">${cab}${cuerpo}<div class="avisoP">${aviso || ''}</div></div>${eqs}</div>`;
 // puntitos de avance: los jugados llevan el color de quien ganó (gris si nadie, mitad y mitad si ambos)
@@ -508,13 +510,14 @@ function render() {
     const ul = u.ultimo && Date.now() - u.ultimo.t < 1600 ? u.ultimo : null;
     if (ul) aviso = { acierto: '<span class="pill ok">✔ ¡Correcto!</span>', paso: '<span class="pill" style="background:var(--paso);color:#fff">⏭ ¡Pasapalabra!</span>',
       fallo: `<span class="pill ko">✘ Incorrecto${ul.correcta ? ' · era ' + esc(ul.correcta) : ''}</span>` }[ul.tipo] || '';
-    if (u.stage === 'elegir') {
+    if (u.stage === 'listo') cuerpo = cambioT(u.turno);
+    else if (u.stage === 'elegir') {
       cuerpo = `<div class="big">Turno de <span class="${u.turno}" style="color:var(--tt)">${nom(u.turno)}</span></div><div class="subP">📱 Elijan un tema en el celular</div>
         <div class="opts" >${u.temas.map((t, k) => `<div class="opt tema o${k + 1}"><span class="k">${k + 1}</span><span style="flex:1">${esc(t)}</span></div>`).join('')}</div>`;
     } else if (u.stage === 'preparar') {
       const quien = u.actor ? esc(u.actor.nombre) : nom(u.turno);
       cuerpo = `<div class="actorT"><div class="ic">🤸</div><div class="big">¡Actúa <span class="${u.turno}" style="color:var(--tt)">${quien}</span>!</div></div>
-        <div class="pistaP">📱 Ponte frente a todos y toca «Empezar» en tu celular</div><div class="subP">${nom(u.turno)}: griten todas las respuestas que se les ocurran</div>`;
+        <div class="pistaP">${u.cambio ? '⏸ Ponte frente a todos: el presentador dará la partida' : '📱 Ponte frente a todos y toca «Empezar» en tu celular'}</div><div class="subP">${nom(u.turno)}: griten todas las respuestas que se les ocurran</div>`;
     } else if (u.stage === 'reveal') {
       const max = Math.max(1, ...u.orden.map((t) => (u.resumen[t] || {}).gana || 0));
       const top = u.orden.length > 1 && u.resumen.A && u.resumen.B && u.resumen.A.gana !== u.resumen.B.gana ? (u.resumen.A.gana > u.resumen.B.gana ? 'A' : 'B') : null;
@@ -572,9 +575,12 @@ function render() {
       h = `<div class="tlayout ${t === 'B' ? 'der' : ''}">${lado}<section class="tcont prueba"><div class="tablero">${cab}${cuerpo}<div class="avisoP">${aviso}</div></div></section></div>`;
     } else {
       const eq = (t) => { const x = u.resumen[t];
-        return x && x.jugado ? eqCard(t, '✔', `${x.aciertos} ${x.aciertos === 1 ? 'acierto' : 'aciertos'}`, u.stage === 'reveal' ? 'gana' : 'resp', x.gana) : t === u.turno ? eqCard(t, '▶', 'Juega ahora', 'buzz') : eqCard(t, '⏳', 'Espera su turno', 'apag'); };
+        return x && x.jugado ? eqCard(t, '✔', `${x.aciertos} ${x.aciertos === 1 ? 'acierto' : 'aciertos'}`, u.stage === 'reveal' ? 'gana' : 'resp', x.gana) : t === u.turno ? (['listo', 'preparar'].includes(u.stage) ? eqCard(t, '⏸', 'Se prepara', 'buzz') : eqCard(t, '▶', 'Juega ahora', 'buzz')) : eqCard(t, '⏳', 'Espera su turno', 'apag'); };
       h = marco(cab, cuerpo, aviso, eqsP(eq));
     }
+  } else if (S.tuti && S.tuti.stage === 'listo') {
+    const u = S.tuti;
+    h = marco(cabP('tutifruti', 'Bachillerato', u.n, u.total), cambioT(u.turno), '', eqsP((t) => (t === u.turno ? eqCard(t, '⏸', 'Se prepara', 'buzz', u.totales[t]) : eqCard(t, '⏳', 'Espera su turno', 'apag', u.totales[t]))));
   } else if (S.tuti) {
     // Bachillerato: juega un equipo a la vez con su letra; a la izquierda la letra y a la derecha sus categorías
     const u = S.tuti, t = u.turno, nc = u.categorias.length, ask = u.stage === 'ask', rev = u.stage === 'reveal';

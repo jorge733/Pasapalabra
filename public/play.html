@@ -241,6 +241,7 @@ function vista() {
       if (!mio && u.kind === 'mimica') return { key: 'tw' + u.n + u.stage + (u.actor ? u.actor.id : ''), html: () => `${cab}<div class="grow"></div>${estadoM('👀', `${u.actor ? `Actúa ${esc(u.actor.nombre)}` : `Turno de ${esc(equipoNombre(u.turno))}`}`, `${u.orden.slice(u.n).includes(mt) ? 'Ustedes juegan después. ' : ''}¡No soplen! Pueden mandar reacciones a la tele.`, 'otro ' + u.turno)}<div class="grow"></div>` };
       if (u.kind === 'mimica' && u.stage !== 'finTurno') return vistaMimica(u, cab, R);
       if (!mio) return { key: 'tw' + u.n + u.stage, html: () => `${cab}<div class="grow"></div>${estadoM('⏳', `Turno de ${esc(equipoNombre(u.turno))}`, R && R.jugado ? `Ustedes ya jugaron: ${R.aciertos} ✔ · +${R.gana} s` : 'Ustedes juegan después. ¡Atentos a la tele!', 'otro ' + u.turno)}<div class="grow"></div>` };
+      if (u.stage === 'listo') return listoM(cab, 'tl' + u.n);
       if (u.stage === 'elegir') return { key: 'te' + u.n, html: () => `${cab}<h1>¡Les toca!</h1><h2>Elijan un tema</h2>
         <div class="opts" style="grid-template-columns:1fr">${u.temas.map((t, k) => `<button class="o${k + 1}" onclick="enviar('tema',${k});vibra(40)"><span class="kM">${k + 1}</span>${esc(t)}</button>`).join('')}</div>` };
       if (u.stage === 'memorizar') return { key: 'tm' + u.n, html: () => `${cab}<div class="grow"></div>${estadoM('🧠', '¡Miren la tele!', 'Recuerden la palabra: enseguida se tapa y hay que repetir la serie desde la primera', 'mio pulso')}<div class="grow"></div>` };
@@ -264,9 +265,10 @@ function vista() {
       const u = S.tuti, nc = u.categorias.length, mio = u.turno === mt, rev = u.stage === 'reveal';
       const tot = u.totales || { A: 0, B: 0 };
       if (!mio) {
-        const txt = u.stage === 'ask' ? `Están llenando la letra ${esc(u.letra)} (${u.llenas}/${nc})` : rev ? `Ganaron +${u.gana} s con la letra ${esc(u.letra)}` : 'El presentador revisa sus respuestas';
+        const txt = u.stage === 'listo' ? 'Se están preparando: el presentador dará la partida' : u.stage === 'ask' ? `Están llenando la letra ${esc(u.letra)} (${u.llenas}/${nc})` : rev ? `Ganaron +${u.gana} s con la letra ${esc(u.letra)}` : 'El presentador revisa sus respuestas';
         return { key: 'tfo' + u.n + u.turno + u.stage + (u.stage === 'ask' ? u.llenas : ''), html: () => `<div class="grow"></div>${estadoM('⏳', `Turno de ${esc(equipoNombre(u.turno))}`, `${txt}<br>Ustedes llevan +${tot[mt]} s en esta prueba`, 'otro ' + u.turno)}<div class="grow"></div>` };
       }
+      if (u.stage === 'listo') return listoM('', 'tfl' + u.n);
       if (u.stage === 'ask') return { key: 'tf' + u.n + u.turno, html: () => `
         <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato · letra ${u.n} de ${u.total} · ¡les toca!</small>
           <b>Una palabra con <span style="color:var(--tt)">${esc(u.letra)}</span> en cada categoría</b>
@@ -336,12 +338,14 @@ function vista() {
 // La palabra llega aparte y solo a este celular si es el de quien actúa: los demás nunca la reciben
 let secreta = null;
 sock.on('palabra', (p) => { secreta = p; });
+// cambio de equipo: le toca a este equipo, pero espera la partida del presentador
+const listoM = (cab, key) => ({ key, html: () => `${cab}<div class="grow"></div>${estadoM('⏸', '¡Les toca!', 'Prepárense: el presentador dará la partida.', 'mio pulso')}<div class="grow"></div>` });
 function vistaMimica(u, cab, R) {
   const soy = !!u.actor && u.actor.id === sock.id, quien = u.actor ? esc(u.actor.nombre) : 'Nadie';
   const compas = S.players.filter((p) => p.team === me.team).length > 1;
   if (u.stage === 'preparar') return soy
-    ? { key: 'mpa' + u.n + compas, html: () => `${cab}<div class="grow"></div>${estadoM('🤸', '¡Te toca actuar!', 'Ponte frente a todos. La palabra saldrá solo en este celular: que nadie la vea. No puedes hablar ni hacer sonidos.', 'mio pulso')}<div class="grow"></div>
-        <button class="btn" style="padding:26px" onclick="enviar('mimica','empezar');vibra(40)">▶ Empezar</button>${compas ? `<button class="btn sec" onclick="enviar('mimica','otro')">⇄ Que actúe otro</button>` : ''}` }
+    ? { key: 'mpa' + u.n + compas, html: () => `${cab}<div class="grow"></div>${estadoM('🤸', '¡Te toca actuar!', 'Ponte frente a todos. La palabra saldrá solo en este celular: que nadie la vea. No puedes hablar ni hacer sonidos.' + (u.cambio ? '<br><b>⏸ El presentador dará la partida.</b>' : ''), 'mio pulso')}<div class="grow"></div>
+        ${u.cambio ? '' : `<button class="btn" style="padding:26px" onclick="enviar('mimica','empezar');vibra(40)">▶ Empezar</button>`}${compas ? `<button class="btn sec" onclick="enviar('mimica','otro')">⇄ Que actúe otro</button>` : ''}` }
     : { key: 'mpo' + u.n + (u.actor ? u.actor.id : ''), html: () => `${cab}<div class="grow"></div>${estadoM('🤸', `Actúa ${quien}`, 'Prepárense para adivinar: griten todas las respuestas que se les ocurran.', 'mio')}<div class="grow"></div>
         <button class="btn sec" onclick="enviar('mimica','yo');vibra(30)">✋ Yo actúo</button>` };
   const reloj = () => tickAnillo(u.resumen[me.team].tiempo, S.reloj ? S.reloj.total : 1), t = u.ultimo ? u.ultimo.t : '';
@@ -460,7 +464,8 @@ function reaccionar(k) {
 // Solo se puede reaccionar cuando no hay nada que responder ni se está jugando el turno
 function puedeReaccionar() {
   if (!me || !S || sinSala || !S.reacciones) return false;
-  if (S.turnos && S.turnos.turno === me.team && ['elegir', 'memorizar', 'preparar', 'play'].includes(S.turnos.stage)) return false;
+  if (S.turnos && S.turnos.turno === me.team && ['listo', 'elegir', 'memorizar', 'preparar', 'play'].includes(S.turnos.stage)) return false;
+  if (S.tuti && S.tuti.turno === me.team && S.tuti.stage === 'listo') return false;
   if (S.rueda && S.rueda.turno === me.team && S.rueda.stage !== 'resumen') return false;
   const d = S.quiz || S.oculta || S.p;
   if (d && d.buzz && d.buzz.team === me.team) return false;
