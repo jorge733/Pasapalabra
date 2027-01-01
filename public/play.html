@@ -270,7 +270,7 @@ function vista() {
       }
       if (u.stage === 'listo') return listoM('', 'tfl' + u.n);
       if (u.stage === 'ask') return { key: 'tf' + u.n + u.turno, html: () => `
-        <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato · letra ${u.n} de ${u.total} · ¡les toca!</small>
+        <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato${u.total > 1 ? ` · letra ${u.n} de ${u.total}` : ''} · ¡les toca!</small>
           <b>Una palabra con <span style="color:var(--tt)">${esc(u.letra)}</span> en cada categoría</b>
           <div class="bprog"><i id="bProg" style="width:0"></i></div></div></div>
         <div class="bcats">${u.categorias.map((c, k) => `
@@ -286,7 +286,7 @@ function vista() {
         ? `<div class="res ${u.gana ? 'ok' : 'ko'}">${u.gana ? '¡Bien! +' + u.gana + ' s' : 'Esta vez no'}</div>`
         : `<h2>🔎 Revisando respuestas…</h2><p>El presentador puede aceptar o rechazar las que tienen «?». ¡Miren la tele!</p>`;
       return { key: 'tfr' + u.n + u.turno + u.stage + JSON.stringify(m), html: () => `
-        <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato · letra ${u.n} de ${u.total}</small>
+        <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato${u.total > 1 ? ` · letra ${u.n} de ${u.total}` : ''}</small>
           <b>${rev ? 'Resultado' : 'Sus respuestas'}</b></div></div>
         ${cab}
         <div class="bres">${u.categorias.map((c, k) => {

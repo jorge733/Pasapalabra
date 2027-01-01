@@ -540,7 +540,7 @@ function renderLectura() {
     // Bachillerato: juega un equipo a la vez con su letra; al revisar, cada respuesta con un toque para aceptarla o rechazarla
     const nc = X.cats.length, rev = X.stage === 'revision', t = X.turno;
     const etapa = X.stage === 'ask' ? '' : rev ? ' · revisión' : ' · resultado';
-    const head = `<div class="meta">Bachillerato · turno de ${team(t)} · letra ${X.n} de ${X.total}${etapa}</div>
+    const head = `<div class="meta">Bachillerato · turno de ${team(t)}${X.total > 1 ? ` · letra ${X.n} de ${X.total}` : ''}${etapa}</div>
       <div class="tfCab"><div class="lt">${esc(X.letra)}</div><div class="tx">${X.stage === 'ask' ? `Di en voz alta: «¡Letra ${esc(X.letra)} para ${esc(S.teams[t].name)}!» y lee las categorías` : rev ? 'Revisa las respuestas: toca una para aceptarla o rechazarla' : 'Puntos de esta letra'}</div></div>`;
     if (X.stage === 'ask') {
       const ll = S.tuti ? S.tuti.llenas : 0;
