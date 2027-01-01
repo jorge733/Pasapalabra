@@ -580,7 +580,7 @@ function render() {
     }
   } else if (S.tuti && S.tuti.stage === 'listo') {
     const u = S.tuti;
-    h = marco(cabP('tutifruti', 'Bachillerato', u.n, u.total), cambioT(u.turno), '', eqsP((t) => (t === u.turno ? eqCard(t, '⏸', 'Se prepara', 'buzz', u.totales[t]) : eqCard(t, '⏳', 'Espera su turno', 'apag', u.totales[t]))));
+    h = marco(cabP('tutifruti', 'Bachillerato', u.total > 1 ? u.n : 0, u.total), cambioT(u.turno), '', eqsP((t) => (t === u.turno ? eqCard(t, '⏸', 'Se prepara', 'buzz', u.totales[t]) : eqCard(t, '⏳', 'Espera su turno', 'apag', u.totales[t]))));
   } else if (S.tuti) {
     // Bachillerato: juega un equipo a la vez con su letra; a la izquierda la letra y a la derecha sus categorías
     const u = S.tuti, t = u.turno, nc = u.categorias.length, ask = u.stage === 'ask', rev = u.stage === 'reveal';
@@ -605,10 +605,10 @@ function render() {
     else banner = `${u.basta ? `<span class="basta ${t}">✋ ¡Basta! gritó ${esc(S.teams[t].name)}</span> ` : ''}<span style="color:var(--muted)">🔎 El presentador revisa las respuestas…</span>`;
     const tot = S.solo ? '' : `<span>${EQ().map((x) => `<b class="${x}" style="color:var(--tt)">${esc(S.teams[x].name)}: +${u.totales ? u.totales[x] : 0} s</b>`).join(' · ')}</span>`;
     const ley = `<span>Cada respuesta válida: <b style="color:var(--ink)">2 s</b></span>${ask ? '' : '<span><i class="ic" style="background:var(--c1)">?</i> fuera de la lista: vale salvo que el presentador la rechace</span>'}${tot}`;
-    h = `<div class="prueba"><div class="tablero">${cabP('tutifruti', 'Bachillerato', u.n, u.total, { extra: `<span class="subP">turno de ${esc(S.teams[t].name)}${etapa ? ' · ' + etapa : ''}</span>` })}
+    h = `<div class="prueba"><div class="tablero">${cabP('tutifruti', 'Bachillerato', u.total > 1 ? u.n : 0, u.total, { extra: `<span class="subP">turno de ${esc(S.teams[t].name)}${etapa ? ' · ' + etapa : ''}</span>` })}
       <div class="bbanner">${banner}</div>
       <div class="bach"><div class="bletra"><div class="tile on">${esc(u.letra)}</div><small>Letra</small>
-        <div class="rondas">${Array.from({ length: u.total }, (_, k) => `<i class="${k < u.n ? 'on' : ''}"></i>`).join('')}</div></div>
+        ${u.total > 1 ? `<div class="rondas">${Array.from({ length: u.total }, (_, k) => `<i class="${k < u.n ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>
         <div class="btab" style="grid-template-columns:minmax(26vmin,auto) minmax(0,1fr)"><div></div>${cab}${filas}${total}</div></div>
       <div class="bley">${ley}</div></div></div>`;
   } else if (S.phase === 'cifra') {

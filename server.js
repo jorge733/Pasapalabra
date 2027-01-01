@@ -19,7 +19,7 @@ const CONFIG = {
   revelarCadaMs: 2200,     //   cada cuánto aparece una letra
   porPrueba: 4,            // Letras revueltas, Siglas, ¿Quién soy?, Adivinanzas, Completa el refrán, El Quitaletras y Pistas que despistan: nº de rondas de cada una
   deletrea: 9,             // Deletrea la palabra: palabras por equipo (5 normal y 4 al revés)
-  tutiFruti: 3,            // Bachillerato (Tuti Fruti): nº de letras que juega cada equipo (cada turno, una letra distinta)
+  tutiFruti: 1,            // Bachillerato (Tuti Fruti): nº de letras que juega cada equipo (una por equipo, cada uno con la suya)
   categoriasTuti: 4,       //   categorías por letra (como en el programa)
   segTuti: 90,             //   segundos para llenar las categorías (como en el programa)
     segRevisionTuti: 90,     //   segundos para que el presentador revise las respuestas
