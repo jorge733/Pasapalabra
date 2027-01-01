@@ -124,6 +124,7 @@ p{margin:0;color:var(--muted);text-align:center;line-height:1.4;font-weight:700;
 .bc input:focus{border-color:var(--tinta)}
 .bc.ok input{border-color:var(--ok)}.bc.ok .et .n{background:var(--ok);color:#fff}.bc.ok .et .st{color:var(--ok)}
 .bc.mal input{border-color:var(--ko)}.bc.mal .et .n{background:var(--ko);color:#fff}.bc.mal .et .st{color:var(--ko)}
+.bc.dicta{padding:16px 14px}.bc.dicta .et{margin:0;font-size:20px}
 .bc.eq .et .st{color:var(--tt)}
 .bpie{position:sticky;bottom:0;padding:16px 0 6px;background:linear-gradient(transparent,var(--team) 30%)}
 .bpie .btn[disabled]{background:rgba(29,15,58,.3);color:var(--on);box-shadow:none}
