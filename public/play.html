@@ -110,6 +110,7 @@ function revisarVersion(s) {
 sock.on('state', (s, ev) => {
   if (revisarVersion(s)) return;
   S = s;
+  if (!s.tuti) borrador = null;
   pintarColores(s.teams);
   conexion(true);
   if (!s.turnos || s.turnos.kind !== 'mimica' || s.turnos.stage !== 'play' || !s.turnos.actor || s.turnos.actor.id !== sock.id) secreta = null;
@@ -268,9 +269,20 @@ function vista() {
         const txt = u.stage === 'listo' ? 'Se están preparando: el presentador dará la partida' : u.stage === 'ask' ? `Están llenando la letra ${esc(u.letra)} (${u.llenas}/${nc})` : rev ? `Ganaron +${u.gana} s con la letra ${esc(u.letra)}` : 'El presentador revisa sus respuestas';
         return { key: 'tfo' + u.n + u.turno + u.stage + (u.stage === 'ask' ? u.llenas : ''), html: () => `<div class="grow"></div>${estadoM('⏳', `Turno de ${esc(equipoNombre(u.turno))}`, `${txt}<br>Ustedes llevan +${tot[mt]} s en esta prueba`, 'otro ' + u.turno)}<div class="grow"></div>` };
       }
-      if (u.stage === 'listo') return listoM('', 'tfl' + u.n);
+      // solo un integrante escribe; los demás ven la letra y las categorías para dictarle
+      const e = u.escriba, soy = soyEscriba(e), tomar = (txt) => `<button class="btn sec" onclick="enviar('escribo');vibra(30)">✎ ${txt}</button>`;
+      if (u.stage === 'listo' && (S.solo || !e)) return listoM('', 'tfl' + u.n);
+      if (u.stage === 'listo') return { key: 'tfl' + u.n + e.id, html: () => `<div class="grow"></div>${soy
+        ? estadoM('✎', '¡Te toca escribir!', 'Tus compañeros te dictan y tú escribes en este celular.<br><b>⏸ El presentador dará la partida.</b>', 'mio pulso')
+        : estadoM('✎', `Escribe ${esc(e.nombre)}`, 'Prepárense para dictarle las palabras. El presentador dará la partida.', 'mio')}<div class="grow"></div>${soy ? '' : tomar('Escribo yo')}` };
+      if (u.stage === 'ask' && !soy) return { key: 'tfd' + u.n + u.turno + JSON.stringify([e, u.llenasK]), html: () => `
+        <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato · ${e && !e.conectado ? `📡 ${esc(e.nombre)} se desconectó` : `escribe ${e ? esc(e.nombre) : 'tu equipo'}`}</small>
+          <b>Díctenle una palabra con ${esc(u.letra)} para cada categoría</b>
+          <div class="bprog"><i style="width:${(100 * u.llenas) / nc}%"></i></div></div></div>
+        <div class="bcats">${u.categorias.map((c, k) => `<div class="bc dicta ${u.llenasK[k] ? 'ok' : ''}"><div class="et"><span class="n">${k + 1}</span><span>${esc(c)}</span><span class="st">${u.llenasK[k] ? '✔ Lista' : ''}</span></div></div>`).join('')}</div>
+        <div class="grow"></div>${e && !e.conectado ? tomar('Sigo escribiendo yo') : u.llenas ? '' : tomar('Escribo yo')}` };
       if (u.stage === 'ask') return { key: 'tf' + u.n + u.turno, html: () => `
-        <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato${u.total > 1 ? ` · letra ${u.n} de ${u.total}` : ''} · ¡les toca!</small>
+        <div class="bcab"><div class="lt">${esc(u.letra)}</div><div class="inf"><small>Bachillerato${u.total > 1 ? ` · letra ${u.n} de ${u.total}` : ''} · ${S.solo ? '¡te toca!' : '¡tú escribes!'}</small>
           <b>Una palabra con <span style="color:var(--tt)">${esc(u.letra)}</span> en cada categoría</b>
           <div class="bprog"><i id="bProg" style="width:0"></i></div></div></div>
         <div class="bcats">${u.categorias.map((c, k) => `
@@ -278,7 +290,7 @@ function vista() {
           <input class="tf" data-k="${k}" enterkeyhint="${k < nc - 1 ? 'next' : 'done'}" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
             placeholder="Empieza con ${esc(u.letra)}…" oninput="tuti(this)" onkeydown="sigTuti(event,this)"></label>`).join('')}</div>
         <div class="bpie"><button class="btn" id="bBasta" onclick="basta()">✋ ¡Basta!</button></div>`,
-        after: () => { const i = document.querySelector('.tf'); if (i) i.focus(); },
+        after: () => { ponerBorrador(); const i = document.querySelector('.tf'); if (i) i.focus(); },
         tick: () => estadoTuti(u) };
       const r = u.resp || [], m = u.marcas || [];
       const ICON = { ok: '✔', si: '✔', duda: '?', mal: '✘', no: '✘', vacia: '' };
@@ -544,6 +556,17 @@ function estadoTuti(u) {
     b.classList.toggle('listo', !faltan);
     b.innerHTML = conIconos(faltan ? `${faltan === 1 ? 'Falta' : 'Faltan'} ${faltan} para gritar «¡Basta!»` : malas ? '✋ ¡Basta! (revisen las marcadas en rojo)' : '✋ ¡Basta!');
   }
+}
+// ¿Escribo yo? Al reconectarse, el servidor aún guarda la conexión anterior: se reconoce por el nombre para no borrar lo escrito
+const soyEscriba = (e) => !!e && !!me && (e.id === sock.id || (e.nombre === me.name && (!e.conectado || !S.players.some((p) => p.id === sock.id))));
+// Lo que ya estaba escrito en el turno (al tomar el puesto de otro, volver a entrar o deshacer): llena las casillas vacías
+let borrador = null;
+sock.on('tutiTexto', (r) => { borrador = r; ponerBorrador(); });
+function ponerBorrador() {
+  const is = document.querySelectorAll('.tf');
+  if (!borrador || !is.length) return;
+  is.forEach((i) => { if (!i.value) i.value = borrador[i.dataset.k] || ''; });
+  borrador = null;
 }
 function enviarTuti() { document.querySelectorAll('.tf').forEach((i) => i.value.trim() && tuti(i)); }
 function basta() {

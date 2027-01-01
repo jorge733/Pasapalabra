@@ -258,7 +258,7 @@ function detalleFase(s) {
   if (s.phase === 'oculta') d.push(`${s.oculta.n} de ${s.oculta.total}`);
   if (s.vf) d.push(`${s.vf.n} de ${s.vf.total}`);
   if (s.cifra) d.push(`${s.cifra.n} de ${s.cifra.total}`);
-  if (s.tuti) d.push(`letra ${s.tuti.n} de ${s.tuti.total}`);
+  if (s.tuti && s.tuti.total > 1) d.push(`letra ${s.tuti.n} de ${s.tuti.total}`);
   if (s.turnos) d.push(`turno ${s.turnos.n}/${s.turnos.orden.length} de ${s.teams[s.turnos.turno].name}`);
   if (s.p) d.push(s.p.tablero ? `tablero ${s.p.tablero.num}/${s.p.tablero.de} · fila ${s.p.n}/${s.p.total}` : `${s.p.n} de ${s.p.total}`);
   if (s.phase === 'rueda') d.push(`turno de ${s.teams[s.rueda.turno].name}`);
@@ -457,7 +457,7 @@ function cabH() {
   if (s.p && PISTAS_H[k]) valor = PISTAS_H[k][Math.min(PISTAS_H[k].length - 1, (s.p.numPistas || 1) - 1)] + ' s';
   if (s.oculta) valor = Math.max(5, 15 - s.oculta.letras.filter((ch) => ch && ch !== ' ').length) + ' s';
   if (d && d.stage === 'reveal') valor = '';
-  if (s.turnos || k === 'rueda') n = 0;
+  if (s.turnos || k === 'rueda' || (s.tuti && total < 2)) n = 0;
   const hist = (d && d.hist) || [];
   const dots = n && total <= 20 ? Array.from({ length: total }, (_, j) => { const x = hist[j]; return `<i class="${j + 1 === n ? 'cur' : x ? 'h ' + x : j + 1 < n ? 'on' : ''}"></i>`; }).join('') : '';
   const titulo = k === 'rueda' ? 'Rueda final' : (s.turnos && s.turnos.titulo) || (d && d.titulo) || FASES[k] || k;
@@ -535,7 +535,7 @@ function renderLectura() {
       <div class="estadoL">${X.stage === 'reveal' ? 'Mostrando la respuesta en la tele…' : `Los equipos responden en el celular · ${EQ().map((t) => team(t) + (X.respondido[t] ? ' ✓' : ' …')).join(' ')}`}</div>
       <div class="juicio">${X.stage === 'reveal' ? '' : btn('bNadie', 'nadie', 'Cerrar respuestas →', 'N')}</div>`;
   } else if (['tuti', 'turnos'].includes(X.tipo) && X.stage === 'listo') {
-    html = cambioH(X.tipo === 'tuti' ? 'La letra sale y su reloj empieza a correr cuando des la partida.' : X.kind === 'cruzadas' || X.kind === 'memoria' ? 'Cuando des la partida, el equipo elige su tema y empieza a jugar.' : 'Su reloj empieza a correr cuando des la partida.');
+    html = cambioH(X.tipo === 'tuti' ? `${S.tuti && S.tuti.escriba ? `Escribe <b>${esc(S.tuti.escriba.nombre)}</b>. ` : ''}La letra sale y su reloj empieza a correr cuando des la partida.` : X.kind === 'cruzadas' || X.kind === 'memoria' ? 'Cuando des la partida, el equipo elige su tema y empieza a jugar.' : 'Su reloj empieza a correr cuando des la partida.');
   } else if (X.tipo === 'tuti') {
     // Bachillerato: juega un equipo a la vez con su letra; al revisar, cada respuesta con un toque para aceptarla o rechazarla
     const nc = X.cats.length, rev = X.stage === 'revision', t = X.turno;
@@ -547,7 +547,7 @@ function renderLectura() {
       html = `${head}
         <div class="tfProg"><div class="${t}"><span><span>${esc(S.teams[t].name)}</span><span>${ll}/${nc}</span></span><i><b style="width:${(100 * ll) / nc}%"></b></i></div></div>
         ${X.cats.map((c, k) => `<div class="tfCat"><div class="nc">${k + 1}. ${esc(c.categoria)}</div><div class="ej">p. ej. ${c.ejemplos.map(esc).join(', ')}</div></div>`).join('')}
-        <div class="estadoL">${esc(S.teams[t].name)} escribe en el celular. Cuando llene todo, grita «¡Basta!» (o puedes cerrar tú).</div>
+        <div class="estadoL">${S.tuti && S.tuti.escriba ? `✎ Escribe ${esc(S.tuti.escriba.nombre)}${S.tuti.escriba.conectado ? '' : ' (se desconectó: un compañero puede seguir desde su celular)'}` : `${esc(S.teams[t].name)}: nadie conectado para escribir`}. Cuando llene todo, grita «¡Basta!» (o puedes cerrar tú).</div>
         <div class="juicio">${btn('bNadie', 'nadie', 'Cerrar respuestas →', 'N')}</div>`;
     } else {
       const MARCA = { ok: '✔ En la lista', si: '✔ Aceptada', duda: rev ? '? Revisar' : '✔ Vale', mal: '✘ Otra letra', no: '✘ Rechazada', vacia: 'Sin respuesta' };

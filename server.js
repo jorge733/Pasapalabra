@@ -260,7 +260,7 @@ const PRUEBAS = {
   tutifruti: {
     titulo: 'Bachillerato',
     pasapalabra: true,
-    presentador: 'El Tuti Fruti: juega un equipo a la vez. Sale una letra y cuatro categorías: llenen todas en el celular y griten «¡Basta!» antes de que se acabe el tiempo. El presentador revisa y después juega el otro equipo, con otra letra. Cada respuesta válida suma 2 segundos.',
+    presentador: 'El Tuti Fruti: juega un equipo a la vez. Sale una letra y cuatro categorías: un integrante escribe en su celular y los demás le dictan. Llenen todas y griten «¡Basta!» antes de que se acabe el tiempo. El presentador revisa y después juega el otro equipo, con otra letra. Cada respuesta válida suma 2 segundos.',
     presentadorSolo: 'El Tuti Fruti: sale una letra y cuatro categorías. Llénalas todas en el celular y grita «¡Basta!» antes de que se acabe el tiempo. El presentador revisa. Cada respuesta válida suma 2 segundos.',
   },
   unade4: {
@@ -1045,17 +1045,46 @@ function siguienteTuti() {
   r.turno = x.team; r.ronda = x.ronda; r.item = x.item;
   // cambio de equipo: la letra queda tapada y el reloj parado hasta que el presentador dé la partida
   r.stage = antes && antes.team !== x.team ? 'listo' : 'ask'; r.rem = cfg().segTuti * 1000; r.resp = r.item.cats.map(() => ''); r.basta = false; r.marcas = null; r.gana = 0; r.puntos = null;
+  r.escriba = null; sortearEscriba();
 }
-// solo escribe el equipo que tiene el turno
-function escribirTuti(team, k, texto) {
+// r.escriba = { id, nombre }: el único del equipo que escribe; los demás ven la letra y las categorías para dictarle
+const escribaConectado = (r) => !!r.escriba && !!players[r.escriba.id] && players[r.escriba.id].team === r.turno;
+const esEscriba = (id) => G.phase === 'tutifruti' && G.r.stage === 'ask' && escribaConectado(G.r) && G.r.escriba.id === id;
+function ponerEscriba(j) {
   const r = G.r;
-  if (G.phase !== 'tutifruti' || r.stage !== 'ask' || team !== r.turno || !(k >= 0 && k < r.item.cats.length)) return;
+  r.escriba = j ? { id: j.id, nombre: j.nombre } : null;
+  if (j && r.stage === 'ask' && r.resp.some((x) => x)) io.to(j.id).emit('tutiTexto', r.resp); // sigue donde quedó el anterior
+}
+function sortearEscriba() { ponerEscriba(shuffle(delEquipo(G.r.turno))[0]); }
+// Un compañero toma el puesto: antes de que se escriba algo, o si quien escribía se desconectó
+function ofrecerseEscriba(id) {
+  const r = G.r, p = players[id];
+  if (G.phase !== 'tutifruti' || !p || p.team !== r.turno) return;
+  if (!(r.stage === 'listo' || (r.stage === 'ask' && (!escribaConectado(r) || !r.resp.some((x) => x.trim()))))) return;
+  ponerEscriba({ id, nombre: p.name });
+  emitir();
+}
+// Alguien entró, salió o cambió de equipo: si quien escribe volvió con otra conexión, sigue escribiendo
+function revisarEscriba(idNuevo) {
+  const r = G.r;
+  if (G.phase !== 'tutifruti' || !['listo', 'ask'].includes(r.stage)) return;
+  const n = players[idNuevo];
+  if (n && r.escriba && n.team === r.turno && n.name === r.escriba.nombre) return ponerEscriba({ id: idNuevo, nombre: n.name });
+  if (escribaConectado(r)) return;
+  const mismo = r.escriba && delEquipo(r.turno).find((j) => j.nombre === r.escriba.nombre);
+  if (mismo) ponerEscriba(mismo);
+  else if (r.stage === 'listo' || !r.escriba) sortearEscriba();
+}
+// solo escribe el integrante elegido del equipo que tiene el turno
+function escribirTuti(id, k, texto) {
+  const r = G.r;
+  if (!esEscriba(id) || !(k >= 0 && k < r.item.cats.length)) return;
   r.resp[k] = String(texto ?? '').slice(0, 40);
 }
 // «¡Basta!»: el equipo que llenó todo cierra su turno y pasa a la revisión
-function bastaTuti(team) {
+function bastaTuti(id) {
   const r = G.r;
-  if (G.phase !== 'tutifruti' || r.stage !== 'ask' || team !== r.turno || r.resp.some((x) => !x.trim())) return;
+  if (!esEscriba(id) || r.resp.some((x) => !x.trim())) return;
   r.basta = true;
   cerrarTuti();
 }
@@ -1403,6 +1432,7 @@ function publico() {
   else if (G.phase === 'tutifruti') {
     const espera = r.stage === 'listo', ver = r.stage !== 'ask' && !espera; // en la espera no se manda la letra ni las categorías
     s.tuti = { kind: 'tuti' + r.turno + (espera ? 'L' : ''), n: r.ronda + 1, total: cfg().tutiFruti, turno: r.turno, letra: espera ? null : r.item.letra, categorias: espera ? [] : r.item.cats.map((c) => c.categoria), stage: r.stage, basta: r.basta,
+      escriba: r.escriba && { ...r.escriba, conectado: escribaConectado(r) },
       llenas: r.resp.filter((x) => x.trim()).length,
       llenasK: r.resp.map((x) => !!x.trim()), // qué casillas ya llenó el equipo (sin mostrar el texto)
       resp: ver ? r.resp : null, marcas: ver ? r.marcas : null, puntos: r.puntos, gana: r.stage === 'reveal' ? r.gana : null, totales: r.totales,
@@ -1554,6 +1584,8 @@ function deshacer() {
   if (!paso) return;
   G = paso.G;
   G.paused = true; // queda en pausa para que el presentador corrija con calma
+  revisarEscriba();
+  if (G.phase === 'tutifruti' && G.r.stage === 'ask' && escribaConectado(G.r)) ponerEscriba(G.r.escriba); // recupera lo que ya había escrito
   emitir('deshacer');
 }
 function infoDeshacer() {
@@ -1644,18 +1676,19 @@ io.on('connection', (conexion) => {
     team = team === 'B' && !G.solo ? 'B' : 'A'; // en el modo solitario todos van al equipo A
     players[sock.id] = { name, team };
     nombreSolo();
-    revisarActor(sock.id);
+    revisarActor(sock.id); revisarEscriba(sock.id);
     sock.emit('me', players[sock.id]);
     emitir('join');
   });
-  const quitar = (id) => { if (Object.hasOwn(players, id)) { delete players[id]; revisarActor(); emitir(); } };
+  const quitar = (id) => { if (Object.hasOwn(players, id)) { delete players[id]; revisarActor(); revisarEscriba(); emitir(); } };
   sock.on('disconnect', () => quitar(sock.id));
   sock.on('salir', () => quitar(sock.id)); // sale del equipo, pero sigue conectado y puede volver a entrar
   const team = () => players[sock.id] && players[sock.id].team;
   sock.on('vf', (v) => team() && responderVF(team(), v));
   sock.on('cifra', (v) => team() && responderCifra(team(), v));
-  sock.on('tuti', ({ k, texto } = {}) => team() && escribirTuti(team(), Number(k), texto));
-  sock.on('basta', () => team() && bastaTuti(team()));
+  sock.on('tuti', ({ k, texto } = {}) => escribirTuti(sock.id, Number(k), texto));
+  sock.on('basta', () => bastaTuti(sock.id));
+  sock.on('escribo', () => ofrecerseEscriba(sock.id));
   // pruebas por turnos: el equipo puede pasar o elegir tema desde el celular (las respuestas las juzga el presentador)
   // Mímica: ofrecerse para actuar, pedir que actúe otra persona o empezar (los dos últimos, solo quien actúa)
   const esActor = () => G.phase === 'mimica' && !!G.r.actor && G.r.actor.id === sock.id;
